@@ -165,7 +165,38 @@ function resolveFont(font){
  if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return (bold?'bold ':'')+'CustomBody,'+f;
  return font;
 }
-function fitSize(str,font,size,maxW){x.font=size+'px '+resolveFont(font);const w=x.measureText(fm(str)).width;return w>maxW?Math.max(12,Math.floor(size*maxW/w)):size}
+
+/* v1.3.6 mixed Sinhala+English: fm() wraps Latin runs in \uE000..\uE001;
+   draw those in Arial (or tickerEnglish custom), rest in legacy font. */
+function hasCustomFont(font){
+ const f=String(font).replace(/^bold /,'');
+ const fam=FONT_SLOT_FAM[FONT_CTX];
+ if(fam&&window['__'+fam])return true;
+ if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return true;
+ if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return true;
+ return false;
+}
+/* Uploaded fonts are Unicode: when a custom font is selected for this
+   place, draw the original Unicode directly (no FM conversion, English
+   included). Default legacy fonts get fmMixed conversion + Arial Latin. */
+function convText(str,font){return hasCustomFont(font)?String(str).replace(/([A-Za-z][A-Za-z0-9'&.+\/-]*)/g,'\uE000$1\uE001'):fmMixed(String(str))}
+function mixedSegs(str,font){return convText(str,font).split(/(\uE000[^\uE001]*\uE001)/g).filter(v=>v!=='')
+ .map(v=>v.startsWith('\uE000')?{latin:true,text:v.slice(1,-1)}:{latin:false,text:v})}
+function mixedWidth(str,size,font){
+ let w=0;for(const seg of mixedSegs(str,font)){
+  x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+  w+=x.measureText(seg.text).width;}return w}
+function drawMixed(str,cx,cy,size,font,align,drawOne){
+ const segs=mixedSegs(str,font);
+ const widths=segs.map(seg=>{x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+  return x.measureText(seg.text).width});
+ const total=widths.reduce((a,b)=>a+b,0);
+ let px=align==='left'?cx:align==='right'?cx-total:cx-total/2;
+ x.textAlign='left';
+ segs.forEach((seg,i)=>{x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+  drawOne(seg.text,px,cy);px+=widths[i]});
+}
+function fitSize(str,font,size,maxW){const w=mixedWidth(str,size,font);return w>maxW?Math.max(12,Math.floor(size*maxW/w)):size}
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
 // AE easy-ease (cubic bezier .33,0,.15,1 approx) + anticipation/overshoot
@@ -304,31 +335,35 @@ function strokeDraw(a,b,w,h,r,k,col=TH.accent,lw=3){
  x.shadowColor=TH.strokeShadow;x.shadowBlur=12;x.stroke();x.restore();
 }
 function txt(str,cx,cy,size,font='Rajantha',col='#fff',align='center',alpha=1,spacing=0){
- x.save();x.globalAlpha*=alpha; x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
+ x.save();x.globalAlpha*=alpha;x.textBaseline='middle';
  try{x.letterSpacing=spacing+'px'}catch(e){}
- x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=2.5;x.shadowOffsetY=1.5;x.fillStyle=col;x.fillText(str,cx,cy);x.shadowBlur=0;x.shadowOffsetY=0;x.fillText(str,cx,cy);x.fillText(str,cx,cy);x.restore();
+ x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=2.5;x.shadowOffsetY=1.5;x.fillStyle=col;
+ drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
+ x.shadowBlur=0;x.shadowOffsetY=0;
+ drawMixed(str,cx,cy,size,font,align,(t,px,py)=>{x.fillText(t,px,py);x.fillText(t,px,py)});
+ x.restore();
 }
 function goldTxt(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1){
  x.save();x.globalAlpha*=alpha; x.translate(cx,cy);x.scale(scaleX,1);x.translate(-cx,-cy);
  x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
  g.addColorStop(0,'#ffffff');g.addColorStop(.28,TH.gold1);g.addColorStop(.55,TH.gold2);g.addColorStop(.8,TH.gold3);g.addColorStop(1,TH.gold4);
- x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=3;x.shadowOffsetY=2;x.fillStyle=g;x.fillText(str,cx,cy);x.shadowBlur=0;x.shadowOffsetY=0;x.fillText(str,cx,cy);
- noshadow();x.strokeStyle=TH.goldStroke;x.lineWidth=Math.max(1.2,size*.028);x.strokeText(str,cx,cy);x.fillStyle=g;x.fillText(str,cx,cy);x.restore();
+ x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=3;x.shadowOffsetY=2;x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));x.shadowBlur=0;x.shadowOffsetY=0;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
+ noshadow();x.strokeStyle=TH.goldStroke;x.lineWidth=Math.max(1.2,size*.028);drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.strokeText(t,px,py));x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));x.restore();
 }
 function goldTxt3D(str,cx,cy,size,font='Ananda',align='center',alpha=1){
  // true extruded 3D: stacked depth layers + bevel highlight + gold face
  x.save();x.globalAlpha*=alpha; x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
  // v1.3.0 deeper extrusion + metallic face + bevel highlight (reference 3D look)
- for(let d=22;d>=1;d--){x.fillStyle=d>15?TH.extrude1:(d>8?TH.extrude2:TH.extrude3);x.fillText(str,cx+d*.5,cy+d*.85)}
+ for(let d=22;d>=1;d--){x.fillStyle=d>15?TH.extrude1:(d>8?TH.extrude2:TH.extrude3);drawMixed(str,cx+d*.5,cy+d*.85,size,font,align,(t,px,py)=>x.fillText(t,px,py))}
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
  g.addColorStop(0,'#ffffff');g.addColorStop(.18,'#fff3c4');g.addColorStop(.38,TH.gold1);
  g.addColorStop(.52,'#fff8dc');g.addColorStop(.66,TH.gold2);g.addColorStop(.85,TH.gold3b);g.addColorStop(1,TH.gold4);
- shadow(6,'rgba(0,0,0,.95)',5);x.fillStyle=g;x.fillText(str,cx,cy);noshadow();x.fillText(str,cx,cy);
- x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.8,size*.030);x.strokeText(str,cx,cy);
- x.fillStyle=g;x.fillText(str,cx,cy);
+ shadow(6,'rgba(0,0,0,.95)',5);x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));noshadow();drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
+ x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.8,size*.030);drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.strokeText(t,px,py));
+ x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
  x.strokeStyle='rgba(255,252,230,.85)';x.lineWidth=Math.max(1,size*.012);
- x.strokeText(str,cx,cy-1.5);x.fillStyle=g;x.fillText(str,cx,cy);x.restore();
+ drawMixed(str,cx,cy-1.5,size,font,align,(t,px,py)=>x.strokeText(t,px,py));x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));x.restore();
 }
 function pill(a,b,w,h,stops,border=TH.pillBorder){
  shadow(16,'rgba(0,0,0,.55)',7);rr(a,b,w,h,h/2);x.fillStyle=grad(a,b,w,h,stops);x.fill();noshadow();
@@ -1315,10 +1350,10 @@ function drawProg(t){
   x.font='56px '+resolveFont('Ananda');const mN=x.measureText(String(pct));
   x.font='bold 56px Arial';const mP=x.measureText('%');
   // v63: විවිධත්වය in Ananda font, auto-fit well inside green ring (never touching it)
-  const lab=fm('විවිධත්වය '+(SIDEBAR.diversity??0)+'/'+(SIDEBAR.diversityTotal??10));let labSize=27;
-  x.font=labSize+'px '+resolveFont('Ananda');
-  while(x.measureText(lab).width>124&&labSize>16){labSize-=1;x.font=labSize+'px '+resolveFont('Ananda');}
-  const mL=x.measureText(lab);
+  const lab=('විවිධත්වය '+(SIDEBAR.diversity??0)+'/'+(SIDEBAR.diversityTotal??10));let labSize=27;
+  while(mixedWidth(lab,labSize,'Ananda')>124&&labSize>16)labSize-=1;
+  const mL={actualBoundingBoxLeft:0,actualBoundingBoxRight:mixedWidth(lab,labSize,'Ananda'),
+    actualBoundingBoxAscent:labSize*.72,actualBoundingBoxDescent:labSize*.28};
   const vis=m=>({w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,
                  h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,
                  l:m.actualBoundingBoxLeft,a:m.actualBoundingBoxAscent});
@@ -1348,7 +1383,7 @@ function drawProg(t){
   // label, visual centre exactly on cx
   const labBaseY=top+pctH+divGap+2+lineGap+vL.h/2+(vL.a-vL.h/2);
   x.font=labSize+'px '+resolveFont('Ananda');x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=1.5;x.shadowOffsetY=1;
-  x.fillStyle='#eafff0';x.fillText(lab,Math.round(cx-vL.w/2+vL.l),Math.round(labBaseY));x.shadowBlur=0;x.fillText(lab,Math.round(cx-vL.w/2+vL.l),Math.round(labBaseY));
+  x.fillStyle='#eafff0';drawMixed(lab,cx,labBaseY,labSize,'Ananda','center',(t,px,py)=>x.fillText(t,px,py));x.shadowBlur=0;drawMixed(lab,cx,labBaseY,labSize,'Ananda','center',(t,px,py)=>x.fillText(t,px,py));
   x.shadowBlur=0;
   x.restore();
  }
@@ -1410,10 +1445,10 @@ function drawProg(t){
  para(20,664,790,78,34);x.strokeStyle=TH.bannerBorder;x.lineWidth=2.2;x.stroke();
  x.fillStyle='rgba(255,255,255,.16)';x.fillRect(54,668,720,20);
  // 3D extruded wasam name inside banner
- x.save();x.font=fitSize(DIV_CODE_SI+' '+DIV_NAME_SI,'Ananda',46,700)+'px '+resolveFont('Ananda');x.textAlign='center';x.textBaseline='middle';
- for(let d=8;d>=1;d--){x.fillStyle=d>5?TH.bannerExtrudeDark:TH.bannerExtrude;x.fillText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415+d*.6,706+d*.85)}
- shadow(6,'rgba(0,0,0,.85)',4);x.fillStyle='#ffffff';x.fillText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,706);noshadow();
- x.strokeStyle=TH.bannerTextStroke;x.lineWidth=1;x.strokeText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,705);
+ x.save();const _bs=fitSize(DIV_CODE_SI+' '+DIV_NAME_SI,'Ananda',46,700);x.textBaseline='middle';
+ for(let d=8;d>=1;d--){x.fillStyle=d>5?TH.bannerExtrudeDark:TH.bannerExtrude;drawMixed(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415+d*.6,706+d*.85,_bs,'Ananda','center',(t,px,py)=>x.fillText(t,px,py))}
+ shadow(6,'rgba(0,0,0,.85)',4);x.fillStyle='#ffffff';drawMixed(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,706,_bs,'Ananda','center',(t,px,py)=>x.fillText(t,px,py));noshadow();
+ x.strokeStyle=TH.bannerTextStroke;x.lineWidth=1;drawMixed(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,705,_bs,'Ananda','center',(t,px,py)=>x.strokeText(t,px,py));
  x.restore();
  x.restore();
  FONT_CTX='description';
@@ -1435,9 +1470,9 @@ function drawProg(t){
  x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=2;x.shadowOffsetY=1.5;
  const words=fm(shown).split(' ');let line='',ly=834;
  for(const wd of words){const test=line?line+' '+wd:wd;
-  if(x.measureText(test).width>1330&&line){x.fillText(line,58,ly);x.fillText(line,58,ly);line=wd;ly+=37}else line=test}
- x.fillText(line,58,ly);x.fillText(line,58,ly);
- if(n<segs.length&&Math.floor(t*2.4)%2===0){const wdt=x.measureText(line).width;x.fillStyle=TH.accent;x.fillRect(62+wdt,ly+4,3,34)}
+  if(mixedWidth(test,32,'Emanee')>1330&&line){drawMixed(line,58,ly,32,'Emanee','left',(t,px,py)=>{x.fillText(t,px,py);x.fillText(t,px,py)});line=wd;ly+=37}else line=test}
+ drawMixed(line,58,ly,32,'Emanee','left',(t,px,py)=>{x.fillText(t,px,py);x.fillText(t,px,py)});
+ if(n<segs.length&&Math.floor(t*2.4)%2===0){const wdt=mixedWidth(line,32,'Emanee');x.fillStyle=TH.accent;x.fillRect(62+wdt,ly+4,3,34)}
  x.restore();
  lightSweep(28,756,1416,186,18,t,7.2,3.4,.22);
  x.restore();
@@ -1617,10 +1652,10 @@ function ticker(t,alpha=1){
  FONT_CTX='tickerEnglish';txt('UPDATE',196,1048,36,'bold Arial','#c40f22');FONT_CTX='ticker';
  x.restore();
  x.save();x.beginPath();x.rect(348,1014,1242,66);x.clip();
- x.font='38px '+resolveFont('Bindumathi');const tw=x.measureText(TICK).width;
+ const tw=mixedWidth(TICK,38,'Bindumathi');
  let off=-((t*92)%tw);
  shadow(4,'rgba(0,0,0,.9)',2);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';
- for(let px=348+off;px<1600;px+=tw)x.fillText(TICK,px,1050);
+ for(let px=348+off;px<1600;px+=tw)drawMixed(TICK,px,1050,38,'Bindumathi','left',(t,qx,qy)=>x.fillText(t,qx,qy));
  x.restore();
  para(1596,1014,324,66,-36);x.fillStyle='rgba(10,4,18,.55)';x.fill();
  FONT_CTX='tickerEnglish';txt('CDC',1668,1049,36,'bold Arial','#f5b921');

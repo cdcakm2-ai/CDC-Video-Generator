@@ -5,7 +5,17 @@ const FM_CONS={'ක':'l','ඛ':'L','ග':'.','ඝ':'>','ඞ':'`x','ඟ':'Õ','�
 const FM_INDEP={'අ':'w','ආ':'wd','ඇ':'we','ඈ':'wE','ඉ':'b','ඊ':'B','උ':'W','ඌ':'W!','ඍ':'R','ඎ':'RD','එ':'t','ඒ':'ta','ඓ':'ft','ඔ':'T','ඕ':'Tda','ඖ':'T!'};
 const FM_LIG={'දි':'È','දී':'§','දු':'ÿ','දූ':'¥','ච්':'É','චි':'Ñ','චී':'Ö','ජ්':'Ê','ජි':'ð','ජී':'Ô','බ්':'í','බි':'ì','බී':'î','ම්':'ï','මි':'ñ','මී':'ó','ව්':'õ','වි':'ú','වී':'ù','ඩ්':'â','ඩි':'ä','ඩී':'ã','ධ්':'è','ධි':'ê','ධී':'ë','ට්':'Ü','ටි':'á','ටී':'à','රි':'ß','රී':'Í','රු':'re','රූ':'rE','රැ':'/','රෑ':'?','තු':';=','තූ':';+','ගු':'.=','ගූ':'.+','කු':'l=','කූ':'l+','ශු':'Y=','ශූ':'Y+','භු':'N=','භූ':'N+','ලු':'¨','ලූ':'Æ','ළු':'¿','ඳි':'¢','ඳී':'£','ඳු':'÷','ඳූ':'ª','ඛ්':'Ä','ඛි':'Å','ඛී':'Ç','ඨි':'À','ඨී':'Á','ඡි':'ý','ඡ්':'þ','ඡී':'Â','ථි':'Ó','ථී':'Ò','ඵි':'Ý','ඵී':'Ú','ඬ්':'å','ඬි':'ç','ඬී':'é','ඹ්':'ò','ඹි':'ô','ඹී':'ö','ඞ්':'û','ඞී':'ü','ඪී':'Î','ණි':'‚','ණී':'Œ','ඟු':'Õ='};
 const FM_SIGN={'ා':'d','ැ':'e','ෑ':'E','ි':'s','ී':'S','ු':'q','ූ':'Q','ෘ':'D','ෲ':'DD','ෟ':'!','්':'a'};
-function fm(t){
+function fmMixed(t){
+  if(!t) return t;
+  // v1.3.6 mixed Sinhala+English: Latin runs are wrapped in sentinels so
+  // the renderer draws them in a real Latin font — legacy FM fonts map
+  // Latin code points to Sinhala glyphs, so raw English would garble.
+  // (fmRaw does the Sinhala conversion; digits/punct stay in legacy font.)
+  const parts=String(t).split(/([A-Za-z][A-Za-z0-9'&.+\/-]*)/g);
+  if(parts.length>1)return parts.map((seg,i)=>i%2?'\uE000'+seg+'\uE001':fmRaw(seg)).join('');
+  return fmRaw(t);
+}
+function fmRaw(t){
   if(!t) return t;
   let out='',i=0;const s=[...t];
   while(i<s.length){
@@ -91,4 +101,6 @@ function fm(t){
   }
   return out;
 }
-if(typeof module!=='undefined')module.exports={fm};
+// fm() is identity now: template decides Unicode-custom vs legacy per place.
+function fm(t){return t}
+if(typeof module!=='undefined')module.exports={fm,fmMixed,fmRaw};
