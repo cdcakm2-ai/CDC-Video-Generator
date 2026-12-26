@@ -909,7 +909,7 @@ function drawMap(t,alpha){
   if(op<=0.02)return;
   const cx=tx-(m.fx-.5)*size, cy=ty-(m.fy-.5)*size*squash;
   x.save();x.globalAlpha=alpha*Math.min(1,op*1.7);
-  try{x.filter=t<5.5?'brightness(.62) saturate(1.18) contrast(1.16)':'brightness(.85) saturate(1.22) contrast(1.12)'}catch(e){} // v1.4.0 opening darker like v134 frame
+  try{x.filter=t<5.5?'brightness(.74) saturate(1.18) contrast(1.14)':'brightness(.85) saturate(1.22) contrast(1.12)'}catch(e){} // v1.4.1 opening slightly less dark, map visible
   x.drawImage(IMG['map'+m.z],cx-size/2,cy-size*squash/2,size,size*squash);
   x.restore();
  });
@@ -1051,7 +1051,7 @@ function drawIntro(t,sec,isFirst){
   if(mt>7.6)lightSweep(300,420,1320,215,20,mt,4.6,1.2,.16);
   x.restore();
  }
- ticker(t,alpha); // v1.3.4 ticker continuous during opening/wasam change/intro too
+ if(mt>=TITLE_DUR)ticker(t,alpha*eeio(seg(mt,TITLE_DUR,TITLE_DUR+.7))); // v1.4.1 no ticker on opening title; starts at wasam intro
 }
 
 // ---------- crystal sidebar helpers ----------
