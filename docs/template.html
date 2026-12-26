@@ -909,13 +909,13 @@ function drawMap(t,alpha){
   if(op<=0.02)return;
   const cx=tx-(m.fx-.5)*size, cy=ty-(m.fy-.5)*size*squash;
   x.save();x.globalAlpha=alpha*Math.min(1,op*1.7);
-  try{x.filter='brightness(.85) saturate(1.22) contrast(1.12)'}catch(e){} // v1.1.9 darker, richer opening map
+  try{x.filter=t<5.5?'brightness(.62) saturate(1.18) contrast(1.16)':'brightness(.85) saturate(1.22) contrast(1.12)'}catch(e){} // v1.4.0 opening darker like v134 frame
   x.drawImage(IMG['map'+m.z],cx-size/2,cy-size*squash/2,size,size*squash);
   x.restore();
  });
  const wash=grad(0,0,W,H,[[0,TH.mapWash0],[.55,TH.mapWash1],[1,TH.mapWash2]]);
  x.fillStyle=wash;x.fillRect(0,0,W,H);
- x.fillStyle='rgba(2,5,22,.18)';x.fillRect(0,0,W,H); // v1.1.9 exposure down, less washed
+ x.fillStyle=t<5.5?'rgba(2,4,18,.42)':'rgba(2,5,22,.18)';x.fillRect(0,0,W,H); // v1.4.0 opening exposure down
  // travelling light arcs
  x.save();x.globalCompositeOperation='lighter';
  for(let i=0;i<6;i++){
@@ -965,7 +965,7 @@ function drawIntro(t,sec,isFirst){
  drawMap(mt,alpha);
  x.restore();
  particles(mt,.8*alpha);
- const veil=grad(0,180,W,760,[[0,`rgba(${TH.veilRgb},0)`],[.45,`rgba(${TH.veilRgb},${.30*alpha})`],[1,`rgba(${TH.veilRgb},0)`]]);
+ const veil=grad(0,180,W,760,[[0,`rgba(${TH.veilRgb},0)`],[.45,`rgba(${TH.veilRgb},${.52*alpha})`],[1,`rgba(${TH.veilRgb},0)`]]);
  x.fillStyle=veil;x.fillRect(0,180,W,760);
  // ---- v54 opening: title (not wasam name), year+month below, office bottom corner ----
  FONT_CTX='heading';

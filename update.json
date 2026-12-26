@@ -1,16 +1,16 @@
 {
-  "version": "1.3.9",
-  "notesSi": "සියල්ල මුල් විදියට නැවත සකසන්න button එකයි, හැම tab එකකම (හඬ/විස්තරය/ඡායාරූප/ශබ්ද/Theme/අකුරු) වෙනම reset button එකයි දැම්මා. Opening slide එක කලින් අනුමත v64 design එකටම ආපහු ගත්තා. නතර වුණු video එක resume වෙන එකත් තියෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.3.9.exe",
+  "version": "1.4.0",
+  "notesSi": "Opening slide එක තව dark කළා, අකුරු පැහැදිලිව පේන්න.",
+  "fileName": "CDC Video Generator-Setup-1.4.0.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.9/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.0/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 598068
+      "sizeBytes": 598069
     }
   ],
-  "sha256": "c66f769e2ccdf7ac9cc1987cd21b7f087386d1bc9ca19735bf783fff0177eca5",
-  "sizeBytes": 598068,
+  "sha256": "4b67e629c9b377ef962adad1a0ca09931b8ecbfedc4f5d3fadebd9ea2d6168c7",
+  "sizeBytes": 598069,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -37,23 +37,24 @@
       "1.3.5",
       "1.3.6",
       "1.3.7",
-      "1.3.8"
+      "1.3.8",
+      "1.3.9"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.9/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.0/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 454113,
-    "sha256": "92909997ac9c5c216a82833f0cb133c74d84ecc3c4f1c36224cb4b517ece9142",
+    "sizeBytes": 455205,
+    "sha256": "ca1c3492f126a93b44458ccf102b5d48ae3597d0da73cd982af3bce95c8f1a6c",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "241d0f68811f12aab142bb6f4c4062bc5ae2975899f3ed2da152bd802824c038",
-        "sizeBytes": 1256957
+        "sha256": "0b260af17c74fd3fb196c87af6856fb220b8df1fefeb135324d5d8f11789f1c7",
+        "sizeBytes": 1260029
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "e5f39616bd818c79e60f22b88421fb519964aabe22e16086867b1d74f0b373f0",
-        "sizeBytes": 128936
+        "sha256": "c1b9758d7e64ebb81fb99369751fd4a945857afaacb5e08cb936dd47adc60fa2",
+        "sizeBytes": 129014
       },
       {
         "path": "resources/renderer/render.mjs",
@@ -73,28 +74,28 @@
     ]
   },
   "android": {
-    "version": "2.6",
-    "versionCode": 17,
-    "notesSi": "සියල්ල මුල් විදියට නැවත සකසන්න button එකයි, හැම tab එකකම (හඬ/විස්තරය/ඡායාරූප/ශබ්ද/Theme/අකුරු) වෙනම reset button එකයි දැම්මා. Opening slide එක කලින් අනුමත v64 design එකටම ආපහු ගත්තා. නතර වුණු video එක resume වෙන එකත් තියෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-2.6.apk",
+    "version": "2.7",
+    "versionCode": 18,
+    "notesSi": "Opening slide එක තව dark කළා, අකුරු පැහැදිලිව පේන්න.",
+    "fileName": "CDC-Video-Generator-Android-2.7.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.6/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.7/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.6/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.7/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.6/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.7/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 784688
       }
     ],
-    "sha256": "ff4e7023edd84c9fa52b2167cde6774b1ebd0d62d47175479a4ba155ce8c29fc",
+    "sha256": "eb00082e8534b91ca0258a019438c49263c903529ecb4d37f86db54125210559",
     "sizeBytes": 7076144
   }
 }
