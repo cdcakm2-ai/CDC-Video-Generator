@@ -1,6 +1,6 @@
 {
-  "version": "1.1.9",
-  "notesSi": "අන්තිමට තෝරපු package එක, output folder එක, වසම් තේරීම, mode/quality/progress tick එක මතක තියෙනවා — app එක ඇරියම/update වුණාම ඒවා නැවත පටවා ගන්නවා. Opening slide එකයි shapes ටිකයි exposure අඩු කරලා වර්ණ richer කළා, අකුරු පැහැදිලියි.",
+  "version": "1.2.0",
+  "notesSi": "වැඩසටහන පටන් ගද්දී v64 assemble animations නැවත පේනවා — photo, thumbnails, sidebar, banner, description, sector buttons එකින් එක assemble වෙනවා, flash එකත් එක්ක.",
   "fileName": "CDC Video Generator-Setup-1.1.6.exe",
   "parts": [
     {
@@ -12,21 +12,21 @@
   "sha256": "5603355fa5a0c26504f06e59410d4c09c681943ad06bc3547317ab4f1c4bb453",
   "sizeBytes": 320104,
   "patch": {
-    "fromVersion": "1.1.8",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.9/patch.zip.b64",
+    "fromVersion": "1.1.9",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.0/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 216537,
-    "sha256": "39fab8c7dc1e1cc46ab150adbfb9ac7bc5eee3926f9b7fb6f75eab18cf13f3bc",
+    "sizeBytes": 216550,
+    "sha256": "5aca7114b6bd85cdf3d7ab711d095967e530c58315cdda4adebbf64f166c7d1c",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "96368ae85836341d44bd8c42c4ff35a3bdc60d9bc62e5d6425c57b280a1d341b",
+        "sha256": "aadf1e9fd7785445a8220571413b2a63d9f8aeaf061706ec5d65e7ca1348b95d",
         "sizeBytes": 790261
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "505e547e30d12ba9b6f59f1fdef381c4f675e9d264776d8611faa7a4fdc8079d",
-        "sizeBytes": 114171
+        "sha256": "7b6f3f0f1bb2f3c1bde6cf67ea19f5ea13eab383350c48f14afc5ae020135d9c",
+        "sizeBytes": 114214
       }
     ],
     "delete": []
