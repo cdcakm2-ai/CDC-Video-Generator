@@ -1144,13 +1144,15 @@ function drawProg(t){
  x.shadowColor='rgba(34,224,108,.95)';x.shadowBlur=20+11*Math.sin(t*3.1);
  const DIVFRAC=(SIDEBAR.diversityPct??0)/100;
  x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*DIVFRAC*ringK);x.stroke();
- // bright travelling arc sweeping around the green ring constantly
- const sweepA=-Math.PI/2+((t*.85)%1)*Math.PI*2*DIVFRAC;
+ // bright travelling arc confined EXACTLY within green progress arc length
+ const arcStart=-Math.PI/2, arcLen=Math.PI*2*DIVFRAC*ringK, arcEnd=arcStart+arcLen;
+ const shineLen=Math.min(.55,arcLen);
+ const sweepA=arcLen>shineLen?arcStart+((t*.85)%1)*(arcLen-shineLen):arcStart;
  x.strokeStyle='rgba(220,255,230,.95)';x.lineWidth=21;
  x.shadowColor='rgba(160,255,200,1)';x.shadowBlur=30;
- x.beginPath();x.arc(cx,cy,R,sweepA,sweepA+.55);x.stroke();
+ x.beginPath();x.arc(cx,cy,R,sweepA,Math.min(arcEnd,sweepA+shineLen));x.stroke();
  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.shadowBlur=16;
- x.beginPath();x.arc(cx,cy,R,sweepA+.14,sweepA+.42);x.stroke();
+ x.beginPath();x.arc(cx,cy,R,Math.min(arcEnd,sweepA+.14),Math.min(arcEnd,sweepA+.42));x.stroke();
  x.shadowBlur=0;
  x.shadowBlur=0;x.setLineDash([4,10]);x.lineDashOffset=-t*36;
  x.lineWidth=3;x.strokeStyle=TH.ringDash;

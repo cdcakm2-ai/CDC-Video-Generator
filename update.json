@@ -1,16 +1,16 @@
 {
- "version": "1.2.5",
- "notesSi": "Ticker එක රතු shape එකක් කළා, UPDATE එක සුදු 3D shape එකක රතු අකුරින්. Progress focus count-up, heading, dots fixes එක්ක.",
- "fileName": "CDC Video Generator-Setup-1.2.5.exe",
+ "version": "1.2.6",
+ "notesSi": "Ticker රතු + සුදු UPDATE shape, ring shine එක green arc එක ඇතුළටම සීමා කළා, progress focus count-up fixes.",
+ "fileName": "CDC Video Generator-Setup-1.2.6.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.5/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.6/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 319496
+   "sizeBytes": 319584
   }
  ],
- "sha256": "21a203ec485ca7cd1edfa6e2268bc0862b57a184e5ba100b04b9a752a8e2c8cb",
- "sizeBytes": 239620,
+ "sha256": "25ff6b5571eaa3d476fc5d9a9ccb0b26aaf573650b9229b39f6542f70dc55881",
+ "sizeBytes": 239688,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -23,17 +23,18 @@
    "1.2.1",
    "1.2.2",
    "1.2.3",
-   "1.2.4"
+   "1.2.4",
+   "1.2.5"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.5/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.6/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 319496,
-  "sha256": "21a203ec485ca7cd1edfa6e2268bc0862b57a184e5ba100b04b9a752a8e2c8cb",
+  "sizeBytes": 319584,
+  "sha256": "25ff6b5571eaa3d476fc5d9a9ccb0b26aaf573650b9229b39f6542f70dc55881",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "7e8f85e063b92591148fddd7797ff9df2a00e0064578b91b7ae8e063888443ac",
+    "sha256": "111632bb51e29306f9d3c29e2cdf0fa9692ec8d438e0bd2f8885fa0fd242e2f7",
     "sizeBytes": 811254
    },
    {
@@ -53,34 +54,34 @@
    },
    {
     "path": "resources/renderer/template.html",
-    "sha256": "51913fb9fc2fff4db24175d207c5b66d26265d915f909a7673e2b0c3547e12c6",
-    "sizeBytes": 116410
+    "sha256": "ca3b7e77e6e07d21b2776dfe42dfa18db78defd041b143bbad20d81bfe466d6e",
+    "sizeBytes": 116619
    }
   ]
  },
  "android": {
-  "version": "1.3",
-  "versionCode": 4,
-  "notesSi": "Ticker එක රතු shape එකක් කළා, UPDATE එක සුදු 3D shape එකක රතු අකුරින්. Progress focus count-up, heading, dots fixes එක්ක.",
-  "fileName": "CDC-Video-Generator-Android-1.3.apk",
+  "version": "1.4",
+  "versionCode": 5,
+  "notesSi": "Ticker රතු + සුදු UPDATE shape, ring shine එක green arc එක ඇතුළටම සීමා කළා, progress focus count-up fixes.",
+  "fileName": "CDC-Video-Generator-Android-1.4.apk",
   "parts": [
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-000.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-000.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-001.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-001.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-002.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-002.b64",
     "encoding": "base64",
     "sizeBytes": 1035328
    }
   ],
-  "sha256": "053a1aecc3d0ef88c693cca87dd97c7c5fc66ea42f93c35e8c990f3bae2e758e",
+  "sha256": "67f17950441b8a28f231eec6c221fb619e96ebb6fd691550460a1e1da54ccc21",
   "sizeBytes": 7067952
  }
 }
