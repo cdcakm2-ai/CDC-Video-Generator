@@ -1,169 +1,169 @@
 {
-  "version": "1.1.1",
-  "notesSi": "Auto-update එක app එක ඇතුළෙන්ම වැඩ කරනවා. Tabs, themes සහ ශබ්ද මාරු කිරීමත් ඇත.",
-  "fileName": "CDC Video Generator-Setup-1.1.1.exe",
+  "version": "1.1.2",
+  "notesSi": "Desktop shortcut එක හරි තැනට හැදෙන විදියට installer එක හැදුවා.",
+  "fileName": "CDC Video Generator-Setup-1.1.2.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-000.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-001.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-001.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-002.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-002.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-003.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-003.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-004.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-004.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-005.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-005.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-006.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-006.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-007.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-007.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-008.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-008.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-009.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-009.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-010.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-010.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-011.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-011.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-012.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-012.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-013.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-013.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-014.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-014.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-015.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-015.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-016.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-016.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-017.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-017.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-018.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-018.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-019.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-019.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-020.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-020.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-021.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-021.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-022.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-022.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-023.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-023.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-024.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-024.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-025.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-025.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-026.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-026.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-027.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-027.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-028.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-028.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-029.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-029.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-030.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-030.b64",
       "encoding": "base64",
       "sizeBytes": 3670016
     },
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.1/part-031.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.2/part-031.b64",
       "encoding": "base64",
-      "sizeBytes": 84987
+      "sizeBytes": 86389
     }
   ],
-  "sha256": "cba403cbeb7a07325b4ea81bef84b62ad79b27b2aa019548f21754ddbd22e94b",
-  "sizeBytes": 113855483
+  "sha256": "284732299d1fa8f4573d94099e735dc0a3be8c6904d81a5a6099f60aeccf9e7c",
+  "sizeBytes": 113856885
 }
