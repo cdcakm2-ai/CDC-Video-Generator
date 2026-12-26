@@ -1,16 +1,16 @@
 {
-  "version": "1.2.1",
-  "notesSi": "Update loop එක හැදුවා — v1.1.5 ඉඳන් කෙලින්ම v1.2.1 එකට එනවා. Reference video එකේ වර්ණ/background/shine, assemble නැතුව flash transition එක, අලුත් අකුරු (Fonts) tab එක, package කීපයක් එකතු කිරීම, ලස්සන dark UI එක.",
-  "fileName": "CDC Video Generator-Setup-1.2.1.exe",
+  "version": "1.2.2",
+  "notesSi": "Video එක හදද්දී app එක වැටෙන එක හැදුවා — memory එකට ගැලපෙන්න workers අඩු වෙනවා, tabs බලද්දීත් UI එක හිරවෙන්නේ නැහැ, දෝෂයක් ආවත් app එක වහන්නේ නැතුව ආයෙත් උත්සාහ කරනවා.",
+  "fileName": "CDC Video Generator-Setup-1.2.2.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.1/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.2/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 381534
+      "sizeBytes": 238474
     }
   ],
-  "sha256": "f1a38e4fe20e117d472b2541ccbc0af0269cf837344209b90a29459f3063625c",
-  "sizeBytes": 381534,
+  "sha256": "3f52e1391a346e1bb316e528769da6c65e8420cedeba555eef0d9114a8394e7d",
+  "sizeBytes": 238474,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -19,18 +19,19 @@
       "1.1.7",
       "1.1.8",
       "1.1.9",
-      "1.2.0"
+      "1.2.0",
+      "1.2.1"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.1/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.2/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 238709,
-    "sha256": "aae484a8de9401defdb17d9ebbcc2d74e2426f731786ef3c559f6853c7679c6a",
+    "sizeBytes": 238474,
+    "sha256": "3f52e1391a346e1bb316e528769da6c65e8420cedeba555eef0d9114a8394e7d",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "b9e6f07e7b236a895b406b28e14252e2c3fc343a69c895228a87f63aefe3e037",
-        "sizeBytes": 810322
+        "sha256": "bea559c85474f720bcf2df309a4caaff8ed8a0e0e2807bf06ec9cbcbe8a88e4d",
+        "sizeBytes": 810398
       },
       {
         "path": "resources/renderer/template.html",
@@ -39,8 +40,8 @@
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "f2cd6f8e54f85e71744b308f064fb5cc24fba2425c40c860816d8df5ebc9283b",
-        "sizeBytes": 32247
+        "sha256": "b75ff80f4e2f9d536ce91b1a1244914b53b685d2966df80ac49c85986bc10e1e",
+        "sizeBytes": 32521
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
