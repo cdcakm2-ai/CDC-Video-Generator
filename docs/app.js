@@ -156,6 +156,7 @@ $('file').onchange=async()=>{
       PKG={data,zip,prefix,name:f.name};
     }else PKG=await universalImport(files);
     const data=PKG.data,m=data.month||{};
+    renderEditFields();
     $('pkgInfo').textContent=`${PKG.name} — ${m.year||''} ${m.monthNameSi||''}, වසම් ${(data.divisions||[]).length}ක්`;
     const box=$('divs');box.innerHTML='';
     (data.divisions||[]).forEach(d=>{
@@ -478,3 +479,38 @@ $('gen').onclick=async()=>{
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+/* v1.3.6 full editor (web): all displayed text/numbers */
+const EDIT_SKIP=new Set(['history','audio','photos','id','schemaVersion','packageType','generatedAt','exportReport']);
+function renderEditFields(){
+  const box=$('editFields');box.innerHTML='';if(!PKG)return;
+  const walk=(v,path)=>{
+    if(v==null)return;
+    if(Array.isArray(v)){v.forEach((it,i)=>walk(it,path.concat(i)));return}
+    if(typeof v==='object'){for(const[k,val]of Object.entries(v)){if(!EDIT_SKIP.has(k))walk(val,path.concat(k))}return}
+    const row=document.createElement('div');row.dataset.search=(path.join('.')+' '+v).toLowerCase();
+    row.innerHTML=`<label class="note"></label>`;
+    row.firstChild.textContent=path.join('.');
+    const inp=document.createElement(String(v).length>70?'textarea':'input');
+    inp.style.cssText='width:100%;padding:9px;border:1px solid #ccc;border-radius:9px;margin:2px 0 8px';
+    inp.dataset.path=path.join('.');inp.value=v;row.appendChild(inp);box.appendChild(row);
+  };
+  walk(PKG.data.month,['month']);walk(PKG.data.ticker,['ticker']);
+  walk(PKG.data.progress,['progress']);walk(PKG.data.divisions,['divisions']);
+}
+$('editSearch').oninput=()=>{const q=$('editSearch').value.toLowerCase();
+  document.querySelectorAll('#editFields>div').forEach(r=>r.style.display=!q||r.dataset.search.includes(q)?'':'none')};
+$('saveEdits').onclick=()=>{
+  if(!PKG){$('editMsg').textContent='මුලින් zip එකක් තෝරන්න';return}
+  let changed=0;
+  document.querySelectorAll('#editFields [data-path]').forEach(inp=>{
+    const parts=inp.dataset.path.split('.');let o=PKG.data;
+    for(let i=0;i<parts.length-1;i++)o=o[Array.isArray(o)?+parts[i]:parts[i]];
+    const k=Array.isArray(o)?+parts.at(-1):parts.at(-1);
+    const val=typeof o[k]==='number'?Number(inp.value.replace(/,/g,'')):inp.value;
+    if(Number.isNaN(val))return;
+    if(val!==o[k]){o[k]=val;changed++}
+  });
+  if(PKG.data.month)PKG.data.month.ym=`${PKG.data.month.year}-${String(PKG.data.month.month).padStart(2,'0')}`;
+  $('editMsg').textContent=`✅ සුරැකුවා (${changed}ක් වෙනස්) — video එකට ඇතුළත් වෙනවා.`;
+};

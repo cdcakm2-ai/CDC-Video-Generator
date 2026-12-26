@@ -1,16 +1,16 @@
 {
-  "version": "1.3.5",
-  "notesSi": "අකුරු tab එකේ live preview: sample slide එකේ තැනින් තැනට font එක තෝරද්දී එතැන අකුරු live වෙනස් වෙනවා, ලැයිස්තුවෙත් font එකෙන්ම ලියපු වචනයක් පේනවා.",
-  "fileName": "CDC Video Generator-Setup-1.3.5.exe",
+  "version": "1.3.6",
+  "notesSi": "සියලු විස්තර/අංක සංස්කරණය: වසම, වැඩසටහන්, sidebar, progress, ticker, දිනයන් ඕනෑම එකක් video එක හදන්න කලින් වෙනස් කරලා edited zip එකක් සුරකින්න පුළුවන්. Unicode/Helakuru වලින් ලියන්න, සිංහල මැද English වචනත් හරි විදියට පෙනේවි.",
+  "fileName": "CDC Video Generator-Setup-1.3.6.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.5/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.6/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 391532
+      "sizeBytes": 395035
     }
   ],
-  "sha256": "e07e97915b82847765aa60764cea5c5cf682ff99192b2e66acfbaa1271e9dcde",
-  "sizeBytes": 391532,
+  "sha256": "d1a864690e3927693e19fba438f8b63e0ef5afaf12a2953a719270ad4ff6e628",
+  "sizeBytes": 395035,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -33,18 +33,21 @@
       "1.3.1",
       "1.3.2",
       "1.3.3",
-      "1.3.4"
+      "1.3.4",
+      "1.3.5",
+      "1.3.5",
+      "1.3.5"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.5/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.6/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 248171,
-    "sha256": "e5562ff0924beecfb8ddf11208dfca0427dbf3195a1d9bfaee8dddf8d26a31d8",
+    "sizeBytes": 251671,
+    "sha256": "26420108308d32a9cffb18ee65fa645563fd3bbd885ed9b40a65bbccb5e69b99",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "c6f8e482bdcd9d71e52ee1a2d4fb116b0799ad2696844a2c1c73eed1b479c406",
-        "sizeBytes": 837111
+        "sha256": "7853738581a885c7a8cf0548a69dec022a0c038b4331572128b19ffc80998a34",
+        "sizeBytes": 844838
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -53,8 +56,8 @@
       },
       {
         "path": "resources/renderer/fm.js",
-        "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
-        "sizeBytes": 5933
+        "sha256": "1ac82c97207929021bc34bd1445ce3bce0c29abc7fbca458fa9b01fe394d1956",
+        "sizeBytes": 6568
       },
       {
         "path": "resources/renderer/render.mjs",
@@ -63,34 +66,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "849883b7520c61843d2baa8c2d2732743d9ad0973be4f13f0700430822d99d13",
-        "sizeBytes": 126683
+        "sha256": "c50cf1bee78d68e7fbc590ff123914c3fd9a1dc556bf10edef7162af9b33e97d",
+        "sizeBytes": 129295
       }
     ]
   },
   "android": {
-    "version": "2.2",
-    "versionCode": 13,
-    "notesSi": "අකුරු tab එකේ live preview: sample slide එකේ තැනින් තැනට font එක තෝරද්දී එතැන අකුරු live වෙනස් වෙනවා, ලැයිස්තුවෙත් font එකෙන්ම ලියපු වචනයක් පේනවා.",
-    "fileName": "CDC-Video-Generator-Android-2.2.apk",
+    "version": "2.3",
+    "versionCode": 14,
+    "notesSi": "සියලු විස්තර/අංක සංස්කරණය: වසම, වැඩසටහන්, sidebar, progress, ticker, දිනයන් ඕනෑම එකක් video එක හදන්න කලින් වෙනස් කරලා edited zip එකක් සුරකින්න පුළුවන්. Unicode/Helakuru වලින් ලියන්න, සිංහල මැද English වචනත් හරි විදියට පෙනේවි.",
+    "fileName": "CDC-Video-Generator-Android-2.3.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 784688
       }
     ],
-    "sha256": "5b884402bebc6cdc54a74feb9965c0c85544c14ddfde4cdf3e170f12e2dca64d",
+    "sha256": "76c2dc0d40db1550d4c711bce584b9ae25589115cb88c02bfb33e2b938cac1a2",
     "sizeBytes": 7076144
   }
 }
