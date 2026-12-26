@@ -1,16 +1,16 @@
 {
- "version": "1.2.8",
- "notesSi": "Header blurred photo background + දිලිසෙන outline shine. Update installer එක හදලා තියෙනවා.",
- "fileName": "CDC Video Generator-Setup-1.2.8.exe",
+ "version": "1.2.9",
+ "notesSi": "වසමෙන් එක නවත්වන්න button එක, හඬ නැතුව හදන්න option එක, සමස්තය වසම් 63ම/තෝරපු වසම් toggle එක. මාසික slide එක තෝරපු වසම් විතරයි.",
+ "fileName": "CDC Video Generator-Setup-1.2.9.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.8/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.9/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 382887
+   "sizeBytes": 384146
   }
  ],
- "sha256": "5f4b2eb61c6c68630eb4efe90cf10875d0f83cbf65d8cd3a7a85a8a5fdbf74a3",
- "sizeBytes": 382887,
+ "sha256": "976ad5c8150400e8ab24497d72d50b2b94d915ecae8ff24410fd150dac70ec5f",
+ "sizeBytes": 384146,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -26,18 +26,19 @@
    "1.2.4",
    "1.2.5",
    "1.2.6",
-   "1.2.7"
+   "1.2.7",
+   "1.2.8"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.8/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.9/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 240066,
-  "sha256": "38509d84dea0d16d146c44f6757c6aafa56f1ad5e6fa8b0a0eca3cfcb2c11b5f",
+  "sizeBytes": 240824,
+  "sha256": "5aa116966a7af36bf68c765204e87d6decc5dbc499d66ff8c5477587f9c40863",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "a7e97d15d43f77de0dbe7d6e57fe5264c40451ae1924568a84762182c1618cc2",
-    "sizeBytes": 811464
+    "sha256": "2895b227da4b176d1efdad28e2e1dbc517d6639a20bb1b26e82b1a49df135b47",
+    "sizeBytes": 821939
    },
    {
     "path": "resources/renderer/audio-timing.mjs",
@@ -51,39 +52,39 @@
    },
    {
     "path": "resources/renderer/render.mjs",
-    "sha256": "b75ff80f4e2f9d536ce91b1a1244914b53b685d2966df80ac49c85986bc10e1e",
-    "sizeBytes": 32521
+    "sha256": "66ef3f5afb0152a17a42cd5fd60c4e152f8764b51ffe2b2c3b41b24d8637680a",
+    "sizeBytes": 33162
    },
    {
     "path": "resources/renderer/template.html",
-    "sha256": "f022e80d44122f451c2a2341c38a16b878e0432a6c95605ead601e56e7c26977",
-    "sizeBytes": 117622
+    "sha256": "e583674bbaf5b23c87d24e66f286a7e7d3673cce38b0f87366738e7efcc67ce7",
+    "sizeBytes": 118622
    }
   ]
  },
  "android": {
-  "version": "1.5",
-  "versionCode": 6,
-  "notesSi": "Header එකට blurred photo background එක (රතු + කොළ/නිල්), outline shine එක දිලිසෙනවා.",
-  "fileName": "CDC-Video-Generator-Android-1.5.apk",
+  "version": "1.6",
+  "versionCode": 7,
+  "notesSi": "හඬ නැතුව හදන්න option එක, සමස්තය වසම් 63ම/තෝරපු වසම් toggle එක, නවත්වන්න button එක.",
+  "fileName": "CDC-Video-Generator-Android-1.6.apk",
   "parts": [
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-000.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-000.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-001.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-001.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-002.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-002.b64",
     "encoding": "base64",
     "sizeBytes": 1035328
    }
   ],
-  "sha256": "3b8a57ac27d6e5a64f825b9187bfd00462476ae8104ca1db84f2a70da3aa2698",
+  "sha256": "3e55648723d0b5b9b4510addc2833dea2c9ebd0c4acdb7ee028d01fa01fa8748",
   "sizeBytes": 7067952
  }
 }
