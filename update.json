@@ -1,16 +1,16 @@
 {
-  "version": "1.3.6",
-  "notesSi": "සියලු විස්තර/අංක සංස්කරණය: වසම, වැඩසටහන්, sidebar, progress, ticker, දිනයන් ඕනෑම එකක් video එක හදන්න කලින් වෙනස් කරලා edited zip එකක් සුරකින්න පුළුවන්. Unicode/Helakuru වලින් ලියන්න, සිංහල මැද English වචනත් හරි විදියට පෙනේවි.",
-  "fileName": "CDC Video Generator-Setup-1.3.6.exe",
+  "version": "1.3.7",
+  "notesSi": "අකුරු tab එකේ මුල් (original) අකුරු නම් එක්කම තියෙනවා: Ananda, Emanee, Bindumathi, Rajantha, Gemunu. Font එක වෙනස් කරද්දී preview එක එවෙලේම වෙනස් වෙනවා. නැවත සකසන්න button එකෙන් මුල් Ananda/Emanee වලටම යන්න පුළුවන්. Video එක හදන අතර current ගියොත්/app එක වැහුණොත්, ආයෙත් හදද්දී නතර වුණු තැනින්ම දිගටම හැදෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.3.7.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.6/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.7/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 395035
+      "sizeBytes": 597295
     }
   ],
-  "sha256": "d1a864690e3927693e19fba438f8b63e0ef5afaf12a2953a719270ad4ff6e628",
-  "sizeBytes": 395035,
+  "sha256": "49e88ada66be4b60af29b4110ceff9fa1ad5b09c58c3965982277525285a6a2d",
+  "sizeBytes": 597295,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -35,19 +35,18 @@
       "1.3.3",
       "1.3.4",
       "1.3.5",
-      "1.3.5",
-      "1.3.5"
+      "1.3.6"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.6/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.7/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 251671,
-    "sha256": "26420108308d32a9cffb18ee65fa645563fd3bbd885ed9b40a65bbccb5e69b99",
+    "sizeBytes": 454400,
+    "sha256": "87d2a81ea884bc0978077ed36c81984c4ff5d243f214cdb930a7bd092957e5cd",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "7853738581a885c7a8cf0548a69dec022a0c038b4331572128b19ffc80998a34",
-        "sizeBytes": 844838
+        "sha256": "abe90ca149c650b3b1d6a9169f7251cea6adbb7f2171bfb28428440822e32546",
+        "sizeBytes": 1256483
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -61,39 +60,39 @@
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "26c01dfcba4c0e2c4c8ca3e3a1e19cac321f759aea9a1fbe11fbf32301ca39de",
-        "sizeBytes": 33481
+        "sha256": "c6a48994c76064547bde251b80acd47a110acf41a693259b63a992770285950d",
+        "sizeBytes": 36296
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "c50cf1bee78d68e7fbc590ff123914c3fd9a1dc556bf10edef7162af9b33e97d",
-        "sizeBytes": 129295
+        "sha256": "1d73f88fd38759096822b98309b1309cd84209fe5054fc72261a0e7d9d434d3f",
+        "sizeBytes": 129784
       }
     ]
   },
   "android": {
-    "version": "2.3",
-    "versionCode": 14,
-    "notesSi": "සියලු විස්තර/අංක සංස්කරණය: වසම, වැඩසටහන්, sidebar, progress, ticker, දිනයන් ඕනෑම එකක් video එක හදන්න කලින් වෙනස් කරලා edited zip එකක් සුරකින්න පුළුවන්. Unicode/Helakuru වලින් ලියන්න, සිංහල මැද English වචනත් හරි විදියට පෙනේවි.",
-    "fileName": "CDC-Video-Generator-Android-2.3.apk",
+    "version": "2.4",
+    "versionCode": 15,
+    "notesSi": "අකුරු tab එකේ මුල් (original) අකුරු නම් එක්කම තියෙනවා: Ananda, Emanee, Bindumathi, Rajantha, Gemunu. Font එක වෙනස් කරද්දී preview එක එවෙලේම වෙනස් වෙනවා. නැවත සකසන්න button එකෙන් මුල් Ananda/Emanee වලටම යන්න පුළුවන්. Video එක හදන අතර current ගියොත්/app එක වැහුණොත්, ආයෙත් හදද්දී නතර වුණු තැනින්ම දිගටම හැදෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-2.4.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.4/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.4/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.3/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.4/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 784688
       }
     ],
-    "sha256": "76c2dc0d40db1550d4c711bce584b9ae25589115cb88c02bfb33e2b938cac1a2",
+    "sha256": "8d50b193e6520d868e0b91a5466eb3179d9d1be1c6a95315a46db91d358c6318",
     "sizeBytes": 7076144
   }
 }
