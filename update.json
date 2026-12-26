@@ -1,16 +1,16 @@
 {
  "version": "1.2.8",
- "notesSi": "Header එකට blurred photo background එක (රතු + කොළ/නිල්), outline shine එක දිලිසෙනවා.",
+ "notesSi": "Header blurred photo background + දිලිසෙන outline shine. Update installer එක හදලා තියෙනවා.",
  "fileName": "CDC Video Generator-Setup-1.2.8.exe",
  "parts": [
   {
    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.8/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 240066
+   "sizeBytes": 382887
   }
  ],
- "sha256": "38509d84dea0d16d146c44f6757c6aafa56f1ad5e6fa8b0a0eca3cfcb2c11b5f",
- "sizeBytes": 240066,
+ "sha256": "5f4b2eb61c6c68630eb4efe90cf10875d0f83cbf65d8cd3a7a85a8a5fdbf74a3",
+ "sizeBytes": 382887,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
