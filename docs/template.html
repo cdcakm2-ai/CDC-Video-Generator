@@ -354,42 +354,84 @@ function photoFit(img,a,b,w,h,zoom=1,panX=0,panY=0){
  x.save();shadow(30,'rgba(0,0,0,.65)',0);x.drawImage(img,px,py,dw,dh);noshadow();
  x.strokeStyle=TH.photoBorder;x.lineWidth=2;x.strokeRect(px+1,py+1,dw-2,dh-2);x.restore();
 }
-const FACEBAND={'p0_0':[0.02,0.92],'p0_1':[0,0.82],'p0_2':[0,0.88],'p1_0':[0.05,0.95],'p1_1':[0,1],'p1_2':[0,0.90],'p2_0':[0.08,0.98],'p2_1':[0.05,0.95],'p2_2':[0.05,0.95]};
-function photoCover(img,a,b,w,h,prog=0,variant=0){
- // FILLED frame (cover), heads never cut. v38: each photo gets a DIFFERENT
- // slow cinematic move (not the same pan/zoom repeated):
- //  0 push-in + reveal down   1 pull-out rising to heads   2 lateral tracking
- //  3 reverse diagonal pull   4 arc push-in
- if(!img)return;
- const p=clamp(prog), k=p*p*p*(p*(p*6-15)+10); // smootherstep, very slow feel
- // v40: SLOW zoom/pan — travel roughly halved, gentle cinematic drift
- const styles=[
-  {z0:1.04,z1:1.09,fx0:.50,fx1:.46,fy0:.14,fy1:.40},
-  {z0:1.09,z1:1.04,fx0:.42,fx1:.55,fy0:.30,fy1:.14},
-  {z0:1.06,z1:1.08,fx0:.32,fx1:.66,fy0:.16,fy1:.32},
-  {z0:1.08,z1:1.05,fx0:.65,fx1:.38,fy0:.38,fy1:.20},
-  {z0:1.05,z1:1.10,fx0:.50,fx1:.50,fy0:.22,fy1:.42}];
- const st=styles[((variant%5)+5)%5];
- const zoom=lerp(st.z0,st.z1,k);
- const sc=Math.max(w/img.width,h/img.height)*zoom;
- const dw=img.width*sc,dh=img.height*sc;
- const excessY=Math.max(0,dh-h),excessX=Math.max(0,dw-w);
- let fx=lerp(st.fx0,st.fx1,k), fy=lerp(st.fy0,st.fy1,k);
- if(variant%5===4)fx+=Math.sin(p*Math.PI)*.08;          // arc
- fx=clamp(fx);fy=clamp(fy);
- const swayX=0, swayY=0; // v40 no sway jitter
- const px=Math.max(a-excessX,Math.min(a,a-excessX*fx+swayX));
- const py=Math.max(b-excessY,Math.min(b,b-excessY*fy+swayY));
+const FOCALCACHE=new WeakMap();
+function photoFocal(img){
+ // v1.3.1 relevance focus: lightweight saliency (skin tones + saturation +
+ // local contrast) with centre/top prior -> people/action area, not random
+ // corners. Cached per image; falls back to centre. No AI/invented detail.
+ let f=FOCALCACHE.get(img); if(f)return f;
+ f={x:.5,y:.42,score:0};
+ try{
+  const c=document.createElement('canvas');c.width=96;c.height=64;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,96,64);
+  const d=g.getImageData(0,0,96,64).data;let sw=0,sx=0,sy=0,best=0;
+  for(let yy=2;yy<62;yy++)for(let xx=2;xx<94;xx++){
+   const i=(yy*96+xx)*4,r=d[i],gg=d[i+1],b=d[i+2];
+   const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx? (mx-mn)/mx:0;
+   const skin=(r>95&&gg>40&&b>20&&r>gg&&r>b&&Math.abs(r-gg)>15&&mx-mn>15)?1:0;
+   const lum=.299*r+.587*gg+.114*b;
+   const j=(yy*96+xx+1)*4,lum2=.299*d[j]+.587*d[j+1]+.114*d[j+2];
+   const edge=Math.min(1,Math.abs(lum-lum2)/70);
+   const cx=xx/95,cy=yy/63;
+   const prior=Math.exp(-((cx-.5)**2)/.18-((cy-.42)**2)/.20);
+   const wgt=(skin*2.6+sat*.75+edge*.55)*prior;
+   if(wgt>.12){sw+=wgt;sx+=wgt*cx;sy+=wgt*cy;best=Math.max(best,wgt)}
+  }
+  if(sw>8)f={x:Math.max(.28,Math.min(.72,sx/sw)),y:Math.max(.24,Math.min(.62,sy/sw)),score:best};
+ }catch(e){}
+ FOCALCACHE.set(img,f);return f;
+}
+function drawPhotoSharp(img,px,py,dw,dh){
  if(Q.get('sharpen')==='1'){
-  // v1.3.0 mild upscale sharpen ONLY: gentle contrast/clarity + a faint
-  // offset overlay for edge definition. No AI, no invented detail, natural.
-  x.save();
-  try{x.filter='contrast(1.045) saturate(1.03) brightness(1.01)'}catch(e){}
+  x.save();try{x.filter='contrast(1.045) saturate(1.03) brightness(1.01)'}catch(e){}
   x.drawImage(img,px,py,dw,dh);
   x.globalAlpha*=.16;x.globalCompositeOperation='overlay';
-  x.drawImage(img,px+.7,py,dw,dh);x.drawImage(img,px,py+.7,dw,dh);
-  x.restore();
+  x.drawImage(img,px+.7,py,dw,dh);x.drawImage(img,px,py+.7,dw,dh);x.restore();
  } else x.drawImage(img,px,py,dw,dh);
+}
+function photoCover(img,a,b,w,h,prog=0,variant=0){
+ // v1.3.1 slow cinematic motion, varied per photo:
+ //  0 zoom-in to relevant area  1 zoom-out reveal full  2 pan left->right
+ //  3 pan right->left  4 diagonal drift  5 gentle arc push-in
+ // Aspect mismatch: FULL image contained over blurred wash (never cropped,
+ // faces complete) with slow pan/zoom. Close aspect: mild cover only.
+ if(!img)return;
+ const p=clamp(prog), k=p*p*p*(p*(p*6-15)+10); // smootherstep
+ const foc=photoFocal(img), mode=((variant%6)+6)%6;
+ const frameAR=w/h,imgAR=img.width/img.height;
+ const mismatch=Math.max(frameAR/imgAR,imgAR/frameAR);
+ if(mismatch>1.22){
+  x.drawImage(blurredBg(img,w,h),a,b,w,h);
+  x.fillStyle='rgba(6,8,30,.16)';x.fillRect(a,b,w,h);
+  const z0=mode===1?1.035:1.0,z1=mode===1?1.0:1.035,zoom=lerp(z0,z1,k);
+  const sc=Math.min(w/img.width,h/img.height)*zoom,dw=img.width*sc,dh=img.height*sc;
+  const roomX=Math.max(0,w-dw),roomY=Math.max(0,h-dh);
+  let ox=.5,oy=.5;
+  if(mode===2)ox=lerp(.32,.68,k);else if(mode===3)ox=lerp(.68,.32,k);
+  else if(mode===4){ox=lerp(.36,.64,k);oy=lerp(.38,.62,k)}
+  else{ox=lerp(.5,foc.x,k*.55);oy=lerp(.5,foc.y,k*.55)}
+  const px=a+roomX*clamp(ox),py=b+roomY*clamp(oy);
+  x.save();shadow(28,'rgba(0,0,0,.60)',0);drawPhotoSharp(img,px,py,dw,dh);noshadow();
+  x.strokeStyle=TH.photoBorder;x.lineWidth=2;x.strokeRect(px+1,py+1,dw-2,dh-2);x.restore();
+  return;
+ }
+ const styles=[
+  {z0:1.015,z1:1.075,fx0:.5,fy0:.44,fx1:foc.x,fy1:foc.y},
+  {z0:1.075,z1:1.015,fx0:foc.x,fy0:foc.y,fx1:.5,fy1:.44},
+  {z0:1.045,z1:1.06,fx0:.30,fy0:foc.y,fx1:.70,fy1:foc.y},
+  {z0:1.045,z1:1.06,fx0:.70,fy0:foc.y,fx1:.30,fy1:foc.y},
+  {z0:1.03,z1:1.07,fx0:.34,fy0:.30,fx1:foc.x,fy1:foc.y},
+  {z0:1.02,z1:1.065,fx0:.5,fy0:.46,fx1:foc.x,fy1:foc.y}];
+ const st=styles[mode],zoom=lerp(st.z0,st.z1,k);
+ const sc=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*sc,dh=img.height*sc;
+ const excessX=Math.max(0,dw-w),excessY=Math.max(0,dh-h);
+ let fx=lerp(st.fx0,st.fx1,k),fy=lerp(st.fy0,st.fy1,k);
+ if(mode===5)fx+=Math.sin(p*Math.PI)*.06;
+ // focal point stays inside frame: position so foc lands near centre-ish,
+ // clamped to cover bounds (no blank edges, heads kept by fy clamp above)
+ const px=Math.max(a-excessX,Math.min(a,a+w/2-dw*fx));
+ const py=Math.max(b-excessY,Math.min(b,b+h*.46-dh*fy));
+ drawPhotoSharp(img,px,py,dw,dh);
 }
 function photoGrade(a,b,w,h){
  // warm cinematic grade + vignette inside photo

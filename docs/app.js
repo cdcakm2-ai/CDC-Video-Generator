@@ -53,20 +53,110 @@ const mimeOf=p=>MIME[(p.split('.').pop()||'').toLowerCase()]||'application/octet
 
 /* ---------------- UI: package + divisions ---------------- */
 $('pick').onclick=()=>$('file').click();
+const MONTHS_SI=['ජනවාරි','පෙබරවාරි','මාර්තු','අප්‍රේල්','මැයි','ජුනි','ජුලි','අගෝස්තු','සැප්තැම්බර්','ඔක්තෝබර්','නොවැම්බර්','දෙසැම්බර්'];
+async function universalImport(files){
+  // v1.3.1: PPTX/PDF/Word/images/audio -> synthetic package in memory.
+  const entries=new Map(),store=new Map();let imgN=0,audioFile=null;const programmes=[];
+  const clean=t=>String(t||'').replace(/\s+/g,' ').trim();
+  const saveImg=bytes=>{const rel=`images/imp${imgN++}.jpg`;store.set(rel,bytes);entries.set(rel,{});return rel};
+  const saveAud=bytes=>{if(audioFile)return;audioFile='audio/voice.mp3';store.set(audioFile,bytes);entries.set(audioFile,{})};
+  const addProg=(lines,photos)=>{lines=lines.map(clean).filter(Boolean);
+    if(lines.length||photos.length)programmes.push({titleSi:(lines[0]||'වැඩසටහන').slice(0,90),
+      descriptionSi:(lines.slice(1).join(' ')||lines[0]||'').slice(0,420),photos})};
+  const xmlTexts=(xml,tag)=>[...xml.matchAll(new RegExp('<'+tag+'[^>]*>([^<]*)</'+tag+'>','g'))].map(m=>clean(m[1])).filter(Boolean);
+  let title='';
+  for(const f of files){
+    const e=(f.name.split('.').pop()||'').toLowerCase(),base=f.name.replace(/\.[^.]+$/,'');
+    if(!title)title=base;
+    if(['jpg','jpeg','png','webp','gif'].includes(e)){addProg([base],[saveImg(new Uint8Array(await f.arrayBuffer()))]);continue}
+    if(['mp3','wav','m4a','aac','ogg'].includes(e)){saveAud(new Uint8Array(await f.arrayBuffer()));continue}
+    if(e==='pptx'||e==='docx'){
+      const zip=await readZip(f),media=new Map();
+      for(const name of zip.entries.keys()){const me=(name.split('.').pop()||'').toLowerCase();
+        if(['jpg','jpeg','png','webp','gif'].includes(me))media.set(name,saveImg(await zip.entryBytes(name)));
+        else if(['mp3','wav','m4a','aac','ogg'].includes(me))saveAud(await zip.entryBytes(name));}
+      if(e==='pptx'){
+        const slides=[...zip.entries.keys()].filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n))
+          .sort((x,y)=>x.localeCompare(y,undefined,{numeric:true}));
+        for(const sl of slides){const photos=[];
+          const relName='ppt/slides/_rels/'+sl.split('/').pop()+'.rels';
+          if(zip.entries.has(relName)){const rel=new TextDecoder().decode(await zip.entryBytes(relName));
+            for(const m of rel.matchAll(/Target="([^"]+)"/g)){const t='ppt/'+m[1].replace(/^\.\.\//,'');
+              if(media.has(t))photos.push(media.get(t));}}
+          addProg(xmlTexts(new TextDecoder().decode(await zip.entryBytes(sl)),'a:t'),photos);}
+        if(!programmes.length&&media.size)addProg([base],[...media.values()]);
+      }else{
+        const lines=zip.entries.has('word/document.xml')
+          ?xmlTexts(new TextDecoder().decode(await zip.entryBytes('word/document.xml')),'w:t'):[];
+        const photos=[...media.values()],chunks=[];
+        for(let i=0;i<lines.length;i+=4)chunks.push(lines.slice(i,i+4));
+        if(!chunks.length)chunks.push([base]);
+        chunks.forEach((c,i)=>addProg(c,photos.filter((_,k)=>k%chunks.length===i)));
+      }
+      continue;
+    }
+    if(e==='pdf'){
+      const buf=new Uint8Array(await f.arrayBuffer());let raw='';for(let i=0;i<buf.length;i+=8192)raw+=String.fromCharCode(...buf.subarray(i,i+8192));
+      const photos=[],lines=[];
+      for(const m of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)){
+        const st=m[1];
+        if(st.charCodeAt(0)===0xFF&&st.charCodeAt(1)===0xD8){
+          const b=new Uint8Array(st.length);for(let i=0;i<st.length;i++)b[i]=st.charCodeAt(i)&255;photos.push(saveImg(b));}
+        else if(typeof DecompressionStream!=='undefined'){try{
+          const b=new Uint8Array(st.length);for(let i=0;i<st.length;i++)b[i]=st.charCodeAt(i)&255;
+          const dec=new TextDecoder('latin1').decode(await new Response(
+            new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+          for(const t of dec.matchAll(/\(([^)]{2,})\)\s*Tj/g))lines.push(clean(t[1]));
+        }catch(_){}}
+      }
+      const tl=lines.filter(l=>l.length>2);
+      if(tl.length){const chunks=[];for(let i=0;i<tl.length;i+=4)chunks.push(tl.slice(i,i+4));
+        chunks.forEach((c,i)=>addProg(c,photos.filter((_,k)=>k%chunks.length===i)));}
+      else if(photos.length)photos.forEach((p,i)=>addProg([base+' '+(i+1)],[p]));
+      else addProg([base],[]);
+      continue;
+    }
+    if(e==='txt'){const lines=(await f.text()).split(/\n+/).map(clean).filter(Boolean);
+      for(let i=0;i<lines.length;i+=4)addProg(lines.slice(i,i+4),[]);continue}
+    throw new Error('සහාය නොදක්වන ගොනුව: '+f.name);
+  }
+  if(!programmes.length)throw new Error('ගොනු වලින් විස්තර හමු නොවීය');
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth()+1,n=Math.min(30,programmes.length);
+  const progs=programmes.slice(0,30).map((p,i)=>({id:'imp-'+i,
+    date:`${y}-${String(mo).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,
+    dateSi:`${y} ${MONTHS_SI[mo-1]} ${String(now.getDate()).padStart(2,'0')}`,
+    titleSi:p.titleSi,descriptionSi:p.descriptionSi,sectorSi:'ප්‍රජා දැනුවත් කිරීම්',photos:p.photos}));
+  const name=clean(title).slice(0,40)||'ආනයනය කළ වැඩසටහන්';
+  const data={schemaVersion:1,packageType:'cdc-video-data',
+    month:{year:y,month:mo,monthNameSi:MONTHS_SI[mo-1],ym:`${y}-${String(mo).padStart(2,'0')}`},
+    divisions:[{code:'import',codeSi:'',nameSi:name,audio:audioFile?{file:audioFile}:null,programmes:progs,
+      sidebar:{monthCount:n,totalCount:n,monthSectors:1,monthSectorsTotal:10,diversity:1,diversityTotal:10,
+        diversityPct:10,sectors:[{nameSi:'දැනුවත්',count:n}]}}],
+    progress:{monthly:{programmes:n,divisions:1,activeDays:1,sectors:[{nameSi:'ප්‍රජා දැනුවත් කිරීම්',count:n,color:'#0284C7'}],
+        topDivision:{labelSi:name,count:n},weekday:[0,0,0,0,0,0,n]},
+      cumulative:{total:n,divisions:1,divisionsTotal:63,activeDays:1,
+        months:[{labelSi:MONTHS_SI[mo-1].slice(0,4),yearShort:String(y).slice(2),count:n}],
+        peakMonth:{labelSi:MONTHS_SI[mo-1]+' '+y,count:n},
+        sectors:[{nameSi:'ප්‍රජා දැනුවත් කිරීම්',count:n,color:'#0284C7'}]},
+      detail:{top10:[{rank:1,labelSi:name,count:n}],diversityTop:[{labelSi:name,sectors:1,programmes:n}],
+        weekday:[0,0,0,0,0,0,n],weekdayPct:0,weekendPct:100}},ticker:{}};
+  return {data,zip:{entries,entryBytes:async name=>store.get(name)||null},prefix:'',name:files[0].name};
+}
 $('file').onchange=async()=>{
-  const f=$('file').files[0];if(!f)return;
+  const files=[...$('file').files];if(!files.length)return;
   try{
-    setStatus('Zip එක කියවමින්…');
-    const zip=await readZip(f);
-    let dataName=[...zip.entries.keys()].find(n=>/(^|\/)data\.json$/.test(n));
-    if(!dataName)throw new Error('මේ zip එකේ data.json එක නැහැ — dashboard එකේ “Video දත්ත Download” zip එකමද බලන්න');
-    const prefix=dataName.slice(0,dataName.length-'data.json'.length);
-    const data=JSON.parse(new TextDecoder().decode(await zip.entryBytes(dataName)));
-    if(data.packageType!=='cdc-video-data'||data.schemaVersion!==1)
-      throw new Error('නොදන්නා දත්ත version එකකි');
-    PKG={data,zip,prefix,name:f.name};
-    const m=data.month||{};
-    $('pkgInfo').textContent=`${f.name} — ${m.year||''} ${m.monthNameSi||''}, වසම් ${(data.divisions||[]).length}ක්`;
+    setStatus('ගොනු කියවමින්…');
+    if(files.length===1&&/\.zip$/i.test(files[0].name)){
+      const f=files[0],zip=await readZip(f);
+      let dataName=[...zip.entries.keys()].find(n=>/(^|\/)data\.json$/.test(n));
+      if(!dataName)throw new Error('මේ zip එකේ data.json එක නැහැ');
+      const prefix=dataName.slice(0,dataName.length-'data.json'.length);
+      const data=JSON.parse(new TextDecoder().decode(await zip.entryBytes(dataName)));
+      if(data.packageType!=='cdc-video-data'||data.schemaVersion!==1)throw new Error('නොදන්නා දත්ත version එකකි');
+      PKG={data,zip,prefix,name:f.name};
+    }else PKG=await universalImport(files);
+    const data=PKG.data,m=data.month||{};
+    $('pkgInfo').textContent=`${PKG.name} — ${m.year||''} ${m.monthNameSi||''}, වසම් ${(data.divisions||[]).length}ක්`;
     const box=$('divs');box.innerHTML='';
     (data.divisions||[]).forEach(d=>{
       const lab=document.createElement('label');lab.className='div';
