@@ -55,5 +55,35 @@
       }
     ],
     "delete": []
-  }
+  },
+  "android": {
+    "version": "1.1",
+    "versionCode": 2,
+    "notesSi": "App එක ඇතුළෙන්ම update බලලා download කරගන්න පුළුවන්. අලුත්ම video design එකත් තියෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-1.1.apk",
+    "parts": [
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-000.b64",
+        "encoding": "base64",
+        "sizeBytes": 4194304
+      },
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-001.b64",
+        "encoding": "base64",
+        "sizeBytes": 4194304
+      },
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-002.b64",
+        "encoding": "base64",
+        "sizeBytes": 1035328
+      }
+    ],
+    "sha256": "b9929a2e3bb3f7318ee62de86ae3e6da3ef547f0ee88a36be1c59f3b393c98f5",
+    "sizeBytes": 7067952
+  },
+  "web": {
+    "url": "https://cdcakm2-ai.github.io/CDC-Video-Generator/",
+    "notesSi": "iPhone/Android/PC browser එකෙන්ම video හදන්න පුළුවන් web app එක."
+  },
+  "releaseNoteSi": "ඉස්සරහට හැම release එකකදීම Windows + Android + Web තුනම එකට update වෙනවා."
 }

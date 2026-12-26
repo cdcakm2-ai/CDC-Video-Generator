@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CDC වීඩියෝ සාදනය — Web</title>
+<meta name="theme-color" content="#123a7a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Sinhala",sans-serif;background:#f4f7fc;color:#22334d}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:24px;color:#123a7a;margin:6px 0 4px}.sub{color:#44546e;font-size:14px;margin:0 0 6px}
+.card{background:#fff;border:2px solid #d7e3f5;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(18,58,122,.10)}
+.card h2{font-size:17px;margin:0 0 10px;color:#123a7a}
+.c-blue{border-color:#2e7cd6}.c-green{border-color:#1e9e6a}.c-green h2{color:#0b5c3a}
+.c-gold{border-color:#b7791f}.c-gold h2{color:#7a5410}.c-red{border-color:#c40f22}
+button{font:inherit;border:0;border-radius:12px;padding:13px 16px;font-size:16px;cursor:pointer;width:100%}
+.btn-blue{background:#2e7cd6;color:#fff}.btn-red{background:#c40f22;color:#fff;font-weight:700}
+.btn-ghost{background:#eef3fb;color:#123a7a;width:auto;padding:8px 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.div{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid #e2eaf6;border-radius:10px;margin:6px 0;background:#fbfcfe}
+label.div input{width:20px;height:20px;accent-color:#1e9e6a}
+label.opt{display:block;padding:7px 2px;font-size:15px}label.opt input{width:18px;height:18px;accent-color:#b7791f;vertical-align:-3px}
+#status{font-size:14px;color:#22334d;white-space:pre-wrap;margin-top:10px}
+.bar{height:14px;background:#e6edf8;border-radius:8px;overflow:hidden;margin-top:10px;display:none}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e7cd6,#1e9e6a);transition:width .25s}
+iframe#stage{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#071a4d;display:none;margin-top:12px}
+.note{font-size:13px;color:#66788f}.warn{color:#b7791f;font-size:13px}
+a.dl{display:none;text-align:center;background:#1e9e6a;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px;margin-top:12px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎬 CDC වීඩියෝ සාදනය</h1>
+<p class="sub">Dashboard එකෙන් download කරපු Video දත්ත zip එක තෝරලා, වසම් තෝරලා video එක හදන්න. Zip එක phone එකෙන්/PC එකෙන් පිටතට යන්නේ නැහැ — ඔක්කොම මේ browser එක ඇතුළෙමයි.</p>
+
+<div class="card c-blue">
+<h2>1. දත්ත zip එක තෝරන්න</h2>
+<button class="btn-blue" id="pick">📁 Zip ගොනුව තෝරන්න</button>
+<input type="file" id="file" accept=".zip,application/zip" hidden>
+<div id="pkgInfo" class="note" style="margin-top:8px">තවම zip එකක් තෝරා නැත</div>
+</div>
+
+<div class="card c-green">
+<h2>2. වසම් තෝරන්න</h2>
+<div class="row">
+<button class="btn-ghost" id="selAll">සියල්ල තෝරන්න</button>
+<button class="btn-ghost" id="selNone">සියල්ල අයින් කරන්න</button>
+</div>
+<div id="divs"><p class="note">zip එක තෝරූ පසු වසම් මෙහි පෙනේවි</p></div>
+</div>
+
+<div class="card c-gold">
+<h2>3. Quality එක</h2>
+<label class="opt"><input type="radio" name="q" value="720" checked> 720p (වේගවත්, phone එකට හොඳයි)</label>
+<label class="opt"><input type="radio" name="q" value="1080"> 1080p (පැහැදිලි වැඩියි, හිමින් හැදේ)</label>
+<label class="opt"><input type="checkbox" id="progress" checked> අන්තිම progress slides 3 දාන්න</label>
+<p class="warn">Video එක හැදෙන අතරේ screen එක වහන්න/වෙන app එකකට යන්න එපා.</p>
+</div>
+
+<div class="card c-red">
+<button class="btn-red" id="gen" disabled>🎬 Video එක හදන්න</button>
+<div class="bar" id="barWrap"><i id="bar"></i></div>
+<div id="status"></div>
+<iframe id="stage" title="preview"></iframe>
+<a class="dl" id="dl" download>⬇ Video එක download කරන්න</a>
+</div>
+<p class="note">iPhone එකේ: Safari එකෙන් ඇරලා, Share → “Add to Home Screen” කළොත් app එකක් වගේ පාවිච්චි කරන්න පුළුවන්.</p>
+</div>
+<script src="assets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
