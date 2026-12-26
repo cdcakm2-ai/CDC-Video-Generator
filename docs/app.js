@@ -247,6 +247,7 @@ async function encodeWebCodecs(canvas,renderFrame,totalSec,fps,W,H,audioBuf,onPr
   if(!configured)throw new Error('WebCodecs H.264 නැහැ');
   const frames=Math.ceil(totalSec*fps);
   for(let i=0;i<frames;i++){
+    if(cancelRequested)throw new Error('අවලංගු කළා.');
     if(encErr)throw encErr;
     renderFrame(i/fps);
     const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),
@@ -303,6 +304,7 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
   const t0=performance.now();
   await new Promise(resolve=>{
     const tick=()=>{
+      if(cancelRequested){resolve();return;}
       const t=(performance.now()-t0)/1000;
       if(t>=totalSec){renderFrame(totalSec-.01);resolve();return;}
       renderFrame(t);onProg(t/totalSec*.95);
@@ -314,17 +316,18 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
 }
 
 /* ---------------- generate ---------------- */
-let busy=false;
+let busy=false,cancelRequested=false;
+$('stop').onclick=()=>{cancelRequested=true;setStatus('⏹ නවත්වමින්…');};
 $('gen').onclick=async()=>{
   if(busy||!PKG)return;
   const codes=[...document.querySelectorAll('#divs input:checked')].map(c=>c.value);
   if(!codes.length){setStatus('වසමක්වත් තෝරන්න.');return;}
-  busy=true;$('gen').disabled=true;$('dl').style.display='none';
+  busy=true;cancelRequested=false;$('gen').disabled=true;$('dl').style.display='none';$('stop').style.display='block';
   let wake=null;
   try{
     try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
     const H=+document.querySelector('input[name=q]:checked').value;
-    const W=H===1080?1920:1280,progress=$('progress').checked;
+    const W=H===1080?1920:1280,progress=$('progress').checked,voice=$('voice').checked,cumAll=$('cumulativeAll').checked;
     setStatus('ඡායාරූප සූදානම් කරමින්…',2);
     const files={};
     for(const name of PKG.zip.entries.keys()){
@@ -337,7 +340,7 @@ $('gen').onclick=async()=>{
     window.__CDC_PKG__={data:PKG.data,files};
     const stage=$('stage');stage.style.display='block';
     const url=`template.html?combined=1&divisions=${encodeURIComponent(codes.join(','))}`+
-      `&progress=${progress?1:0}&w=${W}&h=${H}&ss=1`;
+      `&progress=${progress?1:0}&voice=${voice?1:0}&cumulative=${cumAll?'all':'selected'}&w=${W}&h=${H}&ss=1`;
     await new Promise((resolve,reject)=>{
       stage.onload=resolve;stage.onerror=reject;stage.src=url;
     });
@@ -378,7 +381,7 @@ $('gen').onclick=async()=>{
     console.error(e);
     setStatus('දෝෂය: '+(e.message||e)+'\nආයෙත් උත්සාහ කරලා බලන්න, නැත්නම් 720p තෝරන්න.');
   }finally{
-    busy=false;$('gen').disabled=false;
+    busy=false;$('gen').disabled=false;$('stop').style.display='none';
     try{wake&&wake.release();}catch(e){}
   }
 };

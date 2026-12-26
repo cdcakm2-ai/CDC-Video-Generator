@@ -59,11 +59,14 @@ a.dl{display:none;text-align:center;background:#1e9e6a;color:#fff;text-decoratio
 <label class="opt"><input type="radio" name="q" value="720" checked> 720p (වේගවත්, phone එකට හොඳයි)</label>
 <label class="opt"><input type="radio" name="q" value="1080"> 1080p (පැහැදිලි වැඩියි, හිමින් හැදේ)</label>
 <label class="opt"><input type="checkbox" id="progress" checked> අන්තිම progress slides 3 දාන්න</label>
+<label class="opt"><input type="checkbox" id="cumulativeAll" checked> සමස්තය වසම් 63ම <span class="note">(අයින් කළොත් තෝරපු වසම් විතරයි; මාසික එක හැමවිටම තෝරපු වසම්)</span></label>
+<label class="opt"><input type="checkbox" id="voice" checked> 🎙 හඬ (voiceover) දාන්න <span class="note">(අයින් කළොත් හඬ නැතුව, සංගීතයයි effects ටිකයි තියෙනවා)</span></label>
 <p class="warn">Video එක හැදෙන අතරේ screen එක වහන්න/වෙන app එකකට යන්න එපා.</p>
 </div>
 
 <div class="card c-red">
 <button class="btn-red" id="gen" disabled>🎬 Video එක හදන්න</button>
+<button class="btn-ghost" id="stop" style="display:none;margin-top:8px">⏹ නවත්වන්න</button>
 <div class="bar" id="barWrap"><i id="bar"></i></div>
 <div id="status"></div>
 <iframe id="stage" title="preview"></iframe>

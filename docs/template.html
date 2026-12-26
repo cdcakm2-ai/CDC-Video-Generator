@@ -401,6 +401,8 @@ let INTRO=10,PDS=[],PSTART=[],PEND=0,SLIDE=26,TOTAL=0,PINOFF=[0,0],VOICE_SEGS=nu
 const TITLE_DUR=5.5,WASAM_INTRO_DUR=4.5;
 let SECTIONS=[],MODE='single',PROGRESS_START=0,OUTRO_TICK='',SELECTED_NAMES=[];
 const INCLUDE_PROGRESS=Q.get('progress')!=='0'&&Q.get('noProgress')!=='1';
+const INCLUDE_VOICE=Q.get('voice')!=='0'&&Q.get('noVoice')!=='1'; // voice=0: no voiceover, equal 10s/programme
+const CUMULATIVE_ALL=Q.get('cumulative')!=='selected'; // default: cumulative = all 63; cumulative=selected: subset
 const END_TAIL=0.6; // clean fade-out after last programme when progress slides are off
 let PROGRESS_SOURCE='package',HISTORY_WARNINGS=[];
 const SECCOL=[['#0d7a52','#14d68f'],['#5b21b6','#a78bfa'],['#075985','#38bdf8'],['#9a3412','#fb923c'],['#9d174d','#f472b6'],['#155e75','#22d3ee'],['#854d0e','#facc15'],['#365314','#a3e635'],['#581c87','#c084fc'],['#7f1d1d','#f87171']];
@@ -485,7 +487,7 @@ function buildSection(div,si,combined){
    title:stripTitlePrefix(pr.titleSi,div),desc:pr.descriptionSi||pr.newsLineSi||'',photoPaths:photos,
    photos:photos.map((_,k)=>(combined?'s'+si+'p'+i+'_'+k:'p'+i+'_'+k)),photoBase};
   photoBase+=photos.length;return o});
- const au=div.audio||{},n=Math.max(1,progs.length);let voiceSegs=null;
+ const au=INCLUDE_VOICE?(div.audio||{}):{},n=Math.max(1,progs.length);let voiceSegs=null;
  if(au.programmeTimings&&au.programmeTimings.length===progs.length)
   voiceSegs=au.programmeTimings.map(v=>({startSec:+v.startSec,endSec:+v.endSec}));
  else if(au.durationSec>0){const d=au.durationSec/n;
@@ -645,9 +647,21 @@ function deriveData(){
  const allSelected=selected.length===divs.length;
  let figures,subsetDenominator=false;
  if(combined&&historyPresent){
+  // Rule (2026-12-26): monthly slide = SELECTED wasam only;
+  // cumulative + detail slides = ALL 63 wasam totals from the package
+  // progress (517 etc), never the subset. Ticker cumulative = all too.
   const sub=computeSubsetProgress(selected);
-  PSTATS=normalizeProgress(sub.progress);figures=sub.figures;
-  PROGRESS_SOURCE='history';subsetDenominator=true;
+  const merged={...sub.progress};
+  if(CUMULATIVE_ALL&&pr.cumulative&&(pr.cumulative.totalProgrammes??pr.cumulative.total)!=null)
+   merged.cumulative=pr.cumulative;
+  if(CUMULATIVE_ALL&&pr.detail)merged.detail=pr.detail;
+  PSTATS=normalizeProgress(merged);
+  figures=CUMULATIVE_ALL?{...sub.figures,
+   total:tk.totalProgrammes??cu.totalProgrammes??cu.total??sub.figures.total,
+   cumDivisions:tk.cumulativeDivisionsActive??cu.divisions??sub.figures.cumDivisions,
+   cumDivisionsTotal:cu.divisionsTotal??63}
+   :{...sub.figures,cumDivisionsTotal:sub.figures.selectedCount};
+  PROGRESS_SOURCE='history-monthly+package-cumulative';subsetDenominator=true;
  }else if(combined&&INCLUDE_PROGRESS&&!allSelected){
   throw new Error('combined subset progress requires history.activities in data.json '+
    '(selected '+selected.length+' of '+divs.length+' package divisions); refusing to invent '+
@@ -660,7 +674,7 @@ function deriveData(){
    cumDivisions:tk.cumulativeDivisionsActive??cu.divisions??'',
    monthDivisions:tk.divisionsActive??mo.divisions??'',selectedCount:selected.length};
  }
- const covered=subsetDenominator?figures.cumDivisions+'/'+figures.selectedCount:String(figures.cumDivisions);
+ const covered=subsetDenominator?figures.cumDivisions+'/'+(figures.cumDivisionsTotal||63):String(figures.cumDivisions);
  SECTIONS.forEach(sec=>{
   const sb=sec.sidebar;
   const tickSi=(!combined&&tk.textSi)?tk.textSi:
