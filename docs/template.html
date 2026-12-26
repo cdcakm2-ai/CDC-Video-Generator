@@ -172,11 +172,18 @@ const lerp=(a,b,k)=>a+(b-a)*k;
 const seg=(t,a,b)=>clamp((t-a)/(b-a));
 const ee=k=>{k=clamp(k);return 1-Math.pow(1-k,4)};                 // easy ease out
 const eeio=k=>{k=clamp(k);return k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2}; // easy ease in-out
-// v1.2.4: count-up at slide start AND again when camera focus reaches the
-// field (never 0). Before focus: initial animation; at/after focus: replay.
+// v1.3.4 progress focus logic (තුශාන්): while a field is NOT focused its
+// numbers keep counting and its bars keep moving back and forth (oscillate,
+// never 0, never exact). When camera focus reaches the field it settles
+// smoothly from wherever it was to the exact value and STAYS exact — it
+// never resets to 1 / replays. Fields settle one by one in focus order, so
+// the final full-slide view shows every value exact.
 function animK(lt,focusAt,delay=0,dur=.95){
- if(focusAt!=null&&lt>=focusAt)return eeio(seg(lt,focusAt+delay,focusAt+delay+dur));
- return eeio(seg(lt,delay,delay+dur));
+ const osc=t=>clamp(.63+.27*Math.sin(t*1.65+delay*11.3)+.07*Math.sin(t*3.05+delay*23.7),.28,.95);
+ if(focusAt==null)return osc(lt);
+ const settleAt=focusAt+delay;
+ if(lt<settleAt)return osc(lt);
+ return lerp(osc(settleAt),1,eeio(seg(lt,settleAt,settleAt+dur)));
 }
 const back=k=>{k=clamp(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}; // overshoot settle
 const antic=k=>{k=clamp(k);return k<.18? -0.035*Math.sin(k/.18*Math.PI) : ee((k-.18)/.82)}; // anticipation dip
@@ -1154,7 +1161,16 @@ function header(t,lt,photo){
  para(585,18,760,60,24);x.fillStyle=grad(585,18,760,60,[[0,TH.primaryAlt],[1,TH.bannerDark]]);x.fill();
  para(585,18,760,60,24);x.strokeStyle=TH.headerBannerBorder;x.lineWidth=1.6;x.stroke();
  txt(fm('එක් එක් ග්‍රාම නිලධාරී වසම් තුළ සිදුකරන ලද වැඩසටහන්'),965,50,27,'Emanee');
- pill(1392,22,500,52,[[0,TH.headerPill0],[1,TH.headerPill1]]);
+ // v1.3.4 top November pill: programme slides only (opening has none), previous blue gradient + blurred photo + travelling shine
+ {shadow(18,'rgba(0,0,0,.72)',9);rr(1392,22,500,52,26);x.fillStyle='rgba(8,24,72,.95)';x.fill();noshadow(); // v1.3.4 3D raised pill
+  x.save();rr(1392,22,500,52,26);x.clip();
+  if(photo&&IMG[photo]){x.globalAlpha=.55;x.drawImage(blurredBg(IMG[photo],W,H),1392,-160,500,270);x.globalAlpha=1;}
+  x.fillStyle=grad(1392,22,500,52,[[0,'rgba(20,60,140,.88)'],[.5,'rgba(10,34,96,.90)'],[1,'rgba(6,18,64,.92)']],false);x.fillRect(1392,22,500,52);
+  x.fillStyle=grad(1392,22,500,26,[[0,'rgba(255,255,255,.38)'],[1,'rgba(255,255,255,0)']]);x.fillRect(1392,22,500,26); // top highlight
+  x.fillStyle=grad(1392,52,500,22,[[0,'rgba(0,0,20,0)'],[1,'rgba(0,0,20,.45)']]);x.fillRect(1392,52,500,22); // bottom bevel shade
+  x.restore();rr(1392,22,500,52,26);x.strokeStyle='rgba(191,219,254,.95)';x.lineWidth=2;x.stroke();
+  rr(1395,25,494,46,23);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.2;x.stroke();
+  lightSweep(1392,22,500,52,26,t,4.2,.5,.4);}
  txt(fm('● '+MONTH.year+' '+MONTH.monthNameSi+' මාසයේ ප්‍රගතිය'),1642,50,26,'Emanee',TH.headerMonthText);
  lightSweep(0,0,W,96,0,t,5.2,.6,.28);
  x.restore();
@@ -1643,7 +1659,7 @@ function progKpis(t,at,cards,focusDur=7.0){
   x.save(); // v44: figures do not move before (or while) showing — values animate in place
   crystalCard(cardX,182,cardW,128,c.cols,c.edge,t,i+3);
   crystalGem(cardX+58,246,30,c.gem,t,i+3);
-  const _ck=animK(at,3.0,i*.18,1.15); // v1.2.4 replay count-up on focus
+  const _ck=animK(at,3.0,i*.18,1.15); // v1.3.4 oscillate until focus, then settle exact
   txt(c.fmt(Math.max(c.val>0?1:0,c.val*_ck)),cx+34,232,60,'bold Arial',c.vcol||'#ffffff'); // v43 no 0 before start
   txt(fm(c.label),cx+34,282,28,c.label.includes(MONTH.monthNameSi)?'Bindumathi':'Emanee','#e8efff');
   if(c.val===topVal&&c.val>0)topShine(cardX,182,cardW,128,t,foc?clamp(_ck):0); // v53 top only, never negative
