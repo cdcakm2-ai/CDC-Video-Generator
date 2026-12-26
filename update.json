@@ -1,16 +1,16 @@
 {
- "version": "1.2.6",
- "notesSi": "Ticker රතු + සුදු UPDATE shape, ring shine එක green arc එක ඇතුළටම සීමා කළා, progress focus count-up fixes.",
- "fileName": "CDC Video Generator-Setup-1.2.6.exe",
+ "version": "1.2.7",
+ "notesSi": "Update download දෝෂය හැදුවා — size එක හරියටම ගැලපෙනවා.",
+ "fileName": "CDC Video Generator-Setup-1.2.7.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.6/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.7/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 319584
+   "sizeBytes": 239758
   }
  ],
- "sha256": "25ff6b5571eaa3d476fc5d9a9ccb0b26aaf573650b9229b39f6542f70dc55881",
- "sizeBytes": 239688,
+ "sha256": "6b5d7920e71d9994ff339f583a0babab7db87bc0a465c337ddf7cc99ab1621e5",
+ "sizeBytes": 239758,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -24,18 +24,19 @@
    "1.2.2",
    "1.2.3",
    "1.2.4",
-   "1.2.5"
+   "1.2.5",
+   "1.2.6"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.6/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.7/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 319584,
-  "sha256": "25ff6b5571eaa3d476fc5d9a9ccb0b26aaf573650b9229b39f6542f70dc55881",
+  "sizeBytes": 239758,
+  "sha256": "6b5d7920e71d9994ff339f583a0babab7db87bc0a465c337ddf7cc99ab1621e5",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "111632bb51e29306f9d3c29e2cdf0fa9692ec8d438e0bd2f8885fa0fd242e2f7",
-    "sizeBytes": 811254
+    "sha256": "d2c77f43b20b661dd1247f58fc942b731d6864ce222cabee982cde18e7bab4dc",
+    "sizeBytes": 811464
    },
    {
     "path": "resources/renderer/audio-timing.mjs",
