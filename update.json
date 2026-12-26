@@ -1,32 +1,56 @@
 {
-  "version": "1.2.0",
-  "notesSi": "වැඩසටහන පටන් ගද්දී v64 assemble animations නැවත පේනවා — photo, thumbnails, sidebar, banner, description, sector buttons එකින් එක assemble වෙනවා, flash එකත් එක්ක.",
-  "fileName": "CDC Video Generator-Setup-1.1.6.exe",
+  "version": "1.2.1",
+  "notesSi": "Update loop එක හැදුවා — v1.1.5 ඉඳන් කෙලින්ම v1.2.1 එකට එනවා. Reference video එකේ වර්ණ/background/shine, assemble නැතුව flash transition එක, අලුත් අකුරු (Fonts) tab එක, package කීපයක් එකතු කිරීම, ලස්සන dark UI එක.",
+  "fileName": "CDC Video Generator-Setup-1.2.1.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.6/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.1/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 320104
+      "sizeBytes": 381534
     }
   ],
-  "sha256": "5603355fa5a0c26504f06e59410d4c09c681943ad06bc3547317ab4f1c4bb453",
-  "sizeBytes": 320104,
+  "sha256": "f1a38e4fe20e117d472b2541ccbc0af0269cf837344209b90a29459f3063625c",
+  "sizeBytes": 381534,
   "patch": {
-    "fromVersion": "1.1.9",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.0/patch.zip.b64",
+    "fromVersion": "1.1.5",
+    "fromVersions": [
+      "1.1.5",
+      "1.1.6",
+      "1.1.7",
+      "1.1.8",
+      "1.1.9",
+      "1.2.0"
+    ],
+    "minFromVersion": "1.1.4",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.1/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 216550,
-    "sha256": "5aca7114b6bd85cdf3d7ab711d095967e530c58315cdda4adebbf64f166c7d1c",
+    "sizeBytes": 238709,
+    "sha256": "aae484a8de9401defdb17d9ebbcc2d74e2426f731786ef3c559f6853c7679c6a",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "aadf1e9fd7785445a8220571413b2a63d9f8aeaf061706ec5d65e7ca1348b95d",
-        "sizeBytes": 790261
+        "sha256": "b9e6f07e7b236a895b406b28e14252e2c3fc343a69c895228a87f63aefe3e037",
+        "sizeBytes": 810322
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "7b6f3f0f1bb2f3c1bde6cf67ea19f5ea13eab383350c48f14afc5ae020135d9c",
-        "sizeBytes": 114214
+        "sha256": "7fa8e330a12c8a2b92779434821fcf7decaff88c656388de9c120e97714fe44e",
+        "sizeBytes": 115290
+      },
+      {
+        "path": "resources/renderer/render.mjs",
+        "sha256": "f2cd6f8e54f85e71744b308f064fb5cc24fba2425c40c860816d8df5ebc9283b",
+        "sizeBytes": 32247
+      },
+      {
+        "path": "resources/renderer/audio-timing.mjs",
+        "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
+        "sizeBytes": 5053
+      },
+      {
+        "path": "resources/renderer/fm.js",
+        "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
+        "sizeBytes": 5933
       }
     ],
     "delete": []
