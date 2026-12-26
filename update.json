@@ -1,10 +1,10 @@
 {
-  "version": "1.1.5",
-  "notesSi": "Update එක දැන් වෙනස් වුණු කොටස් විතරක් download වෙනවා (delta update).",
-  "fileName": "CDC Video Generator-Setup-1.1.5.exe",
+  "version": "1.1.6",
+  "notesSi": "වීඩියෝව සෑදීමේ progress bar එක සහ ප්‍රතිශතය දැන් හරියට පෙනේවි.",
+  "fileName": "CDC Video Generator-Setup-1.1.6.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.5/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.1.6/part-000.b64",
       "encoding": "base64",
       "sizeBytes": 320104
     }
@@ -12,16 +12,16 @@
   "sha256": "5603355fa5a0c26504f06e59410d4c09c681943ad06bc3547317ab4f1c4bb453",
   "sizeBytes": 320104,
   "patch": {
-    "fromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.5/patch.zip.b64",
+    "fromVersion": "1.1.5",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.6/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 175291,
-    "sha256": "0635e625a2ddb57e30d91796016da916b5826d88f870237dbc94547f4cfb254b",
+    "sizeBytes": 175711,
+    "sha256": "986d6bff48f225d8ed83ae0826fbc312f205c688b3f7398e2aa537b1a076f901",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "10987b9c3397863db8323fd53c826e35af88756d82ccbbd9c32f6173d39d8bbf",
-        "sizeBytes": 780305
+        "sha256": "67fc7131202ab026b2b14b66dff53836a6e0651ab910c1cbcb506c7a56366409",
+        "sizeBytes": 781661
       }
     ],
     "delete": []
