@@ -1,16 +1,16 @@
 {
-  "version": "1.2.2",
-  "notesSi": "Video එක හදද්දී app එක වැටෙන එක හැදුවා — memory එකට ගැලපෙන්න workers අඩු වෙනවා, tabs බලද්දීත් UI එක හිරවෙන්නේ නැහැ, දෝෂයක් ආවත් app එක වහන්නේ නැතුව ආයෙත් උත්සාහ කරනවා.",
-  "fileName": "CDC Video Generator-Setup-1.2.2.exe",
+  "version": "1.2.3",
+  "notesSi": "වීඩියෝව සාදා අවසන් වුණාම progress bar එක අයින් වෙලා කොළ පාට ✓ සම්පූර්ණයි කියලා පේනවා, folder එක අරින button එකත් එතනමයි.",
+  "fileName": "CDC Video Generator-Setup-1.2.3.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.2/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.3/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 238474
+      "sizeBytes": 318888
     }
   ],
-  "sha256": "3f52e1391a346e1bb316e528769da6c65e8420cedeba555eef0d9114a8394e7d",
-  "sizeBytes": 238474,
+  "sha256": "d5db9003468ce098ff3c9d48dd8eae37b74be5112e5be7ec8a53fc7f79259921",
+  "sizeBytes": 239166,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -20,19 +20,15 @@
       "1.1.8",
       "1.1.9",
       "1.2.0",
-      "1.2.1"
+      "1.2.1",
+      "1.2.2"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.2/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.3/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 238474,
-    "sha256": "3f52e1391a346e1bb316e528769da6c65e8420cedeba555eef0d9114a8394e7d",
+    "sizeBytes": 318888,
+    "sha256": "d5db9003468ce098ff3c9d48dd8eae37b74be5112e5be7ec8a53fc7f79259921",
     "files": [
-      {
-        "path": "resources/app.asar",
-        "sha256": "bea559c85474f720bcf2df309a4caaff8ed8a0e0e2807bf06ec9cbcbe8a88e4d",
-        "sizeBytes": 810398
-      },
       {
         "path": "resources/renderer/template.html",
         "sha256": "7fa8e330a12c8a2b92779434821fcf7decaff88c656388de9c120e97714fe44e",
@@ -52,6 +48,11 @@
         "path": "resources/renderer/fm.js",
         "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
         "sizeBytes": 5933
+      },
+      {
+        "path": "resources/app.asar",
+        "sha256": "681cb83722b57bf639e2495ea42ce47fa67073882e859772531499e544e3d5fc",
+        "sizeBytes": 811254
       }
     ],
     "delete": []
@@ -85,5 +86,5 @@
     "url": "https://cdcakm2-ai.github.io/CDC-Video-Generator/",
     "notesSi": "iPhone/Android/PC browser එකෙන්ම video හදන්න පුළුවන් web app එක."
   },
-  "releaseNoteSi": "ඉස්සරහට හැම release එකකදීම Windows + Android + Web තුනම එකට update වෙනවා."
+  "releaseNoteSi": "v1.2.3: සම්පූර්ණ වුණාම කොළ පාට ✓ පේනවා. Windows + Android + Web තුනම එකට update වෙනවා."
 }
