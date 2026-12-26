@@ -984,20 +984,7 @@ function drawIntro(t,sec,isFirst){
   const rg55=x.createRadialGradient(960,470,60,960,470,760);
   rg55.addColorStop(0,`rgba(${TH.beamGlowRgb},${.09*beamA})`);rg55.addColorStop(1,`rgba(${TH.beamEndRgb},0)`);
   x.fillStyle=rg55;x.fillRect(120,60,1680,880);x.restore();
-  // v1.3.0 opening 3D glass/metallic plate behind the title (depth, bevel, gold edge)
-  {const pk=eeio(seg(mt,1.9,3.2));
-   x.save();x.globalAlpha=pk;
-   const px2=960-790*pk,py2=478-215*pk,pw2=1580*pk,ph2=430*pk;
-   shadow(46,'rgba(0,0,0,.72)',26);rr(px2,py2,pw2,ph2,34);
-   x.fillStyle=grad(px2,py2,pw2,ph2,[[0,'rgba(24,34,84,.58)'],[.45,'rgba(8,12,40,.66)'],[1,'rgba(40,6,24,.62)']]);x.fill();noshadow();
-   x.save();rr(px2,py2,pw2,ph2,34);x.clip();
-   x.fillStyle=grad(px2,py2,pw2,ph2*.5,[[0,'rgba(255,255,255,.20)'],[1,'rgba(255,255,255,0)']]);x.fillRect(px2,py2,pw2,ph2*.5);
-   crystalFacets(px2,py2,pw2,ph2,mt,3,.10,.5);
-   x.restore();
-   rr(px2,py2,pw2,ph2,34);x.strokeStyle='rgba(255,211,77,.92)';x.lineWidth=3.4;x.stroke();
-   rr(px2+7,py2+7,pw2-14,ph2-14,28);x.strokeStyle='rgba(255,240,200,.42)';x.lineWidth=1.8;x.stroke();
-   lightSweep(px2,py2,pw2,ph2,34,mt,4.6,.4,.30);
-   x.restore();}
+  // opening restored to approved v64 design (no plate)
   const _sk=seg(mt,2.2,4.6), settle=_sk*_sk*_sk*(_sk*(_sk*6-15)+10); // v64 slow smooth arrival, no stuck/skew
   const _fk=seg(mt,2.2,3.9), headA=a1*(_fk*_fk*(3-2*_fk)); // v64 gentle fade-in
   x.save();x.globalAlpha=headA;
