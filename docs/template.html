@@ -155,10 +155,10 @@ window.__THEME__={id:THEME_ID,nameSi:THEMES[THEME_ID].nameSi,primary:THEME_PRIMA
 // replaces the default family there only. Legacy title/body act as fallbacks.
 let FONT_CTX='heading';
 const FONT_SLOT_FAM={heading:'FontHeading',wasam:'FontWasam',description:'FontDescription',
- sidebar:'FontSidebar',ticker:'FontTicker',progress:'FontProgress'};
+ sidebar:'FontSidebar',ticker:'FontTicker',tickerEnglish:'FontTickerEnglish',progress:'FontProgress'};
 function resolveFont(font){
  const bold=String(font).startsWith('bold '),f=bold?String(font).slice(5):String(font);
- if(f==='Arial')return font; // numbers/UPDATE keep Arial
+ if(f==='Arial'&&FONT_CTX!=='tickerEnglish')return font; // numbers keep Arial
  const fam=FONT_SLOT_FAM[FONT_CTX];
  if(fam&&window['__'+fam])return (bold?'bold ':'')+fam+','+f;
  if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return (bold?'bold ':'')+'CustomTitle,'+f;
@@ -207,7 +207,7 @@ let ready=false;
  for (const [param,fam,url] of [['fontTitle','CustomTitle','/font-title'],['fontBody','CustomBody','/font-body'],
    ['fontHeading','FontHeading','/font-heading'],['fontWasam','FontWasam','/font-wasam'],
    ['fontDescription','FontDescription','/font-description'],['fontSidebar','FontSidebar','/font-sidebar'],
-   ['fontTicker','FontTicker','/font-ticker'],['fontProgress','FontProgress','/font-progress']]) {
+   ['fontTicker','FontTicker','/font-ticker'],['fontTickerEnglish','FontTickerEnglish','/font-tickerEnglish'],['fontProgress','FontProgress','/font-progress']]) {
    if (Q.get(param)) { try { const face=new FontFace(fam,`url(${url})`);
      await face.load(); document.fonts.add(face); window['__'+fam]=true; } catch(e){} }
  }
@@ -1614,7 +1614,7 @@ function ticker(t,alpha=1){
  para(20,1025,306,20,22);x.fillStyle='rgba(255,255,255,.85)';x.fill(); // 3D top gloss
  para(20,1052,306,17,22);x.fillStyle='rgba(120,20,30,.16)';x.fill(); // 3D bottom shade
  x.beginPath();x.arc(66,1047,10,0,7);x.fillStyle='#e8162c';shadow(8,'rgba(232,22,44,.8)',0);x.fill();noshadow();
- txt('UPDATE',196,1048,36,'bold Arial','#c40f22');
+ FONT_CTX='tickerEnglish';txt('UPDATE',196,1048,36,'bold Arial','#c40f22');FONT_CTX='ticker';
  x.restore();
  x.save();x.beginPath();x.rect(348,1014,1242,66);x.clip();
  x.font='38px '+resolveFont('Bindumathi');const tw=x.measureText(TICK).width;
@@ -1623,9 +1623,9 @@ function ticker(t,alpha=1){
  for(let px=348+off;px<1600;px+=tw)x.fillText(TICK,px,1050);
  x.restore();
  para(1596,1014,324,66,-36);x.fillStyle='rgba(10,4,18,.55)';x.fill();
- txt('CDC',1668,1049,36,'bold Arial','#f5b921');
+ FONT_CTX='tickerEnglish';txt('CDC',1668,1049,36,'bold Arial','#f5b921');
  pill(1742,1026,158,46,[[0,'#ffffff'],[1,'#d7dee8']],'rgba(255,211,77,.95)');
- txt('PROGRESS',1821,1050,22,'bold Arial','#c40f22');
+ txt('PROGRESS',1821,1050,22,'bold Arial','#c40f22');FONT_CTX='ticker';
  x.restore();
  const _pp=(t%4.4)/4.4,_tri=_pp<.5?_pp*2:2-_pp*2;
  flashLine(60+1800*_tri,1015.5,alpha*(.10+.10*Math.sin(clamp(_tri)*Math.PI)),1,[0,1920]);

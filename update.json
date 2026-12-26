@@ -1,95 +1,96 @@
 {
- "version": "1.3.4",
- "notesSi": "Progress slides: focus නොවුණු fields වල අංක count වෙවී bars එහාට මෙහාට යනවා, focus වුණු එක හරි අගයට නවතිනවා, අන්තිමට ඔක්කොම හරි. උඩ November pill එක 3D raised, opening එකේ pill එක නැහැ.",
- "fileName": "CDC Video Generator-Setup-1.3.4.exe",
- "parts": [
-  {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.4/part-000.b64",
-   "encoding": "base64",
-   "sizeBytes": 390591
-  }
- ],
- "sha256": "cb97311fa453805c43b16c0c1929688d6690f80cdaa6dde912d3732553e0f450",
- "sizeBytes": 390591,
- "patch": {
-  "fromVersion": "1.1.5",
-  "fromVersions": [
-   "1.1.5",
-   "1.1.6",
-   "1.1.7",
-   "1.1.8",
-   "1.1.9",
-   "1.2.0",
-   "1.2.1",
-   "1.2.2",
-   "1.2.3",
-   "1.2.4",
-   "1.2.5",
-   "1.2.6",
-   "1.2.7",
-   "1.2.8",
-   "1.2.9",
-   "1.3.0",
-   "1.3.1",
-   "1.3.2",
-   "1.3.3"
-  ],
-  "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.4/patch.zip.b64",
-  "encoding": "base64",
-  "sizeBytes": 247648,
-  "sha256": "5b6971870f99e16fe9b7f5af16e43fbea36cc746cfd15fdaf7b6c88984c36888",
-  "files": [
-   {
-    "path": "resources/app.asar",
-    "sha256": "15b122ba5c50f95890fb7e703f5df96a1eb74f19f426ee7d849d90094cc3b2ca",
-    "sizeBytes": 834607
-   },
-   {
-    "path": "resources/renderer/audio-timing.mjs",
-    "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
-    "sizeBytes": 5053
-   },
-   {
-    "path": "resources/renderer/fm.js",
-    "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
-    "sizeBytes": 5933
-   },
-   {
-    "path": "resources/renderer/render.mjs",
-    "sha256": "3ad485166f4c7d12d8dda3165167ec3c4517b670778a1c0d7807f54c0bf38ddb",
-    "sizeBytes": 33465
-   },
-   {
-    "path": "resources/renderer/template.html",
-    "sha256": "cb1e332f1c63249f0e4503bd93c2c33c52e3e79d2abb7be004da892ef9273e10",
-    "sizeBytes": 126478
-   }
-  ]
- },
- "android": {
-  "version": "2.1",
-  "versionCode": 12,
-  "notesSi": "Progress slides: focus නොවුණු fields වල අංක count වෙවී bars එහාට මෙහාට යනවා, focus වුණු එක හරි අගයට නවතිනවා, අන්තිමට ඔක්කොම හරි. උඩ November pill එක 3D raised, opening එකේ pill එක නැහැ.",
-  "fileName": "CDC-Video-Generator-Android-2.1.apk",
+  "version": "1.3.5",
+  "notesSi": "අකුරු tab එකේ live preview: sample slide එකේ තැනින් තැනට font එක තෝරද්දී එතැන අකුරු live වෙනස් වෙනවා, ලැයිස්තුවෙත් font එකෙන්ම ලියපු වචනයක් පේනවා.",
+  "fileName": "CDC Video Generator-Setup-1.3.5.exe",
   "parts": [
-   {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.1/part-000.b64",
-    "encoding": "base64",
-    "sizeBytes": 3145728
-   },
-   {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.1/part-001.b64",
-    "encoding": "base64",
-    "sizeBytes": 3145728
-   },
-   {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.1/part-002.b64",
-    "encoding": "base64",
-    "sizeBytes": 784688
-   }
+    {
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.5/part-000.b64",
+      "encoding": "base64",
+      "sizeBytes": 391532
+    }
   ],
-  "sha256": "9c059857eb9128b59d20744dae3c9ce3f8be0f6be173a8f8178ec04f84aa2a82",
-  "sizeBytes": 7076144
- }
+  "sha256": "e07e97915b82847765aa60764cea5c5cf682ff99192b2e66acfbaa1271e9dcde",
+  "sizeBytes": 391532,
+  "patch": {
+    "fromVersion": "1.1.5",
+    "fromVersions": [
+      "1.1.5",
+      "1.1.6",
+      "1.1.7",
+      "1.1.8",
+      "1.1.9",
+      "1.2.0",
+      "1.2.1",
+      "1.2.2",
+      "1.2.3",
+      "1.2.4",
+      "1.2.5",
+      "1.2.6",
+      "1.2.7",
+      "1.2.8",
+      "1.2.9",
+      "1.3.0",
+      "1.3.1",
+      "1.3.2",
+      "1.3.3",
+      "1.3.4"
+    ],
+    "minFromVersion": "1.1.4",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.5/patch.zip.b64",
+    "encoding": "base64",
+    "sizeBytes": 248171,
+    "sha256": "e5562ff0924beecfb8ddf11208dfca0427dbf3195a1d9bfaee8dddf8d26a31d8",
+    "files": [
+      {
+        "path": "resources/app.asar",
+        "sha256": "c6f8e482bdcd9d71e52ee1a2d4fb116b0799ad2696844a2c1c73eed1b479c406",
+        "sizeBytes": 837111
+      },
+      {
+        "path": "resources/renderer/audio-timing.mjs",
+        "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
+        "sizeBytes": 5053
+      },
+      {
+        "path": "resources/renderer/fm.js",
+        "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
+        "sizeBytes": 5933
+      },
+      {
+        "path": "resources/renderer/render.mjs",
+        "sha256": "26c01dfcba4c0e2c4c8ca3e3a1e19cac321f759aea9a1fbe11fbf32301ca39de",
+        "sizeBytes": 33481
+      },
+      {
+        "path": "resources/renderer/template.html",
+        "sha256": "849883b7520c61843d2baa8c2d2732743d9ad0973be4f13f0700430822d99d13",
+        "sizeBytes": 126683
+      }
+    ]
+  },
+  "android": {
+    "version": "2.2",
+    "versionCode": 13,
+    "notesSi": "අකුරු tab එකේ live preview: sample slide එකේ තැනින් තැනට font එක තෝරද්දී එතැන අකුරු live වෙනස් වෙනවා, ලැයිස්තුවෙත් font එකෙන්ම ලියපු වචනයක් පේනවා.",
+    "fileName": "CDC-Video-Generator-Android-2.2.apk",
+    "parts": [
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-000.b64",
+        "encoding": "base64",
+        "sizeBytes": 3145728
+      },
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-001.b64",
+        "encoding": "base64",
+        "sizeBytes": 3145728
+      },
+      {
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.2/part-002.b64",
+        "encoding": "base64",
+        "sizeBytes": 784688
+      }
+    ],
+    "sha256": "5b884402bebc6cdc54a74feb9965c0c85544c14ddfde4cdf3e170f12e2dca64d",
+    "sizeBytes": 7076144
+  }
 }
