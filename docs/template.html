@@ -1048,6 +1048,20 @@ function topShine(a,b,w,h,t,alpha=1){
  x.fillStyle=sg;x.fillRect(bx-260,b-h,520,h*3);x.restore();
  x.restore();
 }
+function barShine(a,b,w,h,t,seed=0){ // v1.3.3 travelling shine along every chart bar (not white patches)
+ if(w<14||h<4)return;
+ x.save();rr(a,b,w,h,Math.min(16,h/2));x.clip();x.globalCompositeOperation='lighter';
+ const span=w+180, bx=a-90+(((t*.16+seed*.137)%1)*span);
+ const sg=x.createLinearGradient(bx-90,0,bx+90,0);
+ sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.42,'rgba(255,246,210,.18)');
+ sg.addColorStop(.5,'rgba(255,255,255,.72)');sg.addColorStop(.58,'rgba(255,246,210,.18)');
+ sg.addColorStop(1,'rgba(255,255,255,0)');
+ x.save();x.translate(bx,b+h/2);x.rotate(-.22);x.translate(-bx,-(b+h/2));
+ x.fillStyle=sg;x.fillRect(bx-100,b-h,200,h*3);x.restore();
+ // bright leading edge
+ x.fillStyle='rgba(255,255,255,.55)';x.fillRect(bx-1,b,2,h);
+ x.restore();
+}
 function crystalFacets(a,b,w,h,t,seed=0,sheenAlpha=null,sparkleScale=1){
  // faceted crystal shards + sharp facet lines, clipped to the panel
  x.save();rr(a,b,w,h,20);x.clip();
@@ -1660,8 +1674,9 @@ function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
   x.strokeStyle='rgba(200,230,255,.35)';x.lineWidth=1.2;x.stroke();
   const fw=k<=0?0:Math.max(10,bw*r[1]/max*k);
   shadow(14,r[2],0);rr(bx,ry,fw,32,16);
-  x.fillStyle=grad(bx,ry,fw,32,[[0,'#ffffff'],[.22,r[2]],[1,r[2]]],false);x.fill();noshadow();
-  rr(bx+3,ry+3,Math.max(4,fw-6),13,7);x.fillStyle='rgba(255,255,255,.20)';x.fill();
+  x.fillStyle=grad(bx,ry,fw,32,[[0,r[2]],[1,r[2]]],false);x.fill();noshadow();
+  rr(bx+3,ry+3,Math.max(4,fw-6),10,5);x.fillStyle='rgba(255,255,255,.10)';x.fill();
+  barShine(bx,ry,fw,32,t,i+1);
   txt(String(Math.max(r[1]>0?1:0,Math.round(r[1]*k))),bx+bw+44,ry+17,34,'Ananda','#ffffff'); // v43 no 0 before start
   if(r[1]===max&&r[1]>0)topShine(bx,ry,bw,32,t,clamp(k)); // v53 shine over highest bar
   x.restore();
@@ -1676,8 +1691,9 @@ function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1,focusAt=
   const col=i===hiIdx?'#f59e0b':(labels.length===7&&i>=5?'#ea580c':'#0ea5e9');
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   if(bh>0){shadow(16,col,0);rr(cx+(colW-bw2)/2,baseY-bh,bw2,bh,9);
-   x.fillStyle=grad(cx,baseY-bh,bw2,bh,[[0,'#ffffff'],[.25,col],[1,col]]);x.fill();noshadow();
-   rr(cx+(colW-bw2)/2+3,baseY-bh+3,bw2-6,Math.min(26,bh*.4),7);x.fillStyle='rgba(255,255,255,.18)';x.fill();}
+   x.fillStyle=grad(cx,baseY-bh,bw2,bh,[[0,col],[1,col]]);x.fill();noshadow();
+   rr(cx+(colW-bw2)/2+3,baseY-bh+3,bw2-6,Math.min(20,bh*.3),7);x.fillStyle='rgba(255,255,255,.09)';x.fill();
+   barShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,i+3);}
   txt(String(Math.max(n>0?1:0,Math.round(n*k))),cx+colW/2,baseY-bh-24,30,'Ananda',n?'#ffffff':'rgba(190,215,255,.6)'); // v43 no 0 before start
   if(n===max&&n>0&&bh>0)topShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,clamp(k)); // v53 shine over highest column
   txt(fm(labels[i]),cx+colW/2,baseY+26,25,'Emanee',i===hiIdx?'#ffd98a':TH.progSubText);
@@ -1734,7 +1750,7 @@ function drawProgSlide3(t,lt){
   txt(String(d[0]),104,ry+22,28,'Ananda',i<3?'#5a3200':'#ffffff');
   txt(fm(d[1]),160,ry+16,30,'Emanee',hi?TH.headerMonthText:'#eef4ff','left');
   rr(160,ry+36,560,7,4);x.fillStyle='rgba(255,255,255,.14)';x.fill();
-  rr(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,4);x.fillStyle=grad(160,ry,560,7,[[0,'#7dd3fc'],[1,'#0284c7']],false);x.fill();
+  rr(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,4);x.fillStyle=grad(160,ry,560,7,[[0,'#0284c7'],[1,'#38bdf8']],false);x.fill();barShine(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,t,i+5);
   txt(String(Math.max(d[2]>0?1:0,Math.round(d[2]*k))),856,ry+22,38,'Ananda','#ffffff','right'); // v43 no 0 before start
   if(d[2]===maxT&&d[2]>0)topShine(60,ry-4,840,54,t,clamp(k)); // v53 shine over top rows
   x.restore();
@@ -1786,8 +1802,8 @@ function drawOutro(t){
  if(!INCLUDE_PROGRESS||t<PEND-.35)return;
  const bgA=eeio(seg(t,PEND-.35,PEND+.35)); // v61 smooth crossfade, no blank dip
  x.save();x.globalAlpha=bgA;bgBase(t);x.restore();
- x.save();x.globalAlpha=.16*bgA;const _lp=PROGS[PROGS.length-1];if(_lp&&IMG[_lp.photos[0]])x.drawImage(blurredBg(IMG[_lp.photos[0]],W,H),0,0,W,H);x.restore();
- x.save();x.globalAlpha=bgA;x.fillStyle='rgba(3,5,24,.62)';x.fillRect(0,0,W,H);x.restore();
+ x.save();x.globalAlpha=.07*bgA;const _lp=PROGS[PROGS.length-1];if(_lp&&IMG[_lp.photos[0]])x.drawImage(blurredBg(IMG[_lp.photos[0]],W,H),0,0,W,H);x.restore();
+ x.save();x.globalAlpha=bgA;x.fillStyle='rgba(2,3,16,.80)'; // v1.3.3 darker progress background so bars shinex.fillRect(0,0,W,H);x.restore();
  // v53: background stars removed from progress slides
  FONT_CTX='progress';
  SUPPRESS_SPARKLE=true;
