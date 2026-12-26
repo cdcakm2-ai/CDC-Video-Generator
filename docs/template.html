@@ -150,7 +150,22 @@ try{
 }catch(e){window.__error=String(e&&e.message||e);throw e}
 window.__THEME__={id:THEME_ID,nameSi:THEMES[THEME_ID].nameSi,primary:THEME_PRIMARY,accent:THEME_ACCENT};
 
-function fitSize(str,font,size,maxW){x.font=size+'px '+font;const w=x.measureText(fm(str)).width;return w>maxW?Math.max(12,Math.floor(size*maxW/w)):size}
+// Per-place fonts (v1.3.0): heading / wasam / description / sidebar / ticker / progress.
+// FONT_CTX is set by each scene region; a loaded custom font for that place
+// replaces the default family there only. Legacy title/body act as fallbacks.
+let FONT_CTX='heading';
+const FONT_SLOT_FAM={heading:'FontHeading',wasam:'FontWasam',description:'FontDescription',
+ sidebar:'FontSidebar',ticker:'FontTicker',progress:'FontProgress'};
+function resolveFont(font){
+ const bold=String(font).startsWith('bold '),f=bold?String(font).slice(5):String(font);
+ if(f==='Arial')return font; // numbers/UPDATE keep Arial
+ const fam=FONT_SLOT_FAM[FONT_CTX];
+ if(fam&&window['__'+fam])return (bold?'bold ':'')+fam+','+f;
+ if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return (bold?'bold ':'')+'CustomTitle,'+f;
+ if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return (bold?'bold ':'')+'CustomBody,'+f;
+ return font;
+}
+function fitSize(str,font,size,maxW){x.font=size+'px '+resolveFont(font);const w=x.measureText(fm(str)).width;return w>maxW?Math.max(12,Math.floor(size*maxW/w)):size}
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
 // AE easy-ease (cubic bezier .33,0,.15,1 approx) + anticipation/overshoot
@@ -182,8 +197,11 @@ let ready=false;
 (async()=>{
  try{
  await Promise.all(['Ananda','Emanee','Rajantha','Gemunu','Bindumathi'].map(f=>document.fonts.load('60px '+f)));
- for (const [param,fam] of [['fontTitle','CustomTitle'],['fontBody','CustomBody']]) {
-   if (Q.get(param)) { try { const face=new FontFace(fam,`url(/font-${param.slice(4).toLowerCase()})`);
+ for (const [param,fam,url] of [['fontTitle','CustomTitle','/font-title'],['fontBody','CustomBody','/font-body'],
+   ['fontHeading','FontHeading','/font-heading'],['fontWasam','FontWasam','/font-wasam'],
+   ['fontDescription','FontDescription','/font-description'],['fontSidebar','FontSidebar','/font-sidebar'],
+   ['fontTicker','FontTicker','/font-ticker'],['fontProgress','FontProgress','/font-progress']]) {
+   if (Q.get(param)) { try { const face=new FontFace(fam,`url(${url})`);
      await face.load(); document.fonts.add(face); window['__'+fam]=true; } catch(e){} }
  }
  const dataUrl=Q.get('data')||'../sample-package/data.json';
@@ -274,16 +292,13 @@ function strokeDraw(a,b,w,h,r,k,col=TH.accent,lw=3){
  x.shadowColor=TH.strokeShadow;x.shadowBlur=12;x.stroke();x.restore();
 }
 function txt(str,cx,cy,size,font='Rajantha',col='#fff',align='center',alpha=1,spacing=0){
- const _b=font.startsWith('bold '),_f=_b?font.slice(5):font;
- const _fam=(window.__CustomTitle&&['Ananda','Gemunu'].includes(_f))?'CustomTitle,'+_f
-   :(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(_f))?'CustomBody,'+_f:_f;
- x.save();x.globalAlpha*=alpha; x.font=(_b?'bold ':'')+size+'px '+_fam;x.textAlign=align;x.textBaseline='middle';
+ x.save();x.globalAlpha*=alpha; x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
  try{x.letterSpacing=spacing+'px'}catch(e){}
  x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=2.5;x.shadowOffsetY=1.5;x.fillStyle=col;x.fillText(str,cx,cy);x.shadowBlur=0;x.shadowOffsetY=0;x.fillText(str,cx,cy);x.fillText(str,cx,cy);x.restore();
 }
 function goldTxt(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1){
  x.save();x.globalAlpha*=alpha; x.translate(cx,cy);x.scale(scaleX,1);x.translate(-cx,-cy);
- x.font=size+'px '+font;x.textAlign=align;x.textBaseline='middle';
+ x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
  g.addColorStop(0,'#ffffff');g.addColorStop(.28,TH.gold1);g.addColorStop(.55,TH.gold2);g.addColorStop(.8,TH.gold3);g.addColorStop(1,TH.gold4);
  x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=3;x.shadowOffsetY=2;x.fillStyle=g;x.fillText(str,cx,cy);x.shadowBlur=0;x.shadowOffsetY=0;x.fillText(str,cx,cy);
@@ -291,12 +306,17 @@ function goldTxt(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1){
 }
 function goldTxt3D(str,cx,cy,size,font='Ananda',align='center',alpha=1){
  // true extruded 3D: stacked depth layers + bevel highlight + gold face
- x.save();x.globalAlpha*=alpha; x.font=size+'px '+font;x.textAlign=align;x.textBaseline='middle';
- for(let d=14;d>=1;d--){x.fillStyle=d>9?TH.extrude1:(d>5?TH.extrude2:TH.extrude3);x.fillText(str,cx+d*.55,cy+d*.8)}
+ x.save();x.globalAlpha*=alpha; x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
+ // v1.3.0 deeper extrusion + metallic face + bevel highlight (reference 3D look)
+ for(let d=22;d>=1;d--){x.fillStyle=d>15?TH.extrude1:(d>8?TH.extrude2:TH.extrude3);x.fillText(str,cx+d*.5,cy+d*.85)}
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
- g.addColorStop(0,'#fff3c4');g.addColorStop(.26,TH.gold1);g.addColorStop(.55,TH.gold2);g.addColorStop(.82,TH.gold3b);g.addColorStop(1,TH.gold4);
- shadow(4,'rgba(0,0,0,.95)',3);x.fillStyle=g;x.fillText(str,cx,cy);noshadow();x.fillText(str,cx,cy);
- x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.8,size*.030);x.strokeText(str,cx,cy);x.fillStyle=g;x.fillText(str,cx,cy);x.restore();
+ g.addColorStop(0,'#ffffff');g.addColorStop(.18,'#fff3c4');g.addColorStop(.38,TH.gold1);
+ g.addColorStop(.52,'#fff8dc');g.addColorStop(.66,TH.gold2);g.addColorStop(.85,TH.gold3b);g.addColorStop(1,TH.gold4);
+ shadow(6,'rgba(0,0,0,.95)',5);x.fillStyle=g;x.fillText(str,cx,cy);noshadow();x.fillText(str,cx,cy);
+ x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.8,size*.030);x.strokeText(str,cx,cy);
+ x.fillStyle=g;x.fillText(str,cx,cy);
+ x.strokeStyle='rgba(255,252,230,.85)';x.lineWidth=Math.max(1,size*.012);
+ x.strokeText(str,cx,cy-1.5);x.fillStyle=g;x.fillText(str,cx,cy);x.restore();
 }
 function pill(a,b,w,h,stops,border=TH.pillBorder){
  shadow(16,'rgba(0,0,0,.55)',7);rr(a,b,w,h,h/2);x.fillStyle=grad(a,b,w,h,stops);x.fill();noshadow();
@@ -360,7 +380,16 @@ function photoCover(img,a,b,w,h,prog=0,variant=0){
  const swayX=0, swayY=0; // v40 no sway jitter
  const px=Math.max(a-excessX,Math.min(a,a-excessX*fx+swayX));
  const py=Math.max(b-excessY,Math.min(b,b-excessY*fy+swayY));
- x.drawImage(img,px,py,dw,dh);
+ if(Q.get('sharpen')==='1'){
+  // v1.3.0 mild upscale sharpen ONLY: gentle contrast/clarity + a faint
+  // offset overlay for edge definition. No AI, no invented detail, natural.
+  x.save();
+  try{x.filter='contrast(1.045) saturate(1.03) brightness(1.01)'}catch(e){}
+  x.drawImage(img,px,py,dw,dh);
+  x.globalAlpha*=.16;x.globalCompositeOperation='overlay';
+  x.drawImage(img,px+.7,py,dw,dh);x.drawImage(img,px,py+.7,dw,dh);
+  x.restore();
+ } else x.drawImage(img,px,py,dw,dh);
 }
 function photoGrade(a,b,w,h){
  // warm cinematic grade + vignette inside photo
@@ -844,6 +873,7 @@ function drawIntro(t,sec,isFirst){
  const veil=grad(0,180,W,760,[[0,`rgba(${TH.veilRgb},0)`],[.45,`rgba(${TH.veilRgb},${.30*alpha})`],[1,`rgba(${TH.veilRgb},0)`]]);
  x.fillStyle=veil;x.fillRect(0,180,W,760);
  // ---- v54 opening: title (not wasam name), year+month below, office bottom corner ----
+ FONT_CTX='heading';
  const a1=isFirst?alpha*(1-eeio(seg(mt,5.15,5.85))):0; // title once, first section only
  if(a1>0.01){
   x.save();x.globalAlpha=a1;
@@ -859,6 +889,20 @@ function drawIntro(t,sec,isFirst){
   const rg55=x.createRadialGradient(960,470,60,960,470,760);
   rg55.addColorStop(0,`rgba(${TH.beamGlowRgb},${.09*beamA})`);rg55.addColorStop(1,`rgba(${TH.beamEndRgb},0)`);
   x.fillStyle=rg55;x.fillRect(120,60,1680,880);x.restore();
+  // v1.3.0 opening 3D glass/metallic plate behind the title (depth, bevel, gold edge)
+  {const pk=eeio(seg(mt,1.9,3.2));
+   x.save();x.globalAlpha=pk;
+   const px2=960-790*pk,py2=478-215*pk,pw2=1580*pk,ph2=430*pk;
+   shadow(46,'rgba(0,0,0,.72)',26);rr(px2,py2,pw2,ph2,34);
+   x.fillStyle=grad(px2,py2,pw2,ph2,[[0,'rgba(24,34,84,.58)'],[.45,'rgba(8,12,40,.66)'],[1,'rgba(40,6,24,.62)']]);x.fill();noshadow();
+   x.save();rr(px2,py2,pw2,ph2,34);x.clip();
+   x.fillStyle=grad(px2,py2,pw2,ph2*.5,[[0,'rgba(255,255,255,.20)'],[1,'rgba(255,255,255,0)']]);x.fillRect(px2,py2,pw2,ph2*.5);
+   crystalFacets(px2,py2,pw2,ph2,mt,3,.10,.5);
+   x.restore();
+   rr(px2,py2,pw2,ph2,34);x.strokeStyle='rgba(255,211,77,.92)';x.lineWidth=3.4;x.stroke();
+   rr(px2+7,py2+7,pw2-14,ph2-14,28);x.strokeStyle='rgba(255,240,200,.42)';x.lineWidth=1.8;x.stroke();
+   lightSweep(px2,py2,pw2,ph2,34,mt,4.6,.4,.30);
+   x.restore();}
   const _sk=seg(mt,2.2,4.6), settle=_sk*_sk*_sk*(_sk*(_sk*6-15)+10); // v64 slow smooth arrival, no stuck/skew
   const _fk=seg(mt,2.2,3.9), headA=a1*(_fk*_fk*(3-2*_fk)); // v64 gentle fade-in
   x.save();x.globalAlpha=headA;
@@ -881,6 +925,7 @@ function drawIntro(t,sec,isFirst){
   x.restore();
  }
  // ---- v54 wasam slide: map zooms/pans to wasam + pin, name + month count ----
+ FONT_CTX='wasam';
  const a2=alpha*eeio(seg(mt,5.5,6.2));
  if(a2>0.01){
   x.save();x.globalAlpha=a2;
@@ -1032,6 +1077,7 @@ function crystalGem(cx,cy,r,cols,t,seed=0){
 
 // ---------- programme scene ----------
 function header(t,lt,photo){
+ FONT_CTX='heading';
  const k=back(seg(lt,0,.42)),dy=(1-k)*-105;
  x.save();x.translate(0,dy);
  const g=grad(0,0,W,96,[[0,TH.header0],[.45,TH.header1],[1,TH.header2]]);
@@ -1108,6 +1154,7 @@ function drawProg(t){
   txt(pad2(kI+1),tx+tw2-46,ty+th2-28,24,'Ananda');
   x.restore();
  }
+ FONT_CTX='sidebar';
  // ---- right panel ----
  const RX=1460,RY=112,RW=432,RH=842;
  const rk=back(seg(et,.04,.48));
@@ -1186,12 +1233,12 @@ function drawProg(t){
   // v64: no pulse scale — 90%/විවිධත්වය must not shake/vibrate
   x.textAlign='left';x.textBaseline='middle';
   const gap=5,lineGap=15,divGap=13;
-  x.font='56px Ananda';const mN=x.measureText(String(pct));
+  x.font='56px '+resolveFont('Ananda');const mN=x.measureText(String(pct));
   x.font='bold 56px Arial';const mP=x.measureText('%');
   // v63: විවිධත්වය in Ananda font, auto-fit well inside green ring (never touching it)
   const lab=fm('විවිධත්වය '+(SIDEBAR.diversity??0)+'/'+(SIDEBAR.diversityTotal??10));let labSize=27;
-  x.font=labSize+'px Ananda';
-  while(x.measureText(lab).width>124&&labSize>16){labSize-=1;x.font=labSize+'px Ananda';}
+  x.font=labSize+'px '+resolveFont('Ananda');
+  while(x.measureText(lab).width>124&&labSize>16){labSize-=1;x.font=labSize+'px '+resolveFont('Ananda');}
   const mL=x.measureText(lab);
   const vis=m=>({w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,
                  h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,
@@ -1205,7 +1252,7 @@ function drawProg(t){
   const grad90=x.createLinearGradient(0,top,0,top+pctH);
   grad90.addColorStop(0,'#ffffff');grad90.addColorStop(.55,'#eafff0');grad90.addColorStop(1,'#8dffb8');
   x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=3;x.shadowOffsetY=2;
-  x.font='56px Ananda';x.fillStyle=grad90;x.fillText(String(pct),pctX,pctBaseY);
+  x.font='56px '+resolveFont('Ananda');x.fillStyle=grad90;x.fillText(String(pct),pctX,pctBaseY);
   x.font='bold 56px Arial';
   x.fillText('%',pctX+vN.w-vN.l+gap+vP.l,top+pctH/2+vP.a-vP.h/2);
   x.shadowBlur=0;
@@ -1221,7 +1268,7 @@ function drawProg(t){
   x.fillStyle=lg;x.fillRect(cx-divW/2,divY-2,divW,4);x.restore();
   // label, visual centre exactly on cx
   const labBaseY=top+pctH+divGap+2+lineGap+vL.h/2+(vL.a-vL.h/2);
-  x.font=labSize+'px Ananda';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=1.5;x.shadowOffsetY=1;
+  x.font=labSize+'px '+resolveFont('Ananda');x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=1.5;x.shadowOffsetY=1;
   x.fillStyle='#eafff0';x.fillText(lab,Math.round(cx-vL.w/2+vL.l),Math.round(labBaseY));x.shadowBlur=0;x.fillText(lab,Math.round(cx-vL.w/2+vL.l),Math.round(labBaseY));
   x.shadowBlur=0;
   x.restore();
@@ -1275,6 +1322,7 @@ function drawProg(t){
   const g0=laserGate0(.75,1.1);
   if(g0>0.01){x.save();x.globalAlpha=alpha*g0;
    outlineFlash(PX-5,PY-5,PW+10,PH+10,20,t,9.0,0,1,380);x.restore();}}
+ FONT_CTX='wasam';
  // ---- wasam banner (anticipation slide) ----
  const bk=antic(seg(et,.08,.52));
  x.save();x.translate((1-bk)*-780,0);
@@ -1283,12 +1331,13 @@ function drawProg(t){
  para(20,664,790,78,34);x.strokeStyle=TH.bannerBorder;x.lineWidth=2.2;x.stroke();
  x.fillStyle='rgba(255,255,255,.16)';x.fillRect(54,668,720,20);
  // 3D extruded wasam name inside banner
- x.save();x.font=fitSize(DIV_CODE_SI+' '+DIV_NAME_SI,'Ananda',46,700)+'px Ananda';x.textAlign='center';x.textBaseline='middle';
+ x.save();x.font=fitSize(DIV_CODE_SI+' '+DIV_NAME_SI,'Ananda',46,700)+'px '+resolveFont('Ananda');x.textAlign='center';x.textBaseline='middle';
  for(let d=8;d>=1;d--){x.fillStyle=d>5?TH.bannerExtrudeDark:TH.bannerExtrude;x.fillText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415+d*.6,706+d*.85)}
  shadow(6,'rgba(0,0,0,.85)',4);x.fillStyle='#ffffff';x.fillText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,706);noshadow();
  x.strokeStyle=TH.bannerTextStroke;x.lineWidth=1;x.strokeText(fm(DIV_CODE_SI+' '+DIV_NAME_SI),415,705);
  x.restore();
  x.restore();
+ FONT_CTX='description';
  // ---- description box ----
  const ck=back(seg(et,.1,.58));
  x.save();x.translate(0,(1-ck)*110);
@@ -1303,7 +1352,7 @@ function drawProg(t){
  const segs=Array.from(new Intl.Segmenter('si',{granularity:'grapheme'}).segment(pr.desc)).map(s=>s.segment);
  const n=Math.floor(clamp((lt-0.15)/4.0)*segs.length); // v41 faster typewriter
  const shown=segs.slice(0,n).join('');
- x.save();x.font='32px Emanee';x.fillStyle='#ffffff';x.textBaseline='top';
+ x.save();x.font='32px '+resolveFont('Emanee');x.fillStyle='#ffffff';x.textBaseline='top';
  x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=2;x.shadowOffsetY=1.5;
  const words=fm(shown).split(' ');let line='',ly=834;
  for(const wd of words){const test=line?line+' '+wd:wd;
@@ -1473,6 +1522,7 @@ function polyFlash(pts,t,period,off,colIdx,len=300){
  x.restore();
 }
 function ticker(t,alpha=1){
+ FONT_CTX='ticker';
  x.save();x.globalAlpha=alpha;
  // v1.2.5: bottom news line shape RED (deep red gradient, gold top edge)
  x.fillStyle=grad(0,1014,W,66,[[0,'#a30d20'],[.5,'#7d0815'],[1,'#4a0414']]);x.fillRect(0,1014,W,66);
@@ -1488,7 +1538,7 @@ function ticker(t,alpha=1){
  txt('UPDATE',196,1048,36,'bold Arial','#c40f22');
  x.restore();
  x.save();x.beginPath();x.rect(348,1014,1242,66);x.clip();
- x.font='38px Bindumathi';const tw=x.measureText(TICK).width;
+ x.font='38px '+resolveFont('Bindumathi');const tw=x.measureText(TICK).width;
  let off=-((t*92)%tw);
  shadow(4,'rgba(0,0,0,.9)',2);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';
  for(let px=348+off;px<1600;px+=tw)x.fillText(TICK,px,1050);
@@ -1691,6 +1741,7 @@ function drawOutro(t){
  x.save();x.globalAlpha=.16*bgA;const _lp=PROGS[PROGS.length-1];if(_lp&&IMG[_lp.photos[0]])x.drawImage(blurredBg(IMG[_lp.photos[0]],W,H),0,0,W,H);x.restore();
  x.save();x.globalAlpha=bgA;x.fillStyle='rgba(3,5,24,.62)';x.fillRect(0,0,W,H);x.restore();
  // v53: background stars removed from progress slides
+ FONT_CTX='progress';
  SUPPRESS_SPARKLE=true;
  const slides=[drawProgSlide1,drawProgSlide2,drawProgSlide3];
  slides.forEach((fn,i)=>{

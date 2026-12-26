@@ -327,7 +327,7 @@ $('gen').onclick=async()=>{
   try{
     try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
     const H=+document.querySelector('input[name=q]:checked').value;
-    const W=H===1080?1920:1280,progress=$('progress').checked,voice=$('voice').checked,cumAll=$('cumulativeAll').checked;
+    const W=H===1080?1920:1280,progress=$('progress').checked,voice=$('voice').checked,cumAll=$('cumulativeAll').checked,sharpen=$('sharpen').checked;
     setStatus('ඡායාරූප සූදානම් කරමින්…',2);
     const files={};
     for(const name of PKG.zip.entries.keys()){
@@ -340,7 +340,7 @@ $('gen').onclick=async()=>{
     window.__CDC_PKG__={data:PKG.data,files};
     const stage=$('stage');stage.style.display='block';
     const url=`template.html?combined=1&divisions=${encodeURIComponent(codes.join(','))}`+
-      `&progress=${progress?1:0}&voice=${voice?1:0}&cumulative=${cumAll?'all':'selected'}&w=${W}&h=${H}&ss=1`;
+      `&progress=${progress?1:0}&voice=${voice?1:0}&cumulative=${cumAll?'all':'selected'}${sharpen?'&sharpen=1':''}&w=${W}&h=${H}&ss=1`;
     await new Promise((resolve,reject)=>{
       stage.onload=resolve;stage.onerror=reject;stage.src=url;
     });
