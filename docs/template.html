@@ -156,11 +156,17 @@ window.__THEME__={id:THEME_ID,nameSi:THEMES[THEME_ID].nameSi,primary:THEME_PRIMA
 let FONT_CTX='heading';
 const FONT_SLOT_FAM={heading:'FontHeading',wasam:'FontWasam',description:'FontDescription',
  sidebar:'FontSidebar',ticker:'FontTicker',tickerEnglish:'FontTickerEnglish',progress:'FontProgress'};
+// Explicit built-in (original) font per place, e.g. ?fontHeadingBuiltin=Gemunu.
+// Legacy FM font: text still gets FM conversion (hasCustomFont stays false).
+const FONT_SLOT_BUILTIN={};
+for(const k of Object.keys(FONT_SLOT_FAM)){const b=Q.get('font'+k[0].toUpperCase()+k.slice(1)+'Builtin');
+ if(b&&['Ananda','Emanee','Bindumathi','Rajantha','Gemunu'].includes(b))FONT_SLOT_BUILTIN[k]=b;}
 function resolveFont(font){
  const bold=String(font).startsWith('bold '),f=bold?String(font).slice(5):String(font);
  if(f==='Arial'&&FONT_CTX!=='tickerEnglish')return font; // numbers keep Arial
  const fam=FONT_SLOT_FAM[FONT_CTX];
  if(fam&&window['__'+fam])return (bold?'bold ':'')+fam+','+f;
+ if(FONT_SLOT_BUILTIN[FONT_CTX]&&f!=='Arial')return (bold?'bold ':'')+FONT_SLOT_BUILTIN[FONT_CTX];
  if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return (bold?'bold ':'')+'CustomTitle,'+f;
  if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return (bold?'bold ':'')+'CustomBody,'+f;
  return font;
