@@ -1,6 +1,6 @@
 {
-  "version": "1.1.8",
-  "notesSi": "වීඩියෝ quality එක වැඩි කළා, frame shine එක වසමේ නම පිටුපසින් යනවා, audio එක වැඩසටහනට හරියටම ගැලපෙනවා, progress card flash එක square corners වලටම යනවා.",
+  "version": "1.1.9",
+  "notesSi": "අන්තිමට තෝරපු package එක, output folder එක, වසම් තේරීම, mode/quality/progress tick එක මතක තියෙනවා — app එක ඇරියම/update වුණාම ඒවා නැවත පටවා ගන්නවා. Opening slide එකයි shapes ටිකයි exposure අඩු කරලා වර්ණ richer කළා, අකුරු පැහැදිලියි.",
   "fileName": "CDC Video Generator-Setup-1.1.6.exe",
   "parts": [
     {
@@ -12,31 +12,21 @@
   "sha256": "5603355fa5a0c26504f06e59410d4c09c681943ad06bc3547317ab4f1c4bb453",
   "sizeBytes": 320104,
   "patch": {
-    "fromVersion": "1.1.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.8/patch.zip.b64",
+    "fromVersion": "1.1.8",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.9/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 228095,
-    "sha256": "4644dc073dfcc7c3d65319f7cd3e3458ae28dd099329864ea2cb43b6d5eaf8ac",
+    "sizeBytes": 216537,
+    "sha256": "39fab8c7dc1e1cc46ab150adbfb9ac7bc5eee3926f9b7fb6f75eab18cf13f3bc",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "a51698a869ccb6467a6db25676b0f4050b37348c3dd8286a6c7736ebc4cbab93",
-        "sizeBytes": 781722
+        "sha256": "96368ae85836341d44bd8c42c4ff35a3bdc60d9bc62e5d6425c57b280a1d341b",
+        "sizeBytes": 790261
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "4c449c34e4ce6d714e913b9dcaa0dd98509d9a7072ee71fef42d940c4a321453",
-        "sizeBytes": 113969
-      },
-      {
-        "path": "resources/renderer/render.mjs",
-        "sha256": "3d58243237026f31f8443a2955e12da5d379f2f2bdb215371a8d66c20f389022",
-        "sizeBytes": 31622
-      },
-      {
-        "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
-        "sizeBytes": 5053
+        "sha256": "505e547e30d12ba9b6f59f1fdef381c4f675e9d264776d8611faa7a4fdc8079d",
+        "sizeBytes": 114171
       }
     ],
     "delete": []
