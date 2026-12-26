@@ -1,90 +1,85 @@
 {
-  "version": "1.2.3",
-  "notesSi": "වීඩියෝව සාදා අවසන් වුණාම progress bar එක අයින් වෙලා කොළ පාට ✓ සම්පූර්ණයි කියලා පේනවා, folder එක අරින button එකත් එතනමයි.",
-  "fileName": "CDC Video Generator-Setup-1.2.3.exe",
-  "parts": [
-    {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.3/part-000.b64",
-      "encoding": "base64",
-      "sizeBytes": 318888
-    }
+ "version": "1.2.4",
+ "notesSi": "Progress අංක/chart focus වෙලාවටත් ආයෙත් count-up වෙනවා (0 පේන්නේ නැහැ), image dots අඩු කළා, heading එකේ ප්‍ර අකුර කැපෙන්නේ නැහැ, ticker colours reference එකට ගැලපුවා.",
+ "fileName": "CDC Video Generator-Setup-1.2.4.exe",
+ "parts": [
+  {
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.4/part-000.b64",
+   "encoding": "base64",
+   "sizeBytes": 319232
+  }
+ ],
+ "sha256": "308a71f5b21e81b3bbbc650179a98359ee71472b224ad82af6ca5f8625a0a14e",
+ "sizeBytes": 239424,
+ "patch": {
+  "fromVersion": "1.1.5",
+  "fromVersions": [
+   "1.1.5",
+   "1.1.6",
+   "1.1.7",
+   "1.1.8",
+   "1.1.9",
+   "1.2.0",
+   "1.2.1",
+   "1.2.2",
+   "1.2.3"
   ],
-  "sha256": "d5db9003468ce098ff3c9d48dd8eae37b74be5112e5be7ec8a53fc7f79259921",
-  "sizeBytes": 239166,
-  "patch": {
-    "fromVersion": "1.1.5",
-    "fromVersions": [
-      "1.1.5",
-      "1.1.6",
-      "1.1.7",
-      "1.1.8",
-      "1.1.9",
-      "1.2.0",
-      "1.2.1",
-      "1.2.2"
-    ],
-    "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.3/patch.zip.b64",
+  "minFromVersion": "1.1.4",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.4/patch.zip.b64",
+  "encoding": "base64",
+  "sizeBytes": 319232,
+  "sha256": "308a71f5b21e81b3bbbc650179a98359ee71472b224ad82af6ca5f8625a0a14e",
+  "files": [
+   {
+    "path": "resources/app.asar",
+    "sha256": "bde9bc5b019be2c8a38c077be92e4c7bceacdbfa5ced7d6b73939aa35b579658",
+    "sizeBytes": 811254
+   },
+   {
+    "path": "resources/renderer/audio-timing.mjs",
+    "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
+    "sizeBytes": 5053
+   },
+   {
+    "path": "resources/renderer/fm.js",
+    "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
+    "sizeBytes": 5933
+   },
+   {
+    "path": "resources/renderer/render.mjs",
+    "sha256": "b75ff80f4e2f9d536ce91b1a1244914b53b685d2966df80ac49c85986bc10e1e",
+    "sizeBytes": 32521
+   },
+   {
+    "path": "resources/renderer/template.html",
+    "sha256": "0ec9cd5bf0bf5ccb004a1730c057b5bc3ecfbb01e453d82483d04dbc6e749e65",
+    "sizeBytes": 115827
+   }
+  ]
+ },
+ "android": {
+  "version": "1.2",
+  "versionCode": 3,
+  "notesSi": "Progress අංක/chart focus වෙලාවටත් ආයෙත් count-up වෙනවා (0 පේන්නේ නැහැ), image dots අඩු කළා, heading එකේ ප්‍ර අකුර කැපෙන්නේ නැහැ, ticker colours reference එකට ගැලපුවා.",
+  "fileName": "CDC-Video-Generator-Android-1.2.apk",
+  "parts": [
+   {
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-000.b64",
     "encoding": "base64",
-    "sizeBytes": 318888,
-    "sha256": "d5db9003468ce098ff3c9d48dd8eae37b74be5112e5be7ec8a53fc7f79259921",
-    "files": [
-      {
-        "path": "resources/renderer/template.html",
-        "sha256": "7fa8e330a12c8a2b92779434821fcf7decaff88c656388de9c120e97714fe44e",
-        "sizeBytes": 115290
-      },
-      {
-        "path": "resources/renderer/render.mjs",
-        "sha256": "b75ff80f4e2f9d536ce91b1a1244914b53b685d2966df80ac49c85986bc10e1e",
-        "sizeBytes": 32521
-      },
-      {
-        "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
-        "sizeBytes": 5053
-      },
-      {
-        "path": "resources/renderer/fm.js",
-        "sha256": "8f2aef29a76dee942b721da799e1019302843874c1168e62661b2309f5754b12",
-        "sizeBytes": 5933
-      },
-      {
-        "path": "resources/app.asar",
-        "sha256": "681cb83722b57bf639e2495ea42ce47fa67073882e859772531499e544e3d5fc",
-        "sizeBytes": 811254
-      }
-    ],
-    "delete": []
-  },
-  "android": {
-    "version": "1.1",
-    "versionCode": 2,
-    "notesSi": "App එක ඇතුළෙන්ම update බලලා download කරගන්න පුළුවන්. අලුත්ම video design එකත් තියෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-1.1.apk",
-    "parts": [
-      {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-000.b64",
-        "encoding": "base64",
-        "sizeBytes": 4194304
-      },
-      {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-001.b64",
-        "encoding": "base64",
-        "sizeBytes": 4194304
-      },
-      {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.1/part-002.b64",
-        "encoding": "base64",
-        "sizeBytes": 1035328
-      }
-    ],
-    "sha256": "b9929a2e3bb3f7318ee62de86ae3e6da3ef547f0ee88a36be1c59f3b393c98f5",
-    "sizeBytes": 7067952
-  },
-  "web": {
-    "url": "https://cdcakm2-ai.github.io/CDC-Video-Generator/",
-    "notesSi": "iPhone/Android/PC browser එකෙන්ම video හදන්න පුළුවන් web app එක."
-  },
-  "releaseNoteSi": "v1.2.3: සම්පූර්ණ වුණාම කොළ පාට ✓ පේනවා. Windows + Android + Web තුනම එකට update වෙනවා."
+    "sizeBytes": 4194304
+   },
+   {
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-001.b64",
+    "encoding": "base64",
+    "sizeBytes": 4194304
+   },
+   {
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-002.b64",
+    "encoding": "base64",
+    "sizeBytes": 1035328
+   }
+  ],
+  "sha256": "7ac0c6448ebf0ce97abe080f048c2d7c512c201d499fc3bf6b036cc932d99e13",
+  "sizeBytes": 7067952
+ }
 }

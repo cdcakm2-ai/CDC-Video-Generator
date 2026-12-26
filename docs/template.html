@@ -1,7 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Ananda;src:url(assets/fonts/Ananda.ttf)}
+@font-face{font-family:Rajantha;src:url(assets/fonts/Rajantha.ttf)}
+@font-face{font-family:Gemunu;src:url(assets/fonts/Gemunu.ttf)}
+@font-face{font-family:Emanee;src:url(assets/fonts/Emanee.ttf)}
+@font-face{font-family:Bindumathi;src:url(assets/fonts/Bindumathi.ttf)}
 html,body{margin:0;background:#071a4d;overflow:hidden}canvas{display:block}
 </style></head><body>
-<script src="assets.js"></script><script src="fm.js"></script>
+<script src="fm.js"></script>
 <canvas id="c" width="2880" height="1620"></canvas>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -122,7 +127,7 @@ const _V64={
  desc0:'rgba(16,4,26,.95)',desc1:'rgba(5,8,36,.96)',desc2:'rgba(24,3,14,.96)',
  secOff0:'rgba(16,24,58,.94)',secOff1:'rgba(8,12,40,.96)',secOff2:'rgba(4,6,26,.97)',
  secOffBorder:'rgba(150,200,255,.5)',secOffText:'#c9d9f5',
- ticker0:'#1a0208',ticker1:'#050208',tickerRight:'rgba(18,2,10,.97)',tickerPillBorder:'rgba(255,220,170,.9)',
+ ticker0:'#0d0a18',ticker1:'#05030c',tickerRight:'rgba(14,21,46,.97)',tickerPillBorder:'rgba(255,220,170,.9)',
  progTopText:'#ffd98a',progSubText:'#cfe4ff',
  panel0:'rgba(5,12,44,.96)',panel1:'rgba(8,16,52,.96)',panel2:'rgba(3,6,28,.98)',
  panelBorder:'rgba(255,205,110,.95)',
@@ -152,6 +157,12 @@ const lerp=(a,b,k)=>a+(b-a)*k;
 const seg=(t,a,b)=>clamp((t-a)/(b-a));
 const ee=k=>{k=clamp(k);return 1-Math.pow(1-k,4)};                 // easy ease out
 const eeio=k=>{k=clamp(k);return k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2}; // easy ease in-out
+// v1.2.4: count-up at slide start AND again when camera focus reaches the
+// field (never 0). Before focus: initial animation; at/after focus: replay.
+function animK(lt,focusAt,delay=0,dur=.95){
+ if(focusAt!=null&&lt>=focusAt)return eeio(seg(lt,focusAt+delay,focusAt+delay+dur));
+ return eeio(seg(lt,delay,delay+dur));
+}
 const back=k=>{k=clamp(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}; // overshoot settle
 const antic=k=>{k=clamp(k);return k<.18? -0.035*Math.sin(k/.18*Math.PI) : ee((k-.18)/.82)}; // anticipation dip
 const fadeIO=(t,a,b,c,d)=>ee(seg(t,a,b))*(t>c?1-eeio(seg(t,c,d)):1);
@@ -170,17 +181,18 @@ const MAP_META=[{"z":2,"fx":0.7229472133333333,"fy":0.7331084994381776},{"z":4,"
 let ready=false;
 (async()=>{
  try{
- const A=window.__ASSETS__||(window.parent&&window.parent.__ASSETS__)||{};
- for(const f of ['Ananda','Emanee','Rajantha','Gemunu','Bindumathi']){
-   try{const face=new FontFace(f,`url(${A['fonts/'+f+'.ttf']})`);await face.load();document.fonts.add(face)}catch(e){}}
- const PKG=(window.parent&&window.parent.__CDC_PKG__)||window.__CDC_PKG__||null;
+ await Promise.all(['Ananda','Emanee','Rajantha','Gemunu','Bindumathi'].map(f=>document.fonts.load('60px '+f)));
+ for (const [param,fam] of [['fontTitle','CustomTitle'],['fontBody','CustomBody']]) {
+   if (Q.get(param)) { try { const face=new FontFace(fam,`url(/font-${param.slice(4).toLowerCase()})`);
+     await face.load(); document.fonts.add(face); window['__'+fam]=true; } catch(e){} }
+ }
  const dataUrl=Q.get('data')||'../sample-package/data.json';
  const pkgBase=dataUrl.slice(0,dataUrl.lastIndexOf('/')+1);
- DATA=PKG?PKG.data:await (await fetch(dataUrl)).json();
+ DATA=await (await fetch(dataUrl)).json();
  deriveData();
- const jobs=[load('emblem',A['emblem.png']||'assets/emblem.png')];
- MAPZ.forEach(z=>jobs.push(load('map'+z,A['map_premium/map_z'+z+'.jpg']||'assets/map_premium/map_z'+z+'.jpg')));
- SECTIONS.forEach(sec=>sec.progs.forEach(pr=>pr.photoPaths.forEach((pp,i)=>jobs.push(load(pr.photos[i],(PKG&&PKG.files[pp])||pkgBase+pp)))));
+ const jobs=[load('emblem','assets/emblem.png')];
+ MAPZ.forEach(z=>jobs.push(load('map'+z,'assets/map_premium/map_z'+z+'.jpg')));
+ SECTIONS.forEach(sec=>sec.progs.forEach(pr=>pr.photoPaths.forEach((pp,i)=>jobs.push(load(pr.photos[i],pkgBase+pp)))));
  await Promise.all(jobs);
  // feather edges of each map level so crossfades never show rectangle borders
  MAPZ.forEach(z=>{const im=IMG['map'+z];if(!im)return;
@@ -218,12 +230,12 @@ function bgBase(t){
 }
 function particles(t,alpha=1){
  x.save();x.globalCompositeOperation='lighter';
- for(let i=0;i<30;i++){ // v52: far fewer star-like particles
+ for(let i=0;i<12;i++){ // v1.2.4 far fewer dots (reference clean)
   const px=(rnd(i)*2200+Math.sin(t*.3+i)*36)%2200-140;
   const py=1080-((rnd(i+500)*1200+t*(9+rnd(i+900)*22))%1240)+80;
   const tw=.25+.75*Math.abs(Math.sin(t*1.6+i*1.7));
   const r=.8+rnd(i+200)*2.6;
-  x.globalAlpha=alpha*tw*.55;x.fillStyle=i%5?TH.particle:'#ffffff';
+  x.globalAlpha=alpha*tw*.30;x.fillStyle=i%5?TH.particle:'#ffffff';
   x.beginPath();x.arc(px,py,r,0,7);x.fill();
   if(r>2.6){x.globalAlpha=alpha*tw*.18;x.beginPath();x.arc(px,py,r*4.2,0,7);x.fill()}
  }
@@ -238,7 +250,7 @@ function glass(a,b,w,h,r,stops,border=TH.glassBorder,alpha=1){
  // top highlight
  const hg=grad(a,b,w,Math.min(70,h*.4),[[0,'rgba(255,255,255,.26)'],[1,'rgba(255,255,255,0)']]);
  rr(a+3,b+3,w-6,Math.min(70,h*.4),r);x.fillStyle=hg;x.fill();
- if(w>240&&h>90){x.globalCompositeOperation='lighter';
+ if(w>240&&h>90){x.globalCompositeOperation='lighter'; // v1.2.4 corner lights as v64 level
   [[a,b],[a+w,b],[a,b+h],[a+w,b+h]].forEach(c=>{const fg=x.createRadialGradient(c[0],c[1],0,c[0],c[1],46);
    fg.addColorStop(0,'rgba(255,250,225,.95)');fg.addColorStop(.25,'rgba(255,205,90,.55)');fg.addColorStop(1,'rgba(255,180,60,0)');
    x.fillStyle=fg;x.beginPath();x.arc(c[0],c[1],46,0,7);x.fill();
@@ -904,10 +916,10 @@ function drawIntro(t,sec,isFirst){
 let SUPPRESS_SPARKLE=false; // v53: no background stars on progress slides
 function sparkle(cx,cy,r,alpha,col='255,255,255'){
  if(alpha<=0.01||SUPPRESS_SPARKLE)return;
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=alpha;
- const g=x.createRadialGradient(cx,cy,0,cx,cy,r*2.6);
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=alpha*.45; // v1.2.4 sparkle dots reduced
+ const g=x.createRadialGradient(cx,cy,0,cx,cy,r*1.7);
  g.addColorStop(0,`rgba(${col},.9)`);g.addColorStop(1,`rgba(${col},0)`);
- x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.6,0,7);x.fill();
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.7,0,7);x.fill();
  x.strokeStyle=`rgba(${col},.95)`;x.lineWidth=1.6;x.lineCap='round';
  x.beginPath();x.moveTo(cx-r,cy);x.lineTo(cx+r,cy);x.moveTo(cx,cy-r);x.lineTo(cx,cy+r);x.stroke();
  x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,2,0,7);x.fill();
@@ -1012,8 +1024,8 @@ function header(t,lt){
  shadow(22,'rgba(0,0,0,.6)',8);x.fillStyle=g;x.fillRect(0,0,W,96);noshadow();
  x.fillStyle=grad(0,92,W,4,[[0,TH.headerLine],[.5,TH.accent],[1,TH.headerLine]],false);x.fillRect(0,92,W,4);
  if(IMG.emblem)x.drawImage(IMG.emblem,26,8,58,82);
- txt(fm('අක්මීමන ප්‍රාදේශීය ලේකම් කොට්ඨාසය'),100,28,28,'Emanee','#ffffff','left');
- goldTxt(fm('ප්‍රජා සංවර්ධන සභා'),98,68,54,'Ananda','left');
+ txt(fm('අක්මීමන ප්‍රාදේශීය ලේකම් කොට්ඨාසය'),100,24,27,'Emanee','#ffffff','left');
+ goldTxt(fm('ප්‍රජා සංවර්ධන සභා'),98,61,50,'Ananda','left'); // v1.2.4 ප්‍ර descender clear of line below
  para(585,18,760,60,24);x.fillStyle=grad(585,18,760,60,[[0,TH.primaryAlt],[1,TH.bannerDark]]);x.fill();
  para(585,18,760,60,24);x.strokeStyle=TH.headerBannerBorder;x.lineWidth=1.6;x.stroke();
  txt(fm('එක් එක් ග්‍රාම නිලධාරී වසම් තුළ සිදුකරන ලද වැඩසටහන්'),965,50,27,'Emanee');
@@ -1448,7 +1460,7 @@ function ticker(t,alpha=1){
  for(let px=345+off;px<1600;px+=tw)x.fillText(TICK,px,1050);
  x.restore();
  para(1596,1014,324,66,-36);x.fillStyle=TH.tickerRight;x.fill();
- txt('CDC',1668,1049,36,'bold Arial',TH.accent);
+ txt('CDC',1668,1049,36,'bold Arial','#f5b921'); // v1.2.4 reference ticker gold
  pill(1742,1026,158,46,[[0,TH.primaryAlt],[1,TH.pinDark]],TH.tickerPillBorder);
  txt('PROGRESS',1821,1050,22,'bold Arial','#ffffff');
  x.restore();
@@ -1485,7 +1497,7 @@ function progKpis(t,at,cards,focusDur=7.0){
   x.save(); // v44: figures do not move before (or while) showing — values animate in place
   crystalCard(cardX,182,cardW,128,c.cols,c.edge,t,i+3);
   crystalGem(cardX+58,246,30,c.gem,t,i+3);
-  const _ck=eeio(seg(at,i*.18,1.15+i*.18));
+  const _ck=animK(at,3.0,i*.18,1.15); // v1.2.4 replay count-up on focus
   txt(c.fmt(Math.max(c.val>0?1:0,c.val*_ck)),cx+34,232,60,'bold Arial',c.vcol||'#ffffff'); // v43 no 0 before start
   txt(fm(c.label),cx+34,282,28,c.label.includes(MONTH.monthNameSi)?'Bindumathi':'Emanee','#e8efff');
   if(c.val===topVal&&c.val>0)topShine(cardX,182,cardW,128,t,foc?clamp(_ck):0); // v53 top only, never negative
@@ -1505,10 +1517,10 @@ function progPanel(t,at,a,b,w,h,title,delay=0,focusDur=6.6,laserCol=3){
  if(at>=0&&at<focusDur){x.save();x.globalAlpha*=ee(seg(at,0,.4))*(1-ee(seg(at,focusDur-.5,focusDur)));outlineFlash(a,b,w,h,20,t,5.4,delay*2,laserCol,420);x.restore();} // v59 laser fades with focus
  return pop;
 }
-function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380){
+function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
  const max=Math.max(1,...rows.map(r=>r[1]));
  rows.forEach((r,i)=>{
-  const ry=b+i*rowH, k=eeio(seg(lt,delay+i*.08,.95+delay+i*.08));
+  const ry=b+i*rowH, k=animK(lt,focusAt,delay+i*.08);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   txt(fm(r[0]),a+labelW,ry+16,29,'Emanee','#eef4ff','right');
   const bx=a+labelW+22,bw=w-labelW-120;
@@ -1523,10 +1535,10 @@ function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380){
   x.restore();
  });
 }
-function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1){
+function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1,focusAt=null){
  const max=Math.max(1,...vals),colW=w/vals.length,baseY=b+h;
  vals.forEach((n,i)=>{
-  const k=eeio(seg(lt,delay+i*.07,.95+delay+i*.07));
+  const k=animK(lt,focusAt,delay+i*.07);
   const bh=n>0?Math.max(6,(h-56)*n/max*Math.max(k,.04)):0;
   const cx=a+i*colW,bw2=Math.min(52,colW-18);
   const col=i===hiIdx?'#f59e0b':(labels.length===7&&i>=5?'#ea580c':'#0ea5e9');
@@ -1550,9 +1562,9 @@ function drawProgSlide1(t,lt){
   {val:mo.divisions||0,fmt:v=>String(Math.round(v)),label:'වැඩසටහන් පැවැති වසම්',cols:['rgba(8,104,56,.92)','rgba(4,62,38,.94)'],edge:'rgba(74,255,170,.9)',gem:['#4ade80','#047857'],laser:'74,255,170'},
   {val:mo.activeDays||0,fmt:v=>String(Math.round(v)),label:'ක්‍රියාකාරී දින ගණන',cols:['rgba(150,84,6,.92)','rgba(84,38,4,.94)'],edge:'rgba(255,211,77,.95)',gem:['#ffd34d','#b97a10'],laser:'255,211,77'}]); // v53: decrease vs previous month removed
  progPanel(t,lt-9.7,40,340,1120,620,'ක්ෂේත්‍ර අනුව වැඩසටහන් ('+(mo.programmes??'')+')',0,6.6,'56,189,248');
- hBars(t,lt,72,432,1056,PSTATS.sectorsMonth,0,Math.min(64,528/Math.max(1,PSTATS.sectorsMonth.length)),372);
+ hBars(t,lt,72,432,1056,PSTATS.sectorsMonth,0,Math.min(64,528/Math.max(1,PSTATS.sectorsMonth.length)),372,10.0);
  progPanel(t,lt-16.3,1190,340,690,620,'සතියේ දින අනුව ('+MONTH.monthNameSi+')',.15,6.9,'251,146,60');
- vBars(t,lt,1230,470,610,300,PSTATS.weekday,WD_SHORT,0);
+ vBars(t,lt,1230,470,610,300,PSTATS.weekday,WD_SHORT,0,null,-1,16.6);
  const kk=ee(seg(lt,.7,1.4));
  x.save();x.globalAlpha*=clamp(kk); // v44 static, appears on focus
  crystalCard(1226,856,618,78,['rgba(150,84,6,.88)','rgba(84,38,4,.92)'],'rgba(255,211,77,.9)',t,7);
@@ -1569,9 +1581,9 @@ function drawProgSlide2(t,lt){
   {val:cu.activeDays||0,fmt:v=>String(Math.round(v)),label:'ක්‍රියාකාරී දින ගණන',cols:['rgba(150,84,6,.92)','rgba(84,38,4,.94)'],edge:'rgba(255,211,77,.95)',gem:['#ffd34d','#b97a10'],laser:'255,211,77'},
   {val:PSTATS.peak?PSTATS.peak.count:0,fmt:v=>String(Math.round(v)),label:'උපරිම මාසය: '+(PSTATS.peak?PSTATS.peak.label:''),cols:['rgba(150,20,60,.92)','rgba(90,8,40,.94)'],edge:'rgba(255,150,180,.9)',gem:['#f9a8d4','#be185d'],laser:'255,150,180'}]);
  progPanel(t,lt-9.7,40,340,1120,620,'මාසික ප්‍රගතිය',0,6.6,'56,189,248');
- vBars(t,lt,76,470,1048,360,PSTATS.months.map(m=>m[1]),PSTATS.months.map(m=>m[0]),0,PSTATS.months.map(m=>m[2]),PSTATS.months.length-1);
+ vBars(t,lt,76,470,1048,360,PSTATS.months.map(m=>m[1]),PSTATS.months.map(m=>m[0]),0,PSTATS.months.map(m=>m[2]),PSTATS.months.length-1,10.0);
  progPanel(t,lt-16.3,1190,340,690,620,'ක්ෂේත්‍ර අනුව සමුච්චිත එකතුව',.15,6.9,'167,139,250');
- hBars(t,lt,1218,424,634,PSTATS.sectorsCum,0,Math.min(52,528/Math.max(1,PSTATS.sectorsCum.length)),330);
+ hBars(t,lt,1218,424,634,PSTATS.sectorsCum,0,Math.min(52,528/Math.max(1,PSTATS.sectorsCum.length)),330,16.6);
 }
 function drawProgSlide3(t,lt){
  progChrome(t,lt,'සමුච්චිත විස්තරය: වසම්, දින හා විවිධත්වය',((PSTATS.detail.rangeSi||PSTATS.cumulative.rangeSi)?(PSTATS.detail.rangeSi||PSTATS.cumulative.rangeSi)+'  •  ':'')+'මුළු වැඩසටහන් '+(PSTATS.cumulative.total??''),22.6);
@@ -1581,7 +1593,7 @@ function drawProgSlide3(t,lt){
  txt(fm('එකතුව'),856,282,27,'Emanee','rgba(190,215,255,.8)','right');
  const maxT=Math.max(1,...PSTATS.topCum.map(d=>d[2]));
  PSTATS.topCum.forEach((d,i)=>{
-  const at3=lt,ry=316+i*62,k=eeio(seg(at3,i*.09,.95+i*.09));
+  const at3=lt,ry=316+i*62,k=animK(at3,3.0,i*.09);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   if(i%2===0){rr(60,ry-4,840,54,12);x.fillStyle='rgba(255,255,255,.07)';x.fill();}
   const hi=SELECTED_NAMES.some(n=>n&&d[1].includes(n));
@@ -1597,13 +1609,13 @@ function drawProgSlide3(t,lt){
  });
  progPanel(t,lt-9.5,950,190,930,372,'සතියේ දින අනුව වැඩසටහන්',.15,6.4,'251,146,60');
  txt(fm('රාජකාරි දින '+PSTATS.weekdayPct+'%  •  සති අන්ත '+PSTATS.weekendPct+'%'),990,282,29,'Emanee',TH.progSubText,'left',ee(seg(lt,.3,1.0)));
- vBars(t,lt,990,330,850,150,PSTATS.weekdayCum,WD_FULL,0);
+ vBars(t,lt,990,330,850,150,PSTATS.weekdayCum,WD_FULL,0,null,-1,9.8);
  progPanel(t,lt-15.9,950,588,930,372,'වැඩිම ක්‍රියාකාරකම් විවිධත්වය',.3,6.7,'74,255,170');
  txt(fm('වසම'),990,680,27,'Emanee','rgba(190,215,255,.8)','left');
  txt(fm('ක්ෂේත්‍ර'),1640,680,27,'Emanee','rgba(190,215,255,.8)');
  txt(fm('වැඩසටහන්'),1840,680,27,'Emanee','rgba(190,215,255,.8)','right');
  PSTATS.diversityTop.forEach((d,i)=>{
-  const at4=lt,ry=716+i*46,k=eeio(seg(at4,i*.09,.95+i*.09));
+  const at4=lt,ry=716+i*46,k=animK(at4,16.2,i*.09);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   if(i%2===0){rr(970,ry-4,890,42,10);x.fillStyle='rgba(255,255,255,.07)';x.fill();}
   const hi=SELECTED_NAMES.some(n=>n&&d[0].includes(n));
