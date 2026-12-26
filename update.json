@@ -1,6 +1,6 @@
 {
-  "version": "1.1.6",
-  "notesSi": "වීඩියෝව සෑදීමේ progress bar එක සහ ප්‍රතිශතය දැන් හරියට පෙනේවි.",
+  "version": "1.1.7",
+  "notesSi": "Progress slides පටන් ගන්නකොටම අංකයි chart ටිකයි animate වී පෙනේවි, හිස්ව තියෙන්නේ නැහැ.",
   "fileName": "CDC Video Generator-Setup-1.1.6.exe",
   "parts": [
     {
@@ -12,16 +12,21 @@
   "sha256": "5603355fa5a0c26504f06e59410d4c09c681943ad06bc3547317ab4f1c4bb453",
   "sizeBytes": 320104,
   "patch": {
-    "fromVersion": "1.1.5",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.6/patch.zip.b64",
+    "fromVersion": "1.1.6",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.1.7/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 175711,
-    "sha256": "986d6bff48f225d8ed83ae0826fbc312f205c688b3f7398e2aa537b1a076f901",
+    "sizeBytes": 214028,
+    "sha256": "195537eb3159f4b4a97f3317bbd8667f26b1af290f4ea6a2828ed4f7e3d6b0b0",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "67fc7131202ab026b2b14b66dff53836a6e0651ab910c1cbcb506c7a56366409",
+        "sha256": "cb762599b6b2c6e481af5dedf94ec180e3c88f3489091bca16eee91d4000b42c",
         "sizeBytes": 781661
+      },
+      {
+        "path": "resources/renderer/template.html",
+        "sha256": "507a2d4164203af1ae6744e9d9fb3fd06dbdd30e922b45ddb1e2f2e593e8587f",
+        "sizeBytes": 112626
       }
     ],
     "delete": []
