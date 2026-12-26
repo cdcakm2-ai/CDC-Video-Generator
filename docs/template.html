@@ -1017,11 +1017,15 @@ function crystalGem(cx,cy,r,cols,t,seed=0){
 }
 
 // ---------- programme scene ----------
-function header(t,lt){
+function header(t,lt,photo){
  const k=back(seg(lt,0,.42)),dy=(1-k)*-105;
  x.save();x.translate(0,dy);
  const g=grad(0,0,W,96,[[0,TH.header0],[.45,TH.header1],[1,TH.header2]]);
  shadow(22,'rgba(0,0,0,.6)',8);x.fillStyle=g;x.fillRect(0,0,W,96);noshadow();
+ // v1.2.8 reference: blurred programme photo wash in header — red tint one side, green/blue other
+ if(photo&&IMG[photo]){x.save();x.beginPath();x.rect(0,0,W,96);x.clip();x.globalAlpha=.62;x.drawImage(blurredBg(IMG[photo],W,H),0,-140,W,376);x.globalAlpha=1;
+  x.fillStyle=grad(0,0,W,96,[[0,'rgba(150,4,20,.78)'],[.38,'rgba(90,4,24,.55)'],[.62,'rgba(6,30,70,.38)'],[1,'rgba(4,70,60,.30)']],false);x.fillRect(0,0,W,96);
+  x.fillStyle=grad(0,0,0,96,[[0,'rgba(0,0,10,.18)'],[1,'rgba(0,0,10,.55)']]);x.fillRect(0,0,W,96);x.restore();}
  x.fillStyle=grad(0,92,W,4,[[0,TH.headerLine],[.5,TH.accent],[1,TH.headerLine]],false);x.fillRect(0,92,W,4);
  if(IMG.emblem)x.drawImage(IMG.emblem,26,8,58,82);
  txt(fm('අක්මීමන ප්‍රාදේශීය ලේකම් කොට්ඨාසය'),100,24,27,'Emanee','#ffffff','left');
@@ -1045,7 +1049,7 @@ function drawProg(t){
  x.save();x.globalAlpha=alpha;x.fillStyle=`rgba(${TH.overlayRgb},.68)`;x.fillRect(0,0,W,H);x.restore();
  particles(t,.55*alpha);
  x.save();x.globalAlpha=alpha;
- header(t,et);
+ header(t,et,pr.photos[0]);
  // ---- main photo with mask reveal + Ken Burns + crossfade ----
  const PX=28,PY=112,PW=1064,PH=606;
  const reveal=eeio(seg(et,0,.22));
@@ -1424,6 +1428,9 @@ function outlineFlash(a,b,w,h,r,t,period,off,colIdx,len=340,exclude=null){
   x.strokeStyle=`rgba(255,255,255,${fade})`;x.lineWidth=1.35;
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
  }
+ // v1.2.8 glittering shine: tiny 4-point twinkles riding the travelling glint (not dots)
+ for(let gi=0;gi<7;gi++){const gu=.55+gi*.07,gp=rrPoint(a,b,w,h,r,head-len+gu*len);
+  const tw=Math.pow(Math.max(0,Math.sin(t*7+gi*2.4+off*3)),8);sparkle(gp[0],gp[1],7+5*tw,tw*.95,C.mid);}
  x.restore();
 }
 function paraFlash(a,b,w,h,skew,t,period,off,colIdx,len=300){
@@ -1447,6 +1454,8 @@ function polyFlash(pts,t,period,off,colIdx,len=300){
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
   x.strokeStyle=`rgba(255,255,255,${fade})`;x.lineWidth=1.35;
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}
+ for(let gi=0;gi<6;gi++){const gu=.6+gi*.07,gp=at(head-len+gu*len);
+  const tw=Math.pow(Math.max(0,Math.sin(t*7+gi*2.4+off*3)),8);sparkle(gp[0],gp[1],7+5*tw,tw*.95,C.mid);}
  x.restore();
 }
 function ticker(t,alpha=1){

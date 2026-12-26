@@ -1,16 +1,16 @@
 {
- "version": "1.2.7",
- "notesSi": "Update download දෝෂය හැදුවා — size එක හරියටම ගැලපෙනවා.",
- "fileName": "CDC Video Generator-Setup-1.2.7.exe",
+ "version": "1.2.8",
+ "notesSi": "Header එකට blurred photo background එක (රතු + කොළ/නිල්), outline shine එක දිලිසෙනවා.",
+ "fileName": "CDC Video Generator-Setup-1.2.8.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.7/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.8/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 239758
+   "sizeBytes": 240066
   }
  ],
- "sha256": "6b5d7920e71d9994ff339f583a0babab7db87bc0a465c337ddf7cc99ab1621e5",
- "sizeBytes": 239758,
+ "sha256": "38509d84dea0d16d146c44f6757c6aafa56f1ad5e6fa8b0a0eca3cfcb2c11b5f",
+ "sizeBytes": 240066,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -25,17 +25,18 @@
    "1.2.3",
    "1.2.4",
    "1.2.5",
-   "1.2.6"
+   "1.2.6",
+   "1.2.7"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.7/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.8/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 239758,
-  "sha256": "6b5d7920e71d9994ff339f583a0babab7db87bc0a465c337ddf7cc99ab1621e5",
+  "sizeBytes": 240066,
+  "sha256": "38509d84dea0d16d146c44f6757c6aafa56f1ad5e6fa8b0a0eca3cfcb2c11b5f",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "d2c77f43b20b661dd1247f58fc942b731d6864ce222cabee982cde18e7bab4dc",
+    "sha256": "a7e97d15d43f77de0dbe7d6e57fe5264c40451ae1924568a84762182c1618cc2",
     "sizeBytes": 811464
    },
    {
@@ -55,34 +56,34 @@
    },
    {
     "path": "resources/renderer/template.html",
-    "sha256": "ca3b7e77e6e07d21b2776dfe42dfa18db78defd041b143bbad20d81bfe466d6e",
-    "sizeBytes": 116619
+    "sha256": "f022e80d44122f451c2a2341c38a16b878e0432a6c95605ead601e56e7c26977",
+    "sizeBytes": 117622
    }
   ]
  },
  "android": {
-  "version": "1.4",
-  "versionCode": 5,
-  "notesSi": "Ticker රතු + සුදු UPDATE shape, ring shine එක green arc එක ඇතුළටම සීමා කළා, progress focus count-up fixes.",
-  "fileName": "CDC-Video-Generator-Android-1.4.apk",
+  "version": "1.5",
+  "versionCode": 6,
+  "notesSi": "Header එකට blurred photo background එක (රතු + කොළ/නිල්), outline shine එක දිලිසෙනවා.",
+  "fileName": "CDC-Video-Generator-Android-1.5.apk",
   "parts": [
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-000.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-000.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-001.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-001.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.4/part-002.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.5/part-002.b64",
     "encoding": "base64",
     "sizeBytes": 1035328
    }
   ],
-  "sha256": "67f17950441b8a28f231eec6c221fb619e96ebb6fd691550460a1e1da54ccc21",
+  "sha256": "3b8a57ac27d6e5a64f825b9187bfd00462476ae8104ca1db84f2a70da3aa2698",
   "sizeBytes": 7067952
  }
 }
