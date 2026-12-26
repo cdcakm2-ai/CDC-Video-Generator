@@ -1,16 +1,16 @@
 {
- "version": "1.2.9",
- "notesSi": "වසමෙන් එක නවත්වන්න button එක, හඬ නැතුව හදන්න option එක, සමස්තය වසම් 63ම/තෝරපු වසම් toggle එක. මාසික slide එක තෝරපු වසම් විතරයි.",
- "fileName": "CDC Video Generator-Setup-1.2.9.exe",
+ "version": "1.3.0",
+ "notesSi": "Opening slide එක 3D glass/metallic look එකට, Fonts tab එකේ තැනින් තැනට වෙනම font තෝරන්න (heading/වසම/විස්තරය/sidebar/ticker/progress), ඡායාරූප mild sharpen option එක.",
+ "fileName": "CDC Video Generator-Setup-1.3.0.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.9/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.3.0/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 384146
+   "sizeBytes": 385718
   }
  ],
- "sha256": "976ad5c8150400e8ab24497d72d50b2b94d915ecae8ff24410fd150dac70ec5f",
- "sizeBytes": 384146,
+ "sha256": "4a62b9dd9d869eaaef28105ab3906bdf86f204116309e3554fbe5fe3ed314657",
+ "sizeBytes": 385718,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -27,18 +27,19 @@
    "1.2.5",
    "1.2.6",
    "1.2.7",
-   "1.2.8"
+   "1.2.8",
+   "1.2.9"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.9/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.3.0/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 240824,
-  "sha256": "5aa116966a7af36bf68c765204e87d6decc5dbc499d66ff8c5477587f9c40863",
+  "sizeBytes": 242900,
+  "sha256": "da3a642742de2a998757b4e6b6369704fa728bbb5f5616c991692c313b54d19a",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "2895b227da4b176d1efdad28e2e1dbc517d6639a20bb1b26e82b1a49df135b47",
-    "sizeBytes": 821939
+    "sha256": "85d7cc3db742f06bea20523dacc9df2e5033ca057ccfe1c965066f48255c1de8",
+    "sizeBytes": 824333
    },
    {
     "path": "resources/renderer/audio-timing.mjs",
@@ -52,39 +53,39 @@
    },
    {
     "path": "resources/renderer/render.mjs",
-    "sha256": "66ef3f5afb0152a17a42cd5fd60c4e152f8764b51ffe2b2c3b41b24d8637680a",
-    "sizeBytes": 33162
+    "sha256": "3ad485166f4c7d12d8dda3165167ec3c4517b670778a1c0d7807f54c0bf38ddb",
+    "sizeBytes": 33465
    },
    {
     "path": "resources/renderer/template.html",
-    "sha256": "e583674bbaf5b23c87d24e66f286a7e7d3673cce38b0f87366738e7efcc67ce7",
-    "sizeBytes": 118622
+    "sha256": "91f574756be175dbf74ab24414ade3050e28514159d0f3c393f8968e624b940c",
+    "sizeBytes": 121620
    }
   ]
  },
  "android": {
-  "version": "1.6",
-  "versionCode": 7,
-  "notesSi": "හඬ නැතුව හදන්න option එක, සමස්තය වසම් 63ම/තෝරපු වසම් toggle එක, නවත්වන්න button එක.",
-  "fileName": "CDC-Video-Generator-Android-1.6.apk",
+  "version": "1.7",
+  "versionCode": 8,
+  "notesSi": "Opening slide 3D look එක, ඡායාරූප mild sharpen option එක.",
+  "fileName": "CDC-Video-Generator-Android-1.7.apk",
   "parts": [
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-000.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.7/part-000.b64",
     "encoding": "base64",
-    "sizeBytes": 4194304
+    "sizeBytes": 3145728
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-001.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.7/part-001.b64",
     "encoding": "base64",
-    "sizeBytes": 4194304
+    "sizeBytes": 3145728
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.6/part-002.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.7/part-002.b64",
     "encoding": "base64",
-    "sizeBytes": 1035328
+    "sizeBytes": 776496
    }
   ],
-  "sha256": "3e55648723d0b5b9b4510addc2833dea2c9ebd0c4acdb7ee028d01fa01fa8748",
+  "sha256": "b7a8ea3b5373d2821fa6953114546b46b9ff5b1fa3791556211763dcc0b82200",
   "sizeBytes": 7067952
  }
 }
