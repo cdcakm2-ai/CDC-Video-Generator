@@ -1,16 +1,16 @@
 {
- "version": "1.2.4",
- "notesSi": "Progress අංක/chart focus වෙලාවටත් ආයෙත් count-up වෙනවා (0 පේන්නේ නැහැ), image dots අඩු කළා, heading එකේ ප්‍ර අකුර කැපෙන්නේ නැහැ, ticker colours reference එකට ගැලපුවා.",
- "fileName": "CDC Video Generator-Setup-1.2.4.exe",
+ "version": "1.2.5",
+ "notesSi": "Ticker එක රතු shape එකක් කළා, UPDATE එක සුදු 3D shape එකක රතු අකුරින්. Progress focus count-up, heading, dots fixes එක්ක.",
+ "fileName": "CDC Video Generator-Setup-1.2.5.exe",
  "parts": [
   {
-   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.4/part-000.b64",
+   "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.2.5/part-000.b64",
    "encoding": "base64",
-   "sizeBytes": 319232
+   "sizeBytes": 319496
   }
  ],
- "sha256": "308a71f5b21e81b3bbbc650179a98359ee71472b224ad82af6ca5f8625a0a14e",
- "sizeBytes": 239424,
+ "sha256": "21a203ec485ca7cd1edfa6e2268bc0862b57a184e5ba100b04b9a752a8e2c8cb",
+ "sizeBytes": 239620,
  "patch": {
   "fromVersion": "1.1.5",
   "fromVersions": [
@@ -22,17 +22,18 @@
    "1.2.0",
    "1.2.1",
    "1.2.2",
-   "1.2.3"
+   "1.2.3",
+   "1.2.4"
   ],
   "minFromVersion": "1.1.4",
-  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.4/patch.zip.b64",
+  "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.2.5/patch.zip.b64",
   "encoding": "base64",
-  "sizeBytes": 319232,
-  "sha256": "308a71f5b21e81b3bbbc650179a98359ee71472b224ad82af6ca5f8625a0a14e",
+  "sizeBytes": 319496,
+  "sha256": "21a203ec485ca7cd1edfa6e2268bc0862b57a184e5ba100b04b9a752a8e2c8cb",
   "files": [
    {
     "path": "resources/app.asar",
-    "sha256": "bde9bc5b019be2c8a38c077be92e4c7bceacdbfa5ced7d6b73939aa35b579658",
+    "sha256": "7e8f85e063b92591148fddd7797ff9df2a00e0064578b91b7ae8e063888443ac",
     "sizeBytes": 811254
    },
    {
@@ -52,34 +53,34 @@
    },
    {
     "path": "resources/renderer/template.html",
-    "sha256": "0ec9cd5bf0bf5ccb004a1730c057b5bc3ecfbb01e453d82483d04dbc6e749e65",
-    "sizeBytes": 115827
+    "sha256": "51913fb9fc2fff4db24175d207c5b66d26265d915f909a7673e2b0c3547e12c6",
+    "sizeBytes": 116410
    }
   ]
  },
  "android": {
-  "version": "1.2",
-  "versionCode": 3,
-  "notesSi": "Progress අංක/chart focus වෙලාවටත් ආයෙත් count-up වෙනවා (0 පේන්නේ නැහැ), image dots අඩු කළා, heading එකේ ප්‍ර අකුර කැපෙන්නේ නැහැ, ticker colours reference එකට ගැලපුවා.",
-  "fileName": "CDC-Video-Generator-Android-1.2.apk",
+  "version": "1.3",
+  "versionCode": 4,
+  "notesSi": "Ticker එක රතු shape එකක් කළා, UPDATE එක සුදු 3D shape එකක රතු අකුරින්. Progress focus count-up, heading, dots fixes එක්ක.",
+  "fileName": "CDC-Video-Generator-Android-1.3.apk",
   "parts": [
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-000.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-000.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-001.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-001.b64",
     "encoding": "base64",
     "sizeBytes": 4194304
    },
    {
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.2/part-002.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v1.3/part-002.b64",
     "encoding": "base64",
     "sizeBytes": 1035328
    }
   ],
-  "sha256": "7ac0c6448ebf0ce97abe080f048c2d7c512c201d499fc3bf6b036cc932d99e13",
+  "sha256": "053a1aecc3d0ef88c693cca87dd97c7c5fc66ea42f93c35e8c990f3bae2e758e",
   "sizeBytes": 7067952
  }
 }
