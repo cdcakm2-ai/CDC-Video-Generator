@@ -1,28 +1,28 @@
 {
-  "version": "1.4.8",
-  "notesSi": "Images placeholder එක සම්පූර්ණයෙන්ම පුරවනවා (v1.2.2 විදියට), වැදගත් තැන්වලට හිමින් pan/zoom වෙනවා. Audio එක අදාළ වැඩසටහනටම ගැලපෙනවා — වැඩසටහනේ හඬ ඒ වැඩසටහන යනකොටම play වෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.8.exe",
+  "version": "1.4.9",
+  "notesSi": "Progress slides වල bars උඩ-පහළ යන එක නැවැත්තුවා — full slide එකේ bars හරි ගාණටම පේනවා, focus වෙන්න කලින් camera එක යන අතරේ bar එක අඩු වෙලා (අඩු වෙන එක පේන්නේ නැහැ), focus වුණු ගමන් smoothly උඩට ගිහින් හරි ගාණට නවතිනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.9.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.8/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.9/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 628230
+      "sizeBytes": 628707
     }
   ],
-  "sha256": "411d57c1120e07a341596a520c3361e45baa5672543b919139e65c0518742d9b",
-  "sizeBytes": 628230,
+  "sha256": "321f5d26b6a044f51ab5e2d7aed6170c17c2ea6381624692b46b3143114250dd",
+  "sizeBytes": 628707,
   "patch": {
-    "fromVersion": "1.4.7",
+    "fromVersion": "1.4.8",
     "fromVersions": [],
     "minFromVersion": "1.4.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.8/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.9/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 484679,
-    "sha256": "86406d5ec93344017440b0a2b9bdc81d8541ceabe73400f91ca6a9183e823ebc",
+    "sizeBytes": 485542,
+    "sha256": "d80124682ac4cde1fe1c1082ef85a32c4e2d16dc319dda87882db8d49a45fa6a",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "2823afaca976c1168dc519145871fff221f01cee2abc6d8d055c96deb36314e5",
+        "sha256": "499d1a1101df9436a005748c16611451af6e9daf52b0812bce5c7d0073f19712",
         "sizeBytes": 1264940
       },
       {
@@ -47,34 +47,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "95b750acd500941ac36787172094206ab5dd36b07287de207628e28c102673bc",
-        "sizeBytes": 131778
+        "sha256": "f75b3945b36dbd38951c629d06d9aa3678e566e52ad6fdb52c6754cba274f92e",
+        "sizeBytes": 133015
       }
     ]
   },
   "android": {
-    "version": "3.5",
-    "versionCode": 26,
-    "notesSi": "Images placeholder එක සම්පූර්ණයෙන්ම පුරවනවා (v1.2.2 විදියට), වැදගත් තැන්වලට හිමින් pan/zoom වෙනවා. Audio එක අදාළ වැඩසටහනටම ගැලපෙනවා — වැඩසටහනේ හඬ ඒ වැඩසටහන යනකොටම play වෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.5.apk",
+    "version": "3.6",
+    "versionCode": 27,
+    "notesSi": "Progress slides වල bars උඩ-පහළ යන එක නැවැත්තුවා — full slide එකේ bars හරි ගාණටම පේනවා, focus වෙන්න කලින් camera එක යන අතරේ bar එක අඩු වෙලා (අඩු වෙන එක පේන්නේ නැහැ), focus වුණු ගමන් smoothly උඩට ගිහින් හරි ගාණට නවතිනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.6.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "be132e685e19dfb943b2331d81076ebb5c643e9e11a48419d8210bbc6d993f37",
+    "sha256": "3f492675bfb9ef04b2df581634847de1973d7ec666f0852d16abd2be9ecb20ab",
     "sizeBytes": 7109002
   }
 }
