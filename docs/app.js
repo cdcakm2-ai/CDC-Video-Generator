@@ -204,7 +204,7 @@ async function mixAudio(timing,totalSec){
       startSec:sec.voiceSegs[0].startSec,
       endSec:sec.voiceSegs[sec.voiceSegs.length-1].endSec,
       offsetSec:sec.voiceOffsets[0]}:null);
-    if(vc){const dur=vc.endSec-vc.startSec;
+    if(vc){const dur=vc.endSec-vc.startSec; // continuous, exactly as recorded
       addBuf(buf,vc.offsetSec,1.0,vc.startSec,dur);
       voiceIv.push([vc.offsetSec,vc.offsetSec+dur]);}
   }
@@ -410,12 +410,13 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
   return new Blob(chunks,{type:mime.split(';')[0]});
 }
 
-/* ---------------- voice timing (v1.5.3) ----------------
-   Copied from renderer/audio-timing.mjs, exports dropped. Dashboard
-   programmeTimings ARE the exact PPTX slideDurations: valid supplied
-   timings are used verbatim, never re-estimated (that caused narration
-   spill into the next programme). Only replaced/imported audio with no
-   supplied timings is pause-detected. Any failure keeps package timings. */
+/* ---------------- voice timing (v1.5.4) ----------------
+   Copied from renderer/audio-timing.mjs, exports dropped. The script is
+   one connected narration (එදිනම connectors); dashboard programmeTimings
+   are a character-weight estimate snapped to a pause valley, NOT exact,
+   so they are only a prior. Boundaries align to the real sentence-end
+   pause in the waveform; switch just before the connector starts.
+   Any failure keeps package timings. */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r3=v=>Math.round(v*1000)/1000;
 function energyProfile(samples,sampleRate){
@@ -466,38 +467,65 @@ function validSupplied(supplied,count,durationSec){
   return out;
 }
 function detectProgrammeSegments(samples,sampleRate,count,opts={}){
-  if(count>=1){const dur=samples&&sampleRate?samples.length/sampleRate:(+opts.durationSec||0);
-    const exact=validSupplied(opts.supplied,count,dur);
-    if(exact)return exact;}
-  if(!samples||!samples.length||count<1)return null;
+  const dur=samples&&sampleRate?samples.length/sampleRate:(+opts.durationSec||0);
+  const supplied=count>=1?validSupplied(opts.supplied,count,dur):null;
+  if(!samples||!samples.length||count<1)return supplied;
   const span=speechSpan(samples,sampleRate);
-  if(!span||span.end-span.start<0.4)return null;
-  const duration=samples.length/sampleRate;
+  if(!span||span.end-span.start<0.4)return supplied;
+  const duration=samples.length/sampleRate,spanLen=span.end-span.start;
   if(count===1)return [{startSec:r3(span.start),endSec:r3(Math.min(duration,span.end))}];
-  const pauses=findPauses(samples,sampleRate)
-    .filter(p=>p.mid>span.start+0.8&&p.mid<span.end-0.8);
   const weights=(opts.weights&&opts.weights.length===count)
     ?opts.weights.map(w=>Math.max(1,+w||1)):Array(count).fill(1);
   const totalW=weights.reduce((a,b)=>a+b,0);
   const expectedAt=i=>{let cw=0;for(let j=0;j<=i;j++)cw+=weights[j];
-    return span.start+(span.end-span.start)*(cw/totalW);};
-  let cands=pauses.filter(p=>p.mid>span.start+1&&p.mid<span.end-1);
-  const longCands=cands.filter(p=>p.end-p.start>=0.32);
-  if(longCands.length>=count-1)cands=longCands;
+    const byWeight=span.start+spanLen*(cw/totalW);
+    if(!supplied)return byWeight;
+    return byWeight*0.5+clamp(supplied[i].endSec,span.start,span.end)*0.5;};
+  const expectedDur=i=>spanLen*weights[i]/totalW;
+  const avgSeg=spanLen/count,win=Math.max(3.0,avgSeg*0.55);
+  const cands=findPauses(samples,sampleRate,0.10)
+    .filter(p=>p.mid>span.start+0.8&&p.mid<span.end-0.8);
+  const switchAt=p=>clamp(p.end-0.06,p.start+0.02,p.end);
+  const segCost=(i,from,to)=>{const exp=Math.max(0.8,expectedDur(i));
+    const dev=(to-from-exp)/(0.20*exp+0.45);return 1.2*dev*dev;};
+  const pauseReward=p=>7.0*Math.min(p.end-p.start,0.6)/0.6;
+  const priorCost=(i,mid)=>{const sigma=Math.max(1.3,avgSeg*0.25);
+    const d=(mid-expectedAt(i))/sigma;return 0.55*d*d;};
   let boundaries=null;
-  if(cands.length>=count-1){const K=count-1,INF=1e18,win=Math.max(3.2,(span.end-span.start)/count*.65);
-    let dp=cands.map(p=>{const e=expectedAt(0);return Math.abs(p.mid-e)>win?INF:0.5*(p.mid-e)**2-Math.min(p.end-p.start,1.2)*8});
+  if(cands.length>=count-1){
+    const K=count-1,INF=1e18;
+    let dp=cands.map(p=>Math.abs(p.mid-expectedAt(0))>win?INF
+      :segCost(0,span.start,p.mid)+priorCost(0,p.mid)-pauseReward(p));
     const back=[];
-    for(let i=1;i<K;i++){const e=expectedAt(i),ndp=Array(cands.length).fill(INF),nb=Array(cands.length).fill(-1);
-      for(let j=0;j<cands.length;j++){if(Math.abs(cands[j].mid-e)>win)continue;
-        for(let q=0;q<j;q++){if(cands[j].mid-cands[q].mid<1.4||dp[q]>=INF)continue;
-          const c=dp[q]+0.5*(cands[j].mid-e)**2-Math.min(cands[j].end-cands[j].start,1.2)*8;
+    for(let i=1;i<K;i++){
+      const ndp=Array(cands.length).fill(INF),nb=Array(cands.length).fill(-1);
+      for(let j=0;j<cands.length;j++){
+        if(Math.abs(cands[j].mid-expectedAt(i))>win)continue;
+        for(let q=0;q<j;q++){
+          if(dp[q]>=INF||cands[j].mid-cands[q].mid<1.2)continue;
+          const c=dp[q]+segCost(i,switchAt(cands[q]),cands[j].mid)
+            +priorCost(i,cands[j].mid)-pauseReward(cands[j]);
           if(c<ndp[j]){ndp[j]=c;nb[j]=q;}}}
       dp=ndp;back.push(nb);}
-    let best=-1,bv=INF;dp.forEach((v,j)=>{if(v<bv){bv=v;best=j;}});
-    if(best>=0&&bv<INF){const idx=[best];for(let i=K-2;i>=0;i--){best=back[i][best];idx.unshift(best);}boundaries=idx.map(j=>cands[j].mid);}}
-  if(!boundaries){boundaries=[];let prev=span.start;
-    for(let i=0;i<count-1;i++){const bb=clamp(expectedAt(i),prev+1.2,span.end-0.8);boundaries.push(bb);prev=bb;}}
+    let best=-1,bv=INF;
+    for(let j=0;j<cands.length;j++){if(dp[j]>=INF)continue;
+      const c=dp[j]+segCost(K,switchAt(cands[j]),span.end);
+      if(c<bv){bv=c;best=j;}}
+    if(best>=0&&bv<INF){const idx=[best];
+      for(let i=K-2;i>=0;i--){best=back[i][best];idx.unshift(best);}
+      if(idx.every(j=>j>=0)){
+        let confident=true;
+        idx.forEach((j,i)=>{const p=cands[j];
+          if(p.end-p.start<0.18&&Math.abs(p.mid-expectedAt(i))>1.5)confident=false;});
+        const pts=[span.start,...idx.map(j=>cands[j].mid),span.end];
+        for(let i=0;i<count;i++){const exp=Math.max(0.8,expectedDur(i));
+          if(Math.abs(pts[i+1]-pts[i]-exp)>0.55*exp+1.2)confident=false;}
+        if(confident)boundaries=idx.map(j=>switchAt(cands[j]));}}}
+  if(!boundaries){
+    if(supplied)return supplied;
+    boundaries=[];let prev=span.start;
+    for(let i=0;i<count-1;i++){const bb=clamp(expectedAt(i),prev+1.2,span.end-0.8);
+      boundaries.push(bb);prev=bb;}}
   const points=[span.start,...boundaries,Math.min(duration,span.end)];
   return points.slice(0,-1).map((a,i)=>({
     startSec:r3(a),endSec:r3(Math.max(a+0.2,points[i+1]))}));
@@ -515,9 +543,9 @@ async function alignVoiceTimings(codes){
     if(!div||!div.audio||!div.audio.file||!progs.length)continue;
     if(!('_origTimings' in div.audio))
       div.audio._origTimings=div.audio.programmeTimings||null;
-    const exact=validSupplied(div.audio._origTimings,progs.length,
-      +div.audio.durationSec||0);
-    if(exact){div.audio.programmeTimings=exact;continue;} // PPTX sync verbatim
+    // v1.5.4: supplied timings are an estimate (prior only) — always
+    // align against the waveform so the switch lands on the real
+    // sentence-end pause, just before the connector starts.
     try{
       const bytes=await PKG.zip.entryBytes(PKG.prefix+div.audio.file);
       if(!bytes)continue;

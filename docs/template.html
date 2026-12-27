@@ -547,12 +547,12 @@ function finish(t){
 }
 
 // ---------- data (package data.json, schema v1) ----------
-// Timing rules (v1.5.3, තුශාන්): the voice plays CONTINUOUSLY, never cut
-// into per-programme pieces, and each programme switches exactly when the
-// narration reaches it — like the PPTX, whose slideDurations are the exact
-// sync (dashboard programmeTimings are used verbatim, never re-estimated).
-// First programme: 1.2s lead-in before the voice starts; programme i>0
-// starts at its narration boundary; last programme keeps a 0.8s tail.
+// Timing rules (තුශාන්): the voice plays CONTINUOUSLY, exactly as
+// recorded, never cut into per-programme pieces; each programme switches
+// when its sentence (connector) starts. Dashboard timings are only an
+// estimate — boundaries are aligned to the real sentence-end pause.
+// v1.5.4: no lead-in, no tail, no minimum — each programme lasts exactly
+// its sentence; the next starts when its connector starts.
 // No audio -> 10s per programme. Progress slides 26s each.
 let DATA=null,DIV=null,MONTH=null,SIDEBAR=null,PROGS=[],SECTORS=[],TICK='';
 let DIV_CODE_SI='',DIV_NAME_SI='',SIDEBAR_SECTORS=[]; // normalized display identity (canonical + sample schemas)
@@ -667,16 +667,15 @@ function buildSection(div,si,combined){
   voiceSegs=au.programmeTimings.map(v=>({startSec:+v.startSec,endSec:+v.endSec}));
  else if(au.durationSec>0){const d=au.durationSec/n;
   voiceSegs=progs.map((_,i)=>({startSec:i*d,endSec:(i+1)*d}));}
- // v1.5.3: programme durations follow the continuous voice exactly.
- // Switch i happens at narration time voiceSegs[i].startSec, so duration
- // i = next start - this start; first adds the 1.2s lead-in, last the
- // 0.8s tail. No 8s minimum: padding a short programme would push every
- // later switch behind its narration (the spill තුශාන් reported).
+ // v1.5.4 (තුශාන්): programme durations follow the continuous voice
+ // EXACTLY — no minimum, no padding, no lead-in, no tail, however short
+ // the sentence. Switch i happens when its sentence (connector) starts;
+ // any app-made gap would push switches behind the narration.
  const pds=progs.map((_,i)=>{
   if(!voiceSegs)return 10;
   const a=voiceSegs[i].startSec;
   const b=i+1<voiceSegs.length?voiceSegs[i+1].startSec:voiceSegs[i].endSec;
-  return Math.max(.5,(b-a)+(i===0?1.2:0)+(i===voiceSegs.length-1?.8:0));});
+  return b-a;});
  return {div,code:div.code,codeSi:id.code,nameSi:id.name,sidebar,sidebarSectors,
   progs,sectors,pinoff:pinOffset(div),voiceSegs,pds,tick:''};
 }
@@ -881,11 +880,11 @@ function deriveData(){
    programmeStart:r3(sec.programmeStart),programmeStarts:sec.progStarts.map(r3),
    programmeEnds:sec.progStarts.map((v,i)=>r3(v+sec.pds[i])),
    programmeDurations:sec.pds.map(r3),
-   voiceOffsets:sec.voiceSegs?sec.progStarts.map((v,i)=>r3(v+(i===0?1.2:0))):[],
+   voiceOffsets:sec.voiceSegs?sec.progStarts.map(v=>r3(v)):[],
    voiceContinuous:sec.voiceSegs&&sec.voiceSegs.length?{
     startSec:r3(sec.voiceSegs[0].startSec),
     endSec:r3(sec.voiceSegs[sec.voiceSegs.length-1].endSec),
-    offsetSec:r3(sec.progStarts[0]+1.2)}:null,
+    offsetSec:r3(sec.progStarts[0])}:null,
    voiceSegs:sec.voiceSegs,end:r3(sec.end)})),
   includeProgress:INCLUDE_PROGRESS,
   progress:{enabled:INCLUDE_PROGRESS,start:r3(PROGRESS_START),slideDur:INCLUDE_PROGRESS?SLIDE:0,
@@ -894,7 +893,7 @@ function deriveData(){
   INTRO:SECTIONS[0].programmeStart,PDS:SECTIONS.flatMap(sec=>sec.pds),
   PSTART:SECTIONS.flatMap(sec=>sec.progStarts),PEND:PROGRESS_START,SLIDE,TOTAL,
   voiceSegs:combined?SECTIONS.flatMap(sec=>(sec.voiceSegs||[]).map((v,i)=>
-    ({code:sec.code,startSec:v.startSec,endSec:v.endSec,offsetSec:r3(sec.progStarts[i]+(i===0?1.2:0))})))
+    ({code:sec.code,startSec:v.startSec,endSec:v.endSec,offsetSec:r3(sec.progStarts[i])})))
    :SECTIONS[0].voiceSegs,
   division:selected[0].code,programmes:SECTIONS.reduce((a,sec)=>a+sec.progs.length,0),
   normalized:{codeSi:SECTIONS[0].codeSi,nameSi:SECTIONS[0].nameSi,
