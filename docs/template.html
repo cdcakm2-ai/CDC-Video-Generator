@@ -568,6 +568,14 @@ let INTRO=10,PDS=[],PSTART=[],PEND=0,SLIDE=26,TOTAL=0,PINOFF=[0,0],VOICE_SEGS=nu
 // functions below are reused unchanged per section.
 const TITLE_DUR=5.5,WASAM_INTRO_DUR=4.5;
 let SECTIONS=[],MODE='single',PROGRESS_START=0,OUTRO_TICK='',SELECTED_NAMES=[];
+// v1.5.6 තුශාන්: the video is three independently selectable parts, in
+// this order — 1) opening title, 2) wasam name slide(s) + programmes,
+// 3) the 3 progress slides. Any one, any two, or all three may be
+// ticked (e.g. wasam programmes only, with no opening and no progress).
+// ?opening=0 / ?wasam=0 / ?progress=0 turn a part off; all default ON,
+// so a URL without them renders exactly the approved full video.
+const INCLUDE_OPENING=Q.get('opening')!=='0'&&Q.get('noOpening')!=='1';
+const INCLUDE_WASAM=Q.get('wasam')!=='0'&&Q.get('noWasam')!=='1'&&Q.get('programmes')!=='0';
 const INCLUDE_PROGRESS=Q.get('progress')!=='0'&&Q.get('noProgress')!=='1';
 const INCLUDE_VOICE=Q.get('voice')!=='0'&&Q.get('noVoice')!=='1'; // voice=0: no voiceover, equal 10s/programme
 const CUMULATIVE_ALL=Q.get('cumulative')!=='selected'; // default: cumulative = all 63; cumulative=selected: subset
@@ -813,17 +821,29 @@ function deriveData(){
  if(!selected.length)throw new Error('no division in package');
  SECTIONS=selected.map((div,i)=>buildSection(div,i,combined));
  SELECTED_NAMES=SECTIONS.map(sec=>sec.nameSi);
- // timeline: title once, then per wasam [intro + programmes], progress once
- let cursor=0;
+ if(!INCLUDE_OPENING&&!INCLUDE_WASAM&&!INCLUDE_PROGRESS)
+  throw new Error('වීඩියෝ කොටසක්වත් තෝරා නැත — opening, වසමේ වැඩසටහන්, progress slides යන කොටස් තුනෙන් අඩුම එකක්වත් තෝරන්න.');
+ // timeline: [opening title once] then per wasam [intro + programmes],
+ // then [progress once] — each part only when ticked, always in that
+ // order. With all three on this is exactly the approved timeline.
+ let cursor=INCLUDE_OPENING?TITLE_DUR:0;
  SECTIONS.forEach((sec,i)=>{
-  sec.introStart=i===0?TITLE_DUR:cursor;
-  sec.programmeStart=sec.introStart+WASAM_INTRO_DUR;
-  sec.introEnd=sec.programmeStart;
-  sec.progStarts=[];let acc=sec.programmeStart;
-  sec.pds.forEach(d=>{sec.progStarts.push(acc);acc+=d});
-  sec.progEnd=acc;sec.end=acc;cursor=acc;
+  if(INCLUDE_WASAM){
+   sec.introStart=cursor;
+   sec.programmeStart=sec.introStart+WASAM_INTRO_DUR;
+   sec.introEnd=sec.programmeStart;
+   sec.progStarts=[];let acc=sec.programmeStart;
+   sec.pds.forEach(d=>{sec.progStarts.push(acc);acc+=d});
+   sec.progEnd=acc;sec.end=acc;cursor=acc;
+  }else{
+   // wasam part off: sections keep their data (progress figures/ticker
+   // still describe the selected set) but take no time on the timeline.
+   sec.introStart=sec.introEnd=sec.programmeStart=cursor;
+   sec.progStarts=[];sec.progEnd=sec.end=cursor;
+  }
  });
- PROGRESS_START=cursor;TOTAL=cursor+(INCLUDE_PROGRESS?3*SLIDE:END_TAIL);
+ PROGRESS_START=cursor;
+ TOTAL=cursor+(INCLUDE_PROGRESS?3*SLIDE:END_TAIL);
  // progress + ticker figures
  const tk=DATA.ticker||{},pr=DATA.progress||{},mo=pr.monthly||{},cu=pr.cumulative||{};
  const historyPresent=!!(DATA.history&&Array.isArray(DATA.history.activities)&&DATA.history.activities.length);
@@ -880,7 +900,9 @@ function deriveData(){
  const r3=v=>Math.round(v*1000)/1000;
  window.__TIMING__={
   theme:window.__THEME__,mode:MODE,divisions:selected.map(d=>d.code),totalSec:r3(TOTAL),
-  opening:{start:0,titleStart:0,titleEnd:TITLE_DUR,firstWasamIntroStart:SECTIONS[0].introStart},
+  parts:{opening:INCLUDE_OPENING,wasam:INCLUDE_WASAM,progress:INCLUDE_PROGRESS},
+  opening:{enabled:INCLUDE_OPENING,start:0,titleStart:0,
+   titleEnd:INCLUDE_OPENING?TITLE_DUR:0,firstWasamIntroStart:SECTIONS[0].introStart},
   sections:SECTIONS.map(sec=>({code:sec.code,codeSi:sec.codeSi,nameSi:sec.nameSi,
    introStart:r3(sec.introStart),introEnd:r3(sec.introEnd),
    programmeStart:r3(sec.programmeStart),programmeStarts:sec.progStarts.map(r3),
@@ -1027,7 +1049,10 @@ function drawMap(t,alpha){
  x.restore();
 }
 function drawIntro(t,sec,isFirst){
- const mt=isFirst?t:TITLE_DUR+(t-sec.introStart); // v64 intro timeline (title 0-5.5, wasam 5.5-10)
+ // v64 intro timeline (title 0-5.5, wasam 5.5-10). mt is anchored to the
+ // section start, so with the opening part off the first wasam slide
+ // still plays its exact v64 second half from t=0.
+ const mt=TITLE_DUR+(t-sec.introStart);
  const alpha=isFirst?1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))
   :eeio(seg(t,sec.introStart-.2,sec.introStart+.2))*(1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))); // v61 synced crossfade under flash
  if(alpha<=0)return;
@@ -1041,7 +1066,7 @@ function drawIntro(t,sec,isFirst){
  x.fillStyle=veil;x.fillRect(0,180,W,760);
  // ---- v54 opening: title (not wasam name), year+month below, office bottom corner ----
  FONT_CTX='heading';
- const a1=isFirst?alpha*(1-eeio(seg(mt,5.15,5.85))):0; // title once, first section only
+ const a1=(isFirst&&INCLUDE_OPENING)?alpha*(1-eeio(seg(mt,5.15,5.85))):0; // title once, first section only, opening part only
  if(a1>0.01){
   x.save();x.globalAlpha=a1;
   // v55 premium opening: golden searchlight beams + 3D logo-style settle
@@ -1099,7 +1124,7 @@ function drawIntro(t,sec,isFirst){
  }
  // ---- v54 wasam slide: map zooms/pans to wasam + pin, name + month count ----
  FONT_CTX='wasam';
- const a2=alpha*eeio(seg(mt,5.5,6.2));
+ const a2=INCLUDE_WASAM?alpha*eeio(seg(mt,5.5,6.2)):0; // wasam name slide: wasam part only
  if(a2>0.01){
   x.save();x.globalAlpha=a2;
   const k2=back(seg(mt,6.15,6.9));
@@ -1142,7 +1167,7 @@ function drawIntro(t,sec,isFirst){
   if(mt>7.6)lightSweep(300,420,1320,215,20,mt,4.6,1.2,.16);
   x.restore();
  }
- if(mt>=TITLE_DUR)ticker(t,alpha*eeio(seg(mt,TITLE_DUR,TITLE_DUR+.7))); // v1.4.1 no ticker on opening title; starts at wasam intro
+ if(INCLUDE_WASAM&&mt>=TITLE_DUR)ticker(t,alpha*eeio(seg(mt,TITLE_DUR,TITLE_DUR+.7))); // v1.4.1 no ticker on opening title; starts at wasam intro
 }
 
 // ---------- crystal sidebar helpers ----------
@@ -1988,8 +2013,8 @@ function drawOutro(t){
 // v43 CapCut/TikTok style flash transition: faster, softer colour, varied
 // (not steady) intensity, quick speed-dissolve. No lines, no circle, no badge.
 function transFlash(t){
- const progStarts=SECTIONS.flatMap(sec=>sec.progStarts);
- const introStarts=SECTIONS.slice(1).map(sec=>sec.introStart); // division changes flash too
+ const progStarts=INCLUDE_WASAM?SECTIONS.flatMap(sec=>sec.progStarts):[];
+ const introStarts=INCLUDE_WASAM?SECTIONS.slice(1).map(sec=>sec.introStart):[]; // division changes flash too
  const bounds=[...introStarts,...progStarts,...(INCLUDE_PROGRESS?[PROGRESS_START+.2,PROGRESS_START+SLIDE,PROGRESS_START+2*SLIDE]:[])];
  for(const bb of bounds){
   const isProgStart=progStarts.includes(bb)||introStarts.includes(bb);
@@ -2021,14 +2046,19 @@ window.renderFrame=function(t){
  bgBase(t);
  x.save();
  const sceneT=(!INCLUDE_PROGRESS&&t>PROGRESS_START)?PROGRESS_START-.01:t; // freeze last programme in end tail
- SECTIONS.forEach((sec,i)=>{setActive(sec);drawIntro(sceneT,sec,i===0);drawProg(sceneT);});
+ SECTIONS.forEach((sec,i)=>{setActive(sec);
+  if(INCLUDE_OPENING||INCLUDE_WASAM)drawIntro(sceneT,sec,i===0);
+  if(INCLUDE_WASAM)drawProg(sceneT);});
  setActive(SECTIONS[SECTIONS.length-1]);TICK=OUTRO_TICK;PEND=PROGRESS_START;
  drawOutro(t);
  x.restore();
  if(!INCLUDE_PROGRESS&&t>PROGRESS_START){ // clean fade-out, no progress outro
   x.fillStyle=`rgba(2,3,16,${eeio(seg(t,PROGRESS_START,TOTAL-.15))})`;x.fillRect(0,0,W,H);}
  transFlash(t);
- if(t>TOTAL-1.5){x.fillStyle=`rgba(2,3,16,${eeio(seg(t,TOTAL-1.5,TOTAL-.15)).toFixed(3)})`;x.fillRect(0,0,W,H);} // smooth end fade, no leftover pieces
+ // End fade: the usual 1.5s, but an opening-only video must not dim the
+ // title while it is still arriving — fade only over its end tail.
+ const fadeStart=(!INCLUDE_WASAM&&!INCLUDE_PROGRESS)?PROGRESS_START:TOTAL-1.5;
+ if(t>fadeStart){x.fillStyle=`rgba(2,3,16,${eeio(seg(t,fadeStart,TOTAL-.15)).toFixed(3)})`;x.fillRect(0,0,W,H);} // smooth end fade, no leftover pieces
  finish(t);
  return true;
 };

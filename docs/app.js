@@ -173,6 +173,28 @@ $('file').onchange=async()=>{
 $('selAll').onclick=()=>document.querySelectorAll('#divs input').forEach(c=>c.checked=true);
 $('selNone').onclick=()=>document.querySelectorAll('#divs input').forEach(c=>c.checked=false);
 
+/* Video parts (v1.5.6): opening / wasam name+programmes / progress
+   slides — any one, any two, or all three. Choice is remembered. */
+const PART_IDS=['opening','wasam','progress'];
+function selectedParts(){return{opening:$('opening').checked,wasam:$('wasam').checked,progress:$('progress').checked};}
+function anyPartSelected(){const p=selectedParts();return p.opening||p.wasam||p.progress;}
+function partsSuffix(){const p=selectedParts();
+  if(p.opening&&p.wasam&&p.progress)return'';
+  if(p.opening&&p.wasam)return'-progress-නැති';
+  if(p.wasam&&p.progress)return'-opening-නැති';
+  if(p.opening&&p.progress)return'-වසම-නැති';
+  if(p.opening)return'-opening-විතරක්';
+  if(p.wasam)return'-වසම-විතරක්';
+  if(p.progress)return'-progress-විතරක්';
+  return'-කොටස්-නැති';}
+try{
+  const savedParts=JSON.parse(localStorage.getItem('cdc-video-parts')||'null');
+  if(savedParts)PART_IDS.forEach(id=>{if(savedParts[id]===false)$(id).checked=false;});
+}catch(e){}
+PART_IDS.forEach(id=>$(id).addEventListener('change',()=>{
+  try{localStorage.setItem('cdc-video-parts',JSON.stringify(selectedParts()));}catch(e){}
+}));
+
 /* ---------------- audio mix (OfflineAudioContext) ---------------- */
 function b64ToBuf(dataUrl){
   const b64=dataUrl.split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);
@@ -185,13 +207,17 @@ async function mixAudio(timing,totalSec){
   const voiceIv=[],fxIv=[];
   const addBuf=(buf,at,gain,offset=0,dur=null)=>{
     if(at>=totalSec)return;
+    // at may be negative (progress-only first explosion): skip that
+    // head of the file so the peak stays aligned to the slide change.
+    if(at<0){offset+=-at;if(dur!=null)dur+=at;at=0;if(offset>=buf.duration||(dur!=null&&dur<=0))return;}
     const src=ctx.createBufferSource();src.buffer=buf;
     const g=ctx.createGain();g.gain.value=gain;
     src.connect(g).connect(ctx.destination);
-    if(dur!=null)src.start(Math.max(0,at),offset,dur);else src.start(Math.max(0,at),offset);
+    if(dur!=null)src.start(at,offset,dur);else src.start(at,offset);
   };
   const voiceCache=new Map();
-  for(const sec of timing.sections){
+  const wasamOn=!timing.parts||timing.parts.wasam!==false;
+  for(const sec of (wasamOn?timing.sections:[])){
     const div=PKG.data.divisions.find(d=>d.code===sec.code);
     if(!div||!div.audio||!div.audio.file||!sec.voiceSegs)continue;
     if(!voiceCache.has(div.audio.file)){
@@ -211,9 +237,9 @@ async function mixAudio(timing,totalSec){
   const A=window.__ASSETS__;
   const dragon=await decode(b64ToBuf(A['audio/dramatic-intro.mp3']));
   const piano=await decode(b64ToBuf(A['audio/piano-hit.mp3']));
-  timing.sections.forEach(sec=>{addBuf(dragon,sec.introStart+1.1,.35);fxIv.push([sec.introStart+1.1,sec.introStart+1.1+dragon.duration]);});
-  timing.sections.slice(1).forEach(sec=>{addBuf(piano,sec.introStart-.25,.35);fxIv.push([sec.introStart-.25,sec.introStart-.25+piano.duration]);});
-  timing.sections.forEach(sec=>sec.programmeStarts.slice(1).forEach(st=>{
+  (wasamOn?timing.sections:[]).forEach(sec=>{addBuf(dragon,sec.introStart+1.1,.35);fxIv.push([sec.introStart+1.1,sec.introStart+1.1+dragon.duration]);});
+  (wasamOn?timing.sections.slice(1):[]).forEach(sec=>{addBuf(piano,sec.introStart-.25,.35);fxIv.push([sec.introStart-.25,sec.introStart-.25+piano.duration]);});
+  (wasamOn?timing.sections:[]).forEach(sec=>sec.programmeStarts.slice(1).forEach(st=>{
     addBuf(piano,st-.25,.35);fxIv.push([st-.25,st-.25+piano.duration]);}));
   if(timing.includeProgress){
     const boom=await decode(b64ToBuf(A['audio/transition-explosion.mp3']));
@@ -731,13 +757,14 @@ $('gen').onclick=async()=>{
   if(busy||!PKG)return;
   const codes=[...document.querySelectorAll('#divs input:checked')].map(c=>c.value);
   if(!codes.length){setStatus('වසමක්වත් තෝරන්න.');return;}
+  if(!anyPartSelected()){setStatus('⚠ වීඩියෝ කොටසක්වත් තෝරා නැත — opening, වසමේ වැඩසටහන්, progress slides යන කොටස් තුනෙන් අඩුම එකක්වත් tick කරන්න.');return;}
   busy=true;cancelRequested=false;$('gen').disabled=true;$('dl').style.display='none';$('stop').style.display='block';
   let wake=null;
   try{
     try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
     const H=+document.querySelector('input[name=q]:checked').value;
-    const W=H===1080?1920:1280,progress=$('progress').checked,voice=$('voice').checked,cumAll=$('cumulativeAll').checked,sharpen=$('sharpen').checked;
-    if(voice){ // voice off: no alignment, template equal-splits as before
+    const W=H===1080?1920:1280,parts=selectedParts(),progress=parts.progress,voice=$('voice').checked,cumAll=$('cumulativeAll').checked,sharpen=$('sharpen').checked;
+    if(voice&&parts.wasam){ // voice off / wasam part off: no alignment needed
       setStatus('හඬ කාලය වැඩසටහන් වලට ගැලපෙමින්…',3);
       await alignVoiceTimings(codes);
     }
@@ -755,7 +782,7 @@ $('gen').onclick=async()=>{
     window.__CDC_PKG__={data:PKG.data,files};
     const stage=$('stage');stage.style.display='block';
     const url=`template.html?combined=1&divisions=${encodeURIComponent(codes.join(','))}`+
-      `&progress=${progress?1:0}&voice=${voice?1:0}&cumulative=${cumAll?'all':'selected'}${sharpen?'&sharpen=1':''}&w=${W}&h=${H}&ss=1`;
+      `&opening=${parts.opening?1:0}&wasam=${parts.wasam?1:0}&progress=${progress?1:0}&voice=${voice?1:0}&cumulative=${cumAll?'all':'selected'}${sharpen?'&sharpen=1':''}&w=${W}&h=${H}&ss=1`;
     await new Promise((resolve,reject)=>{
       stage.onload=resolve;stage.onerror=reject;stage.src=url;
     });
@@ -788,7 +815,7 @@ $('gen').onclick=async()=>{
     const m=PKG.data.month||{};
     const custom=(document.getElementById('customName')||{}).value||'';
     const customBase=custom.trim().replace(/\.(mp4|webm)$/i,'').replace(/[<>:"/\\|?*\u0000-\u001F]/g,'-').replace(/\s+/g,'-');
-    const name=customBase?`${customBase}.${ext}`:`CDC-Video-${m.year||''}-${String(m.month||'').padStart(2,'0')}-${H}p.${ext}`;
+    const name=customBase?`${customBase}.${ext}`:`CDC-Video-${m.year||''}-${String(m.month||'').padStart(2,'0')}${partsSuffix()}-${H}p.${ext}`;
     const dl=$('dl');
     dl.href=URL.createObjectURL(blob);dl.download=name;dl.style.display='block';
     dl.textContent=`⬇ ${name} download කරන්න (${(blob.size/1048576).toFixed(1)} MB)`;
