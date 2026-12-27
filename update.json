@@ -1,80 +1,39 @@
 {
-  "version": "1.5.1",
-  "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා. හඬ එක වැඩසටහනටම ගැලපෙනවා — ඊළඟ වැඩසටහනට spill වෙන්නේ නැහැ.",
-  "fileName": "CDC Video Generator-Setup-1.5.1.exe",
+  "version": "1.5.2",
+  "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා — මේ පාර installer එකෙන්ම update වෙලා, ඉවර වුණාම app එක තනියම ඇරෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.5.2.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.1/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.2/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 627767
+      "sizeBytes": 628868
     }
   ],
-  "sha256": "338be62741ababa0bad41708002437eed4112d5c144adc2ccd9939b232cd7aa9",
-  "sizeBytes": 627767,
-  "patch": {
-    "fromVersion": "1.5.0",
-    "fromVersions": [],
-    "minFromVersion": "1.5.1",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.1/patch.zip.b64",
-    "encoding": "base64",
-    "sizeBytes": 485029,
-    "sha256": "e00d81d5bb2b4252ce00efe448bb401f46affbed7f5f68326c0fb716a833ca95",
-    "files": [
-      {
-        "path": "resources/app.asar",
-        "sha256": "3d5cd8501bc691ad77f703db2a2e0dac154d0435194a05c75a1ba23ba141347c",
-        "sizeBytes": 1265528
-      },
-      {
-        "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
-        "sha256": "a6c1eb3e228f639a98aafd8a8e8a035582dd50ad5f8a84e9dcbc8664e7457114",
-        "sizeBytes": 62692
-      },
-      {
-        "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "9334fd074d013fc0e22f652242144824b9de9068b7220630cd3c13cbec7e96c4",
-        "sizeBytes": 6245
-      },
-      {
-        "path": "resources/renderer/fm.js",
-        "sha256": "e262227e47421c00023f347e3b945bbf64784fcf1b32b95190d3cbc3e32a4655",
-        "sizeBytes": 6617
-      },
-      {
-        "path": "resources/renderer/render.mjs",
-        "sha256": "08576a6a4c92c48dfc846fdb54460bfa8a6a385c7118c4a289877ca7caa4a99c",
-        "sizeBytes": 36791
-      },
-      {
-        "path": "resources/renderer/template.html",
-        "sha256": "388670743d7e162df33820cba1eabd73738552d21f40c073f1558ed5dd3f4368",
-        "sizeBytes": 132135
-      }
-    ]
-  },
+  "sha256": "76651fcc1c3bb9034e5b416a5a03ee8676cb6dd3aebe7c26bcc8c3097a701cfc",
+  "sizeBytes": 628868,
   "android": {
-    "version": "3.8",
-    "versionCode": 29,
-    "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා. හඬ එක වැඩසටහනටම ගැලපෙනවා — ඊළඟ වැඩසටහනට spill වෙන්නේ නැහැ.",
-    "fileName": "CDC-Video-Generator-Android-3.8.apk",
+    "version": "3.9",
+    "versionCode": 30,
+    "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.9.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "89b798920cfe74dd45ca536a0c666a95173277b376762e58a2cfccf284b26f7d",
+    "sha256": "2b249fde6d8e570a2e74ec42dac38c1c797c3a9a9c42738d82a6c878bf6eec69",
     "sizeBytes": 7109002
   }
 }
