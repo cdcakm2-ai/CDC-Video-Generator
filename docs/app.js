@@ -464,27 +464,24 @@ function detectProgrammeSegments(samples,sampleRate,count,opts={}){
     ?opts.weights.map(w=>Math.max(1,+w||1)):Array(count).fill(1);
   const totalW=weights.reduce((a,b)=>a+b,0);
   const supplied=(opts.supplied&&opts.supplied.length===count)?opts.supplied:null;
-  const boundaries=[];let cumW=0;
-  for(let i=0;i<count-1;i++){
-    cumW+=weights[i];
-    const expected=supplied
-      ?clamp(+supplied[i].endSec||span.start,span.start,span.end)
-      :span.start+(span.end-span.start)*(cumW/totalW);
-    // Supplied PPTX timings are near-exact: only snap within +-1.6s.
-    const window=supplied?1.6
-      :Math.max(1.8,(span.end-span.start)/count*0.45);
-    const prev=boundaries.length?boundaries[boundaries.length-1]:span.start;
-    let best=null,bestScore=-Infinity;
-    for(const p of pauses){
-      if(Math.abs(p.mid-expected)>window)continue;
-      if(p.mid<prev+1.2)continue;
-      if(p.mid>span.end-1.2*(count-1-i))continue;
-      // Prefer a long pause close to the expected boundary; closeness dominates.
-      const score=Math.min(p.end-p.start,0.8)*0.35-Math.abs(p.mid-expected)*2.2;
-      if(score>bestScore){bestScore=score;best=p;}
-    }
-    boundaries.push(best?best.mid:clamp(expected,prev+1.2,span.end-0.8));
-  }
+  const expectedAt=i=>{let cw=0;for(let j=0;j<=i;j++)cw+=weights[j];
+    const byW=span.start+(span.end-span.start)*(cw/totalW);
+    return supplied?byW*.62+clamp(+supplied[i].endSec||byW,span.start,span.end)*.38:byW;};
+  const cands=pauses.filter(p=>p.mid>span.start+1&&p.mid<span.end-1);
+  let boundaries=null;
+  if(cands.length>=count-1){const K=count-1,INF=1e18,win=Math.max(3.2,(span.end-span.start)/count*.65);
+    let dp=cands.map(p=>{const e=expectedAt(0);return Math.abs(p.mid-e)>win?INF:(p.mid-e)**2-Math.min(p.end-p.start,1)*1.4});
+    const back=[];
+    for(let i=1;i<K;i++){const e=expectedAt(i),ndp=Array(cands.length).fill(INF),nb=Array(cands.length).fill(-1);
+      for(let j=0;j<cands.length;j++){if(Math.abs(cands[j].mid-e)>win)continue;
+        for(let q=0;q<j;q++){if(cands[j].mid-cands[q].mid<1.4||dp[q]>=INF)continue;
+          const c=dp[q]+(cands[j].mid-e)**2-Math.min(cands[j].end-cands[j].start,1)*1.4;
+          if(c<ndp[j]){ndp[j]=c;nb[j]=q;}}}
+      dp=ndp;back.push(nb);}
+    let best=-1,bv=INF;dp.forEach((v,j)=>{if(v<bv){bv=v;best=j;}});
+    if(best>=0&&bv<INF){const idx=[best];for(let i=K-2;i>=0;i--){best=back[i][best];idx.unshift(best);}boundaries=idx.map(j=>cands[j].mid);}}
+  if(!boundaries){boundaries=[];let prev=span.start;
+    for(let i=0;i<count-1;i++){const bb=clamp(expectedAt(i),prev+1.2,span.end-0.8);boundaries.push(bb);prev=bb;}}
   const points=[span.start,...boundaries,Math.min(duration,span.end)];
   return points.slice(0,-1).map((a,i)=>({
     startSec:r3(a),endSec:r3(Math.max(a+0.2,points[i+1]))}));

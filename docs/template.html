@@ -451,56 +451,31 @@ function drawPhotoSharp(img,px,py,dw,dh){
  } else x.drawImage(img,px,py,dw,dh);
 }
 function photoCover(img,a,b,w,h,prog=0,variant=0){
- // v1.3.1 slow cinematic motion, varied per photo:
- //  0 zoom-in to relevant area  1 zoom-out reveal full  2 pan left->right
- //  3 pan right->left  4 diagonal drift  5 gentle arc push-in
- // Aspect mismatch: FULL image contained over blurred wash (never cropped,
- // faces complete) with slow pan/zoom. Close aspect: mild cover only.
+ // v1.4.8 (user 2026-12-27): v1.2.2 FILLED placeholder (cover) restored —
+ // image always fills the whole placeholder, no contained/blurred bars and
+ // no sudden zoom. Slow varied pan/zoom reveals the other parts, biased to
+ // the relevant people/action focal point, heads kept.
  if(!img)return;
- const p=clamp(prog), k=p*p*p*(p*(p*6-15)+10); // smootherstep
- const foc=photoFocal(img), mode=((variant%6)+6)%6;
- const frameAR=w/h,imgAR=img.width/img.height;
- const mismatch=Math.max(frameAR/imgAR,imgAR/frameAR);
- if(mismatch>1.22){
-  // v1.4.5: FULL photo visible (contained over blurred wash), then a slow
-  // varied pan/zoom toward the important area (people/action focal point).
-  // Modes: 0 full->focus zoom, 1 focus->full reveal, 2 pan L->R at mid zoom,
-  // 3 pan R->L, 4 diagonal to focal, 5 arc push-in. Never a static bar-box.
-  x.drawImage(blurredBg(img,w,h),a,b,w,h);
-  x.fillStyle='rgba(6,8,30,.04)';x.fillRect(a,b,w,h);
-  const contain=Math.min(w/img.width,h/img.height);
-  const coverS=Math.max(w/img.width,h/img.height);
-  const maxZoom=Math.min(coverS/contain,1.5);
-  const zoomK=[eeio(seg(k,.12,.72)),1-eeio(seg(k,.28,.88)),.82+.18*k,.82+.18*k,.9*k,eeio(seg(k,.1,.8))][mode];
-  const sc=contain*lerp(1,maxZoom,clamp(zoomK)),dw=img.width*sc,dh=img.height*sc;
-  let fx=foc.x,fy=foc.y;
-  if(mode===2)fx=lerp(.30,.70,k);else if(mode===3)fx=lerp(.70,.30,k);
-  else if(mode===4){fx=lerp(.36,foc.x,k);fy=lerp(.34,foc.y,k)}
-  else if(mode===5)fx=foc.x+Math.sin(p*Math.PI)*.05;
-  const px=dw>=w?Math.max(a-(dw-w),Math.min(a,a+w/2-dw*fx)):a+(w-dw)*clamp(fx);
-  const py=dh>=h?Math.max(b-(dh-h),Math.min(b,b+h*.46-dh*fy)):b+(h-dh)*clamp(fy);
-  x.save();shadow(24,'rgba(0,0,0,.55)',0);drawPhotoSharp(img,px,py,dw,dh);noshadow();
-  if(dw<w-4||dh<h-4){x.strokeStyle=TH.photoBorder;x.lineWidth=2;
-   x.strokeRect(Math.max(a,px)+1,Math.max(b,py)+1,Math.min(w,dw)-2,Math.min(h,dh)-2);}
-  x.restore();
-  return;
- }
+ const p=clamp(prog), k=p*p*p*(p*(p*6-15)+10); // smootherstep, slow
+ const foc=photoFocal(img);
  const styles=[
-  {z0:1.0,z1:1.055,fx0:.5,fy0:.44,fx1:foc.x,fy1:foc.y},
-  {z0:1.055,z1:1.0,fx0:foc.x,fy0:foc.y,fx1:.5,fy1:.44},
-  {z0:1.03,z1:1.045,fx0:.32,fy0:foc.y,fx1:.68,fy1:foc.y},
-  {z0:1.03,z1:1.045,fx0:.68,fy0:foc.y,fx1:.32,fy1:foc.y},
-  {z0:1.015,z1:1.055,fx0:.36,fy0:.32,fx1:foc.x,fy1:foc.y},
-  {z0:1.005,z1:1.05,fx0:.5,fy0:.46,fx1:foc.x,fy1:foc.y}];
- const st=styles[mode],zoom=lerp(st.z0,st.z1,k);
+  {z0:1.03,z1:1.09,fx0:.50,fx1:.46,fy0:.14,fy1:.40},
+  {z0:1.09,z1:1.03,fx0:.42,fx1:.55,fy0:.30,fy1:.14},
+  {z0:1.05,z1:1.07,fx0:.30,fx1:.68,fy0:.16,fy1:.32},
+  {z0:1.07,z1:1.05,fx0:.68,fx1:.32,fy0:.36,fy1:.18},
+  {z0:1.04,z1:1.09,fx0:.36,fx1:.60,fy0:.14,fy1:.38},
+  {z0:1.03,z1:1.08,fx0:.50,fx1:.50,fy0:.20,fy1:.40}];
+ const mode=((variant%6)+6)%6, st=styles[mode];
+ const zoom=lerp(st.z0,st.z1,k);
  const sc=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*sc,dh=img.height*sc;
  const excessX=Math.max(0,dw-w),excessY=Math.max(0,dh-h);
- let fx=lerp(st.fx0,st.fx1,k),fy=lerp(st.fy0,st.fy1,k);
- if(mode===5)fx+=Math.sin(p*Math.PI)*.06;
- // focal point stays inside frame: position so foc lands near centre-ish,
- // clamped to cover bounds (no blank edges, heads kept by fy clamp above)
- const px=Math.max(a-excessX,Math.min(a,a+w/2-dw*fx));
- const py=Math.max(b-excessY,Math.min(b,b+h*.46-dh*fy));
+ let fx=lerp(st.fx0,st.fx1,k), fy=lerp(st.fy0,st.fy1,k);
+ // Bias travel toward the relevant area without losing the v1.2.2 moves:
+ fx=lerp(fx,foc.x,.38); fy=lerp(fy,Math.max(.08,Math.min(.55,foc.y-.16)),.38);
+ if(mode===5)fx+=Math.sin(p*Math.PI)*.06; // gentle arc
+ fx=clamp(fx);fy=clamp(fy);
+ const px=Math.max(a-excessX,Math.min(a,a-excessX*fx));
+ const py=Math.max(b-excessY,Math.min(b,b-excessY*fy));
  drawPhotoSharp(img,px,py,dw,dh);
 }
 function photoGrade(a,b,w,h){

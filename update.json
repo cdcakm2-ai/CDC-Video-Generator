@@ -1,29 +1,29 @@
 {
-  "version": "1.4.7",
-  "notesSi": "Update එකේ Invalid package දෝෂය හැදුවා. වීඩියෝ නම rename කරන්න පුළුවන් — වීඩියෝව දැනටමත් ඇත්නම් උඩින් ලියන්නේ නැතුව අලුත් ගොනුවක් (-2, -3…) සාදනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.7.exe",
+  "version": "1.4.8",
+  "notesSi": "Images placeholder එක සම්පූර්ණයෙන්ම පුරවනවා (v1.2.2 විදියට), වැදගත් තැන්වලට හිමින් pan/zoom වෙනවා. Audio එක අදාළ වැඩසටහනටම ගැලපෙනවා — වැඩසටහනේ හඬ ඒ වැඩසටහන යනකොටම play වෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.8.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.7/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.8/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 628343
+      "sizeBytes": 628230
     }
   ],
-  "sha256": "9f3cfe7b0a60f00f850a82237e77fad8d06984286f39f26b6fafc371e146010f",
-  "sizeBytes": 628343,
+  "sha256": "411d57c1120e07a341596a520c3361e45baa5672543b919139e65c0518742d9b",
+  "sizeBytes": 628230,
   "patch": {
     "fromVersion": "1.4.7",
     "fromVersions": [],
     "minFromVersion": "1.4.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.7/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.8/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 484762,
-    "sha256": "873710a4fc779a0c513ad991afe8783c6a40a90a17fda100a4a17d68c0624f00",
+    "sizeBytes": 484679,
+    "sha256": "86406d5ec93344017440b0a2b9bdc81d8541ceabe73400f91ca6a9183e823ebc",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "240ce2572ac3954524331bb95346818949c7d0b3c3d7d6cb7994a4e080e1791c",
-        "sizeBytes": 1264905
+        "sha256": "2823afaca976c1168dc519145871fff221f01cee2abc6d8d055c96deb36314e5",
+        "sizeBytes": 1264940
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -32,8 +32,8 @@
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "85f9242d67f5ff5483ca09f139b0c4c5adba940d1aef2c02290da80b40559f25",
-        "sizeBytes": 5245
+        "sha256": "9c43866950a60bbb17642a83a500e39a153291b75a1e31848ff4a59d7876b913",
+        "sizeBytes": 6004
       },
       {
         "path": "resources/renderer/fm.js",
@@ -47,34 +47,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "fc40abdcdbeed8f08470bdd68fdee718e9ece78cb6151363f465f2b13a15ba69",
-        "sizeBytes": 133302
+        "sha256": "95b750acd500941ac36787172094206ab5dd36b07287de207628e28c102673bc",
+        "sizeBytes": 131778
       }
     ]
   },
   "android": {
-    "version": "3.4",
-    "versionCode": 25,
-    "notesSi": "Update එකේ Invalid package දෝෂය හැදුවා. වීඩියෝ නම rename කරන්න පුළුවන් — වීඩියෝව දැනටමත් ඇත්නම් උඩින් ලියන්නේ නැතුව අලුත් ගොනුවක් (-2, -3…) සාදනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.4.apk",
+    "version": "3.5",
+    "versionCode": 26,
+    "notesSi": "Images placeholder එක සම්පූර්ණයෙන්ම පුරවනවා (v1.2.2 විදියට), වැදගත් තැන්වලට හිමින් pan/zoom වෙනවා. Audio එක අදාළ වැඩසටහනටම ගැලපෙනවා — වැඩසටහනේ හඬ ඒ වැඩසටහන යනකොටම play වෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.5.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.5/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "ed2c923dcad74dd531748fe441b6ea83dbfbce84841072bf141d2af874288bf7",
+    "sha256": "be132e685e19dfb943b2331d81076ebb5c643e9e11a48419d8210bbc6d993f37",
     "sizeBytes": 7109002
   }
 }
