@@ -6,11 +6,11 @@
     {
       "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.5/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 626734
+      "sizeBytes": 627065
     }
   ],
-  "sha256": "778842581eb78b32c2a42a5b105800e5d7d98260b92ab221c74e580db99a7d34",
-  "sizeBytes": 626734,
+  "sha256": "05b6944b2957dfc5af5dfebfb06ee79d427b3bbe79fdfe5ea55532ef5b5dc82a",
+  "sizeBytes": 627065,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -48,8 +48,8 @@
     "minFromVersion": "1.1.4",
     "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.5/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 484383,
-    "sha256": "f2b8cddd3fc2797235ba465eec083f665185ded93c5424a3b5c6025498fe3b95",
+    "sizeBytes": 484709,
+    "sha256": "189b573f753653b5f39242f383823b71875687c5a18272e13a8816aea0c1b13f",
     "files": [
       {
         "path": "resources/app.asar",
@@ -78,8 +78,8 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "c1872d3ea0ea0d947ba01b353b0c87b1de12839466a67ec2aca5cad1c176ce91",
-        "sizeBytes": 132194
+        "sha256": "a1c1cc0731ec225288944fe7a6e5249d0dc5c50c88a4de7d09b596e3feb483d0",
+        "sizeBytes": 133241
       }
     ]
   },
