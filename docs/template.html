@@ -107,7 +107,7 @@ const _V64={
  grade0:'rgba(255,170,60,.10)',grade1:'rgba(5,10,60,.24)',
  finishWash0:'rgba(40,90,255,.06)',finishWash1:'rgba(255,60,40,.07)',
  mapBg0:'#0a2566',mapBg1:'#071a4a',mapBg2:'#2a071e',
- mapWash0:'rgba(8,18,70,.42)',mapWash1:'rgba(4,8,40,.30)',mapWash2:'rgba(60,6,34,.42)',
+ mapWash0:'rgba(8,18,70,.20)',mapWash1:'rgba(4,8,40,.12)',mapWash2:'rgba(60,6,34,.20)',
  arcRgb:'255,196,107',arcGlow0:'rgba(255,240,200,.9)',arcGlow1:'rgba(255,180,60,0)',
  pinRingRgb:'255,90,100',pinGlowMid:'rgba(255,60,80,.9)',pinGlowEnd:'rgba(255,60,80,0)',
  pinLight:'#ff5a6a',primaryAlt:'#e8162c',pinDark:'#8f0a1a',pinBorder:'rgba(255,230,180,.95)',
@@ -242,6 +242,12 @@ const MAP_META=[{"z":2,"fx":0.7229472133333333,"fy":0.7331084994381776},{"z":4,"
 let ready=false;
 (async()=>{
  try{
+ // Web app shim: parent page hands the (audio-aligned) package + assets
+ // directly; Windows/Android have no parent package and use fetch paths.
+ const _parentPkg=(()=>{try{return (window.parent&&window.parent!==window&&window.parent.__CDC_PKG__)?window.parent.__CDC_PKG__:null}catch(e){return null}})();
+ const _assets=(()=>{try{return _parentPkg?window.parent.__ASSETS__:null}catch(e){return null}})();
+ if(_assets){for(const [fam,file] of [['Ananda','Ananda.ttf'],['Emanee','Emanee.ttf'],['Rajantha','Rajantha.ttf'],['Gemunu','Gemunu.ttf'],['Bindumathi','Bindumathi.ttf'],['CDCDisplay','CDC-Display.ttf']]){
+   const u=_assets['fonts/'+file];if(u){try{const face=new FontFace(fam,`url(${u})`);await face.load();document.fonts.add(face)}catch(e){}}}}
  await Promise.all(['Ananda','Emanee','Rajantha','Gemunu','Bindumathi','CDCDisplay'].map(f=>document.fonts.load('60px '+f)));
  for (const [param,fam,url] of [['fontTitle','CustomTitle','/font-title'],['fontBody','CustomBody','/font-body'],
    ['fontHeading','FontHeading','/font-heading'],['fontWasam','FontWasam','/font-wasam'],
@@ -252,11 +258,11 @@ let ready=false;
  }
  const dataUrl=Q.get('data')||'../sample-package/data.json';
  const pkgBase=dataUrl.slice(0,dataUrl.lastIndexOf('/')+1);
- DATA=await (await fetch(dataUrl)).json();
+ DATA=_parentPkg?_parentPkg.data:await (await fetch(dataUrl)).json();
  deriveData();
- const jobs=[load('emblem','assets/emblem.png')];
- MAPZ.forEach(z=>jobs.push(load('map'+z,'assets/map_premium/map_z'+z+'.jpg')));
- SECTIONS.forEach(sec=>sec.progs.forEach(pr=>pr.photoPaths.forEach((pp,i)=>jobs.push(load(pr.photos[i],pkgBase+pp)))));
+ const jobs=[load('emblem',_assets?_assets['emblem.png']:'assets/emblem.png')];
+ MAPZ.forEach(z=>jobs.push(load('map'+z,_assets?_assets['map_premium/map_z'+z+'.jpg']:'assets/map_premium/map_z'+z+'.jpg')));
+ SECTIONS.forEach(sec=>sec.progs.forEach(pr=>pr.photoPaths.forEach((pp,i)=>jobs.push(load(pr.photos[i],_parentPkg?(_parentPkg.files[pp]||''):pkgBase+pp)))));
  await Promise.all(jobs);
  // feather edges of each map level so crossfades never show rectangle borders
  MAPZ.forEach(z=>{const im=IMG['map'+z];if(!im)return;
@@ -264,10 +270,10 @@ let ready=false;
   const g=c.getContext('2d');g.drawImage(im,0,0);
   g.globalCompositeOperation='destination-in';
   const fx=g.createLinearGradient(0,0,c.width,0);
-  fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.14,'rgba(0,0,0,1)');fx.addColorStop(.86,'rgba(0,0,0,1)');fx.addColorStop(1,'rgba(0,0,0,0)');
+  fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.06,'rgba(0,0,0,1)');fx.addColorStop(.94,'rgba(0,0,0,1)');fx.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=fx;g.fillRect(0,0,c.width,c.height);
   const fy=g.createLinearGradient(0,0,0,c.height);
-  fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.14,'rgba(0,0,0,1)');fy.addColorStop(.86,'rgba(0,0,0,1)');fy.addColorStop(1,'rgba(0,0,0,0)');
+  fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.06,'rgba(0,0,0,1)');fy.addColorStop(.94,'rgba(0,0,0,1)');fy.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=fy;g.fillRect(0,0,c.width,c.height);
   IMG['map'+z]=c;});
  ready=true; window.__ready=true; renderFrame(0);
@@ -367,8 +373,8 @@ function goldTxt3D(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1,
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
  g.addColorStop(0,'#ffffff');g.addColorStop(.18,'#fff3c4');g.addColorStop(.38,TH.gold1);
  g.addColorStop(.52,'#fff8dc');g.addColorStop(.66,TH.gold2);g.addColorStop(.85,TH.gold3b);g.addColorStop(1,TH.gold4);
- shadow(4,'rgba(0,0,0,.95)',4);x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));noshadow();
- x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.8,size*.030);drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.strokeText(t,px,py));
+ shadow(2,'rgba(0,0,0,.9)',2);x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));noshadow();
+ x.strokeStyle='rgba(45,20,0,.95)';x.lineWidth=Math.max(1.2,size*.016);drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.strokeText(t,px,py));
  x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
  x.strokeStyle='rgba(255,252,230,.55)';x.lineWidth=Math.max(1,size*.008);
  drawMixed(str,cx,cy-1,size,font,align,(t,px,py)=>x.strokeText(t,px,py));x.restore();
@@ -913,8 +919,8 @@ function drawMap(t,alpha){
  // No satellite texture, no cropped/wrong continents.
  const FRAC={2:1,4:.375,6:.09375,8:.0234375,10:.005859375,12:.00146484375,13:.000732421875,14:.0003662109375,15:.00018310546875};
  // v54: opening zooms to Akmeemana division only; wasam slide zooms/pans further to the wasam
- const base=t<5.5?Math.exp(lerp(Math.log(2080),Math.log(4400000),eeio(seg(t,0,4.9))))
-                 :Math.exp(lerp(Math.log(4400000),Math.log(14250000),eeio(seg(t,5.5,8.7))));
+ const base=t<5.5?Math.exp(lerp(Math.log(2080),Math.log(2600000),eeio(seg(t,0,4.9))))
+                 :Math.exp(lerp(Math.log(2600000),Math.log(9000000),eeio(seg(t,5.5,8.7)))); // reference zoom, less upscale blur
  const squash=lerp(.60,1,clamp((Math.log(base)-Math.log(9000))/(Math.log(60000)-Math.log(9000))));
  // Sri Lanka target travels from its true place on the world map to screen centre
  let tx=lerp(1425,1220,eeio(seg(t,.4,4.4))), ty=lerp(692,578,eeio(seg(t,.4,4.4)));
@@ -929,13 +935,14 @@ function drawMap(t,alpha){
   if(op<=0.02)return;
   const cx=tx-(m.fx-.5)*size, cy=ty-(m.fy-.5)*size*squash;
   x.save();x.globalAlpha=alpha*Math.min(1,op*1.7);
-  try{const _bk=eeio(seg(t,4.9,6.6));x.filter=`brightness(${lerp(.74,.85,_bk).toFixed(3)}) saturate(${lerp(1.18,1.22,_bk).toFixed(3)}) contrast(${lerp(1.14,1.12,_bk).toFixed(3)})`}catch(e){} // v1.4.5 smooth exposure (no blink at wasam slide)
+  try{const _bk=eeio(seg(t,4.9,6.6));x.filter=`brightness(${lerp(1.02,1.10,_bk).toFixed(3)}) saturate(${lerp(1.22,1.26,_bk).toFixed(3)}) contrast(${lerp(1.16,1.14,_bk).toFixed(3)})`}catch(e){} // v1.4.5 smooth exposure (no blink at wasam slide)
   x.drawImage(IMG['map'+m.z],cx-size/2,cy-size*squash/2,size,size*squash);
   x.restore();
  });
+ x.save();x.globalCompositeOperation='overlay';x.fillStyle='rgba(10,30,110,.55)';x.fillRect(0,0,W,H);x.restore();
  const wash=grad(0,0,W,H,[[0,TH.mapWash0],[.55,TH.mapWash1],[1,TH.mapWash2]]);
  x.fillStyle=wash;x.fillRect(0,0,W,H);
- x.fillStyle=`rgba(2,4,20,${lerp(.42,.18,eeio(seg(t,4.9,6.6))).toFixed(3)})`;x.fillRect(0,0,W,H); // v1.4.5 smooth, no full-screen blink
+ x.fillStyle=`rgba(2,4,20,${lerp(.16,.07,eeio(seg(t,4.9,6.6))).toFixed(3)})`;x.fillRect(0,0,W,H); // v1.4.5 smooth, no full-screen blink
  // travelling light arcs
  x.save();x.globalCompositeOperation='lighter';
  for(let i=0;i<6;i++){
@@ -985,7 +992,7 @@ function drawIntro(t,sec,isFirst){
  drawMap(mt,alpha);
  x.restore();
  particles(mt,.8*alpha);
- const veil=grad(0,180,W,760,[[0,`rgba(${TH.veilRgb},0)`],[.45,`rgba(${TH.veilRgb},${.52*alpha})`],[1,`rgba(${TH.veilRgb},0)`]]);
+ const veil=grad(0,180,W,760,[[0,`rgba(${TH.veilRgb},0)`],[.45,`rgba(${TH.veilRgb},${.34*alpha})`],[1,`rgba(${TH.veilRgb},0)`]]);
  x.fillStyle=veil;x.fillRect(0,180,W,760);
  // ---- v54 opening: title (not wasam name), year+month below, office bottom corner ----
  FONT_CTX='heading';
