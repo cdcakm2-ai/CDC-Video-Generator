@@ -1,29 +1,29 @@
 {
-  "version": "1.4.9",
-  "notesSi": "Progress slides වල bars උඩ-පහළ යන එක නැවැත්තුවා — full slide එකේ bars හරි ගාණටම පේනවා, focus වෙන්න කලින් camera එක යන අතරේ bar එක අඩු වෙලා (අඩු වෙන එක පේන්නේ නැහැ), focus වුණු ගමන් smoothly උඩට ගිහින් හරි ගාණට නවතිනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.9.exe",
+  "version": "1.5.0",
+  "notesSi": "යට news line එකේ අකුරු කලින් තිබුණු Bindumathi එකටම ආපහු දැම්මා. අකුරු tab එකේ font එක මාරු කළාම video එකෙත් ඒ font එකම වැටෙනවා (පරණ checkpoint frames ආපහු ගන්නේ නැහැ). Progress slides open වෙනකොට අංක ඉක්මනින් count වෙලා, bars හිමින් animate වෙලා හරි ගාණට නැවතිලා එහෙමම තියෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.5.0.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.9/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.0/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 628707
+      "sizeBytes": 628342
     }
   ],
-  "sha256": "321f5d26b6a044f51ab5e2d7aed6170c17c2ea6381624692b46b3143114250dd",
-  "sizeBytes": 628707,
+  "sha256": "2c187a0ce13c7c6ea384cf39e7580bc01f57d96981a0a8ee59101b9fe80585af",
+  "sizeBytes": 628342,
   "patch": {
-    "fromVersion": "1.4.8",
+    "fromVersion": "1.4.9",
     "fromVersions": [],
     "minFromVersion": "1.4.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.9/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.0/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 485542,
-    "sha256": "d80124682ac4cde1fe1c1082ef85a32c4e2d16dc319dda87882db8d49a45fa6a",
+    "sizeBytes": 484782,
+    "sha256": "3550b3b5ce700781d9cda887443a30629b23a11743055d69c8317911527359d0",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "499d1a1101df9436a005748c16611451af6e9daf52b0812bce5c7d0073f19712",
-        "sizeBytes": 1264940
+        "sha256": "5365baf69437170257c8db1bc3d073a75beb832d1feec17e0f14af3a7141e3f1",
+        "sizeBytes": 1265255
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -42,39 +42,39 @@
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "885f5b3582becbcdcb20b0e340181952cec958bd32133f24fa04f052bc983bc9",
-        "sizeBytes": 37254
+        "sha256": "08576a6a4c92c48dfc846fdb54460bfa8a6a385c7118c4a289877ca7caa4a99c",
+        "sizeBytes": 36791
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "f75b3945b36dbd38951c629d06d9aa3678e566e52ad6fdb52c6754cba274f92e",
-        "sizeBytes": 133015
+        "sha256": "388670743d7e162df33820cba1eabd73738552d21f40c073f1558ed5dd3f4368",
+        "sizeBytes": 132135
       }
     ]
   },
   "android": {
-    "version": "3.6",
-    "versionCode": 27,
-    "notesSi": "Progress slides වල bars උඩ-පහළ යන එක නැවැත්තුවා — full slide එකේ bars හරි ගාණටම පේනවා, focus වෙන්න කලින් camera එක යන අතරේ bar එක අඩු වෙලා (අඩු වෙන එක පේන්නේ නැහැ), focus වුණු ගමන් smoothly උඩට ගිහින් හරි ගාණට නවතිනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.6.apk",
+    "version": "3.7",
+    "versionCode": 28,
+    "notesSi": "යට news line එකේ අකුරු කලින් තිබුණු Bindumathi එකටම ආපහු දැම්මා. අකුරු tab එකේ font එක මාරු කළාම video එකෙත් ඒ font එකම වැටෙනවා (පරණ checkpoint frames ආපහු ගන්නේ නැහැ). Progress slides open වෙනකොට අංක ඉක්මනින් count වෙලා, bars හිමින් animate වෙලා හරි ගාණට නැවතිලා එහෙමම තියෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.7.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.6/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "3f492675bfb9ef04b2df581634847de1973d7ec666f0852d16abd2be9ecb20ab",
+    "sha256": "d80060e71274d04ad4d2a7000ee1d4289a4d3cca1473997d1620421cdc5e8f07",
     "sizeBytes": 7109002
   }
 }
