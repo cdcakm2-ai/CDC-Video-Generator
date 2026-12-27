@@ -406,6 +406,126 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
   return new Blob(chunks,{type:mime.split(';')[0]});
 }
 
+/* ---------------- voice timing alignment (pause detection) ----------------
+   Copied from renderer/audio-timing.mjs (Windows, fixed 2026-12-27), exports
+   dropped. Dashboard programmeTimings come from PPTX slide durations and
+   replaced/imported audio has none; both can cut narration mid-sentence.
+   Boundaries are placed in real pauses: supplied timings snap to the nearest
+   pause within ±1.6s, otherwise a pause-aware split weighted by script
+   length. Any failure keeps the package timings unchanged. */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r3=v=>Math.round(v*1000)/1000;
+function energyProfile(samples,sampleRate){
+  const win=Math.max(1,Math.round(sampleRate*0.02));
+  const n=Math.floor(samples.length/win);
+  const rms=new Float64Array(n);
+  for(let i=0;i<n;i++){
+    let s=0;
+    for(let k=0;k<win;k++){const v=samples[i*win+k];s+=v*v;}
+    rms[i]=Math.sqrt(s/win);
+  }
+  const sorted=[...rms].sort((a,b)=>a-b);
+  const pct=p=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))]:0;
+  const noise=pct(0.2),speech=pct(0.9);
+  const threshold=Math.min(noise+(speech-noise)*0.18,speech*0.12+1e-6);
+  return {rms,winSec:win/sampleRate,threshold,speech};
+}
+function findPauses(samples,sampleRate,minSec=0.18){
+  const {rms,winSec,threshold}=energyProfile(samples,sampleRate);
+  const pauses=[];let start=-1;
+  for(let i=0;i<=rms.length;i++){
+    const silent=i<rms.length&&rms[i]<=threshold;
+    if(silent&&start<0)start=i;
+    if(!silent&&start>=0){
+      const a=start*winSec,b=i*winSec;
+      if(b-a>=minSec)pauses.push({start:a,end:b,mid:(a+b)/2});
+      start=-1;
+    }
+  }
+  return pauses;
+}
+function speechSpan(samples,sampleRate){
+  const {rms,winSec,threshold}=energyProfile(samples,sampleRate);
+  let first=-1,last=-1;
+  for(let i=0;i<rms.length;i++)
+    if(rms[i]>threshold){if(first<0)first=i;last=i;}
+  if(first<0)return null;
+  return {start:first*winSec,end:(last+1)*winSec};
+}
+function detectProgrammeSegments(samples,sampleRate,count,opts={}){
+  if(!samples||!samples.length||count<1)return null;
+  const span=speechSpan(samples,sampleRate);
+  if(!span||span.end-span.start<0.4)return null;
+  const duration=samples.length/sampleRate;
+  if(count===1)return [{startSec:r3(span.start),endSec:r3(Math.min(duration,span.end))}];
+  const pauses=findPauses(samples,sampleRate)
+    .filter(p=>p.mid>span.start+0.8&&p.mid<span.end-0.8);
+  const weights=(opts.weights&&opts.weights.length===count)
+    ?opts.weights.map(w=>Math.max(1,+w||1)):Array(count).fill(1);
+  const totalW=weights.reduce((a,b)=>a+b,0);
+  const supplied=(opts.supplied&&opts.supplied.length===count)?opts.supplied:null;
+  const boundaries=[];let cumW=0;
+  for(let i=0;i<count-1;i++){
+    cumW+=weights[i];
+    const expected=supplied
+      ?clamp(+supplied[i].endSec||span.start,span.start,span.end)
+      :span.start+(span.end-span.start)*(cumW/totalW);
+    // Supplied PPTX timings are near-exact: only snap within +-1.6s.
+    const window=supplied?1.6
+      :Math.max(1.8,(span.end-span.start)/count*0.45);
+    const prev=boundaries.length?boundaries[boundaries.length-1]:span.start;
+    let best=null,bestScore=-Infinity;
+    for(const p of pauses){
+      if(Math.abs(p.mid-expected)>window)continue;
+      if(p.mid<prev+1.2)continue;
+      if(p.mid>span.end-1.2*(count-1-i))continue;
+      // Prefer a long pause close to the expected boundary; closeness dominates.
+      const score=Math.min(p.end-p.start,0.8)*0.35-Math.abs(p.mid-expected)*2.2;
+      if(score>bestScore){bestScore=score;best=p;}
+    }
+    boundaries.push(best?best.mid:clamp(expected,prev+1.2,span.end-0.8));
+  }
+  const points=[span.start,...boundaries,Math.min(duration,span.end)];
+  return points.slice(0,-1).map((a,i)=>({
+    startSec:r3(a),endSec:r3(Math.max(a+0.2,points[i+1]))}));
+}
+/* Align selected divisions in PKG.data before the template loads, so the
+   visual programme durations and mixAudio share the same segments.
+   _origTimings keeps the package's own timings: on re-generate the aligned
+   segments must never be re-supplied as if they were the originals. */
+async function alignVoiceTimings(codes){
+  const OffAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  for(const code of codes){
+    if(cancelRequested)throw new Error('අවලංගු කළා.');
+    const div=(PKG.data.divisions||[]).find(d=>d.code===code);
+    const progs=(div&&div.programmes)||[];
+    if(!div||!div.audio||!div.audio.file||!progs.length)continue;
+    if(!('_origTimings' in div.audio))
+      div.audio._origTimings=div.audio.programmeTimings||null;
+    try{
+      const bytes=await PKG.zip.entryBytes(PKG.prefix+div.audio.file);
+      if(!bytes)continue;
+      let buf=null;
+      try{ // decode at 16kHz like the Windows ffmpeg path
+        buf=await new OffAC(1,1,16000).decodeAudioData(bytes.slice().buffer);
+      }catch(e){ // browser refuses 16kHz: decode at its default rate instead
+        const ctx=new (window.AudioContext||window.webkitAudioContext)();
+        try{buf=await ctx.decodeAudioData(bytes.slice().buffer);}
+        finally{if(ctx.close)ctx.close();}
+      }
+      const ch=buf.numberOfChannels,mono=new Float32Array(buf.length);
+      for(let c=0;c<ch;c++){const d=buf.getChannelData(c);
+        for(let i=0;i<buf.length;i++)mono[i]+=d[i]/ch;}
+      const weights=progs.map(p=>String(p.voiceoverSentenceSi||p.voiceoverSi||
+        p.descriptionSi||p.newsLineSi||p.subheadingSi||p.titleSi||'')
+        .replace(/\s+/g,'').length);
+      const segs=detectProgrammeSegments(mono,buf.sampleRate,progs.length,
+        {weights,supplied:div.audio._origTimings});
+      if(segs){div.audio.programmeTimings=segs;div.audio.durationSec=buf.duration;}
+    }catch(e){if(cancelRequested)throw e;/* decode fail: keep package timings */}
+  }
+}
+
 /* ---------------- generate ---------------- */
 let busy=false,cancelRequested=false;
 $('stop').onclick=()=>{cancelRequested=true;setStatus('⏹ නවත්වමින්…');};
@@ -419,6 +539,10 @@ $('gen').onclick=async()=>{
     try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
     const H=+document.querySelector('input[name=q]:checked').value;
     const W=H===1080?1920:1280,progress=$('progress').checked,voice=$('voice').checked,cumAll=$('cumulativeAll').checked,sharpen=$('sharpen').checked;
+    if(voice){ // voice off: no alignment, template equal-splits as before
+      setStatus('හඬ කාලය වැඩසටහන් වලට ගැලපෙමින්…',3);
+      await alignVoiceTimings(codes);
+    }
     setStatus('ඡායාරූප සූදානම් කරමින්…',2);
     const files={};
     for(const name of PKG.zip.entries.keys()){
@@ -428,6 +552,8 @@ $('gen').onclick=async()=>{
       const bytes=await PKG.zip.entryBytes(name);
       if(bytes)files[rel]=URL.createObjectURL(new Blob([bytes],{type:mimeOf(rel)}));
     }
+    if(window.__CDC_PKG__&&window.__CDC_PKG__.files) // re-generate: free old blobs
+      Object.values(window.__CDC_PKG__.files).forEach(u=>URL.revokeObjectURL(u));
     window.__CDC_PKG__={data:PKG.data,files};
     const stage=$('stage');stage.style.display='block';
     const url=`template.html?combined=1&divisions=${encodeURIComponent(codes.join(','))}`+

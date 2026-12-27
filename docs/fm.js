@@ -11,7 +11,7 @@ function fmMixed(t){
   // the renderer draws them in a real Latin font — legacy FM fonts map
   // Latin code points to Sinhala glyphs, so raw English would garble.
   // (fmRaw does the Sinhala conversion; digits/punct stay in legacy font.)
-  const parts=String(t).split(/([A-Za-z][A-Za-z0-9'&.+\/-]*)/g);
+  const parts=String(t).split(/([A-Za-z][A-Za-z0-9'&.+\/-]*|\/|'[0-9]{2})/g); // slash+'YY real glyphs, never $/z
   if(parts.length>1)return parts.map((seg,i)=>i%2?'\uE000'+seg+'\uE001':fmRaw(seg)).join('');
   return fmRaw(t);
 }
