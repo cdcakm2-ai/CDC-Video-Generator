@@ -1,29 +1,29 @@
 {
-  "version": "1.5.0",
-  "notesSi": "යට news line එකේ අකුරු කලින් තිබුණු Bindumathi එකටම ආපහු දැම්මා. අකුරු tab එකේ font එක මාරු කළාම video එකෙත් ඒ font එකම වැටෙනවා (පරණ checkpoint frames ආපහු ගන්නේ නැහැ). Progress slides open වෙනකොට අංක ඉක්මනින් count වෙලා, bars හිමින් animate වෙලා හරි ගාණට නැවතිලා එහෙමම තියෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.5.0.exe",
+  "version": "1.5.1",
+  "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා. හඬ එක වැඩසටහනටම ගැලපෙනවා — ඊළඟ වැඩසටහනට spill වෙන්නේ නැහැ.",
+  "fileName": "CDC Video Generator-Setup-1.5.1.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.0/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.1/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 628342
+      "sizeBytes": 627767
     }
   ],
-  "sha256": "2c187a0ce13c7c6ea384cf39e7580bc01f57d96981a0a8ee59101b9fe80585af",
-  "sizeBytes": 628342,
+  "sha256": "338be62741ababa0bad41708002437eed4112d5c144adc2ccd9939b232cd7aa9",
+  "sizeBytes": 627767,
   "patch": {
-    "fromVersion": "1.4.9",
+    "fromVersion": "1.5.0",
     "fromVersions": [],
-    "minFromVersion": "1.4.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.0/patch.zip.b64",
+    "minFromVersion": "1.5.1",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.1/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 484782,
-    "sha256": "3550b3b5ce700781d9cda887443a30629b23a11743055d69c8317911527359d0",
+    "sizeBytes": 485029,
+    "sha256": "e00d81d5bb2b4252ce00efe448bb401f46affbed7f5f68326c0fb716a833ca95",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "5365baf69437170257c8db1bc3d073a75beb832d1feec17e0f14af3a7141e3f1",
-        "sizeBytes": 1265255
+        "sha256": "3d5cd8501bc691ad77f703db2a2e0dac154d0435194a05c75a1ba23ba141347c",
+        "sizeBytes": 1265528
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -32,8 +32,8 @@
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "9c43866950a60bbb17642a83a500e39a153291b75a1e31848ff4a59d7876b913",
-        "sizeBytes": 6004
+        "sha256": "9334fd074d013fc0e22f652242144824b9de9068b7220630cd3c13cbec7e96c4",
+        "sizeBytes": 6245
       },
       {
         "path": "resources/renderer/fm.js",
@@ -53,28 +53,28 @@
     ]
   },
   "android": {
-    "version": "3.7",
-    "versionCode": 28,
-    "notesSi": "යට news line එකේ අකුරු කලින් තිබුණු Bindumathi එකටම ආපහු දැම්මා. අකුරු tab එකේ font එක මාරු කළාම video එකෙත් ඒ font එකම වැටෙනවා (පරණ checkpoint frames ආපහු ගන්නේ නැහැ). Progress slides open වෙනකොට අංක ඉක්මනින් count වෙලා, bars හිමින් animate වෙලා හරි ගාණට නැවතිලා එහෙමම තියෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.7.apk",
+    "version": "3.8",
+    "versionCode": 29,
+    "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා. හඬ එක වැඩසටහනටම ගැලපෙනවා — ඊළඟ වැඩසටහනට spill වෙන්නේ නැහැ.",
+    "fileName": "CDC-Video-Generator-Android-3.8.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.7/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.8/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "d80060e71274d04ad4d2a7000ee1d4289a4d3cca1473997d1620421cdc5e8f07",
+    "sha256": "89b798920cfe74dd45ca536a0c666a95173277b376762e58a2cfccf284b26f7d",
     "sizeBytes": 7109002
   }
 }

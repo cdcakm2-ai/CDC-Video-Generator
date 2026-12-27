@@ -467,15 +467,17 @@ function detectProgrammeSegments(samples,sampleRate,count,opts={}){
   const expectedAt=i=>{let cw=0;for(let j=0;j<=i;j++)cw+=weights[j];
     const byW=span.start+(span.end-span.start)*(cw/totalW);
     return supplied?byW*.62+clamp(+supplied[i].endSec||byW,span.start,span.end)*.38:byW;};
-  const cands=pauses.filter(p=>p.mid>span.start+1&&p.mid<span.end-1);
+  let cands=pauses.filter(p=>p.mid>span.start+1&&p.mid<span.end-1);
+  const longCands=cands.filter(p=>p.end-p.start>=0.32);
+  if(longCands.length>=count-1)cands=longCands;
   let boundaries=null;
   if(cands.length>=count-1){const K=count-1,INF=1e18,win=Math.max(3.2,(span.end-span.start)/count*.65);
-    let dp=cands.map(p=>{const e=expectedAt(0);return Math.abs(p.mid-e)>win?INF:(p.mid-e)**2-Math.min(p.end-p.start,1)*1.4});
+    let dp=cands.map(p=>{const e=expectedAt(0);return Math.abs(p.mid-e)>win?INF:0.5*(p.mid-e)**2-Math.min(p.end-p.start,1.2)*8});
     const back=[];
     for(let i=1;i<K;i++){const e=expectedAt(i),ndp=Array(cands.length).fill(INF),nb=Array(cands.length).fill(-1);
       for(let j=0;j<cands.length;j++){if(Math.abs(cands[j].mid-e)>win)continue;
         for(let q=0;q<j;q++){if(cands[j].mid-cands[q].mid<1.4||dp[q]>=INF)continue;
-          const c=dp[q]+(cands[j].mid-e)**2-Math.min(cands[j].end-cands[j].start,1)*1.4;
+          const c=dp[q]+0.5*(cands[j].mid-e)**2-Math.min(cands[j].end-cands[j].start,1.2)*8;
           if(c<ndp[j]){ndp[j]=c;nb[j]=q;}}}
       dp=ndp;back.push(nb);}
     let best=-1,bv=INF;dp.forEach((v,j)=>{if(v<bv){bv=v;best=j;}});
