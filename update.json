@@ -1,27 +1,27 @@
 {
-  "version": "1.5.6",
-  "notesSi": "වීඩියෝ කොටස් තුන වෙන් වෙන්ව තෝරන්න පුළුවන්: 1. Opening slide එක (ප්‍රජා සංවර්ධන සභා මගින්…), 2. වසමේ නම + වැඩසටහන්, 3. අන්තිම progress slides 3. එකක්, දෙකක්, තුනම වුණත් tick කරන්න පුළුවන් — වසමේ වැඩසටහන් විතරක් ඕනේ නම් 2 විතරක් tick කළාම opening එකයි progress එකයි නැතුව වසමේ නම slide එකේ ඉඳන් හැදෙනවා. තේරීම මතක තියාගන්නවා. කොටසක්වත් තෝරලා නැත්නම් video එක හදන්නේ නැතුව message එකක් පෙන්වනවා.",
-  "fileName": "CDC Video Generator-Setup-1.5.6.exe",
+  "version": "1.5.7",
+  "notesSi": "හඬේ වාක්‍ය මාරු වීම තවත් නිවැරදි කළා — එක වාක්‍යයක වැඩසටහන් දෙකක් තියෙන වෙලාවටත් හරි තැනින් මාරු වෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.5.7.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.6/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.7/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 567818
+      "sizeBytes": 569247
     }
   ],
-  "sha256": "60ca87156f20eb158a78cd487108ebbc670cc453d005f9f7e9543f6e164810c5",
-  "sizeBytes": 567818,
+  "sha256": "b23c55e0ee7721e14316927f3918a37add1c53d5dca0fb3ac3b62fc167c4adce",
+  "sizeBytes": 569247,
   "patch": {
-    "fromVersion": "1.5.5",
-    "minFromVersion": "1.5.5",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.6/patch.zip.b64",
+    "fromVersion": "1.5.6",
+    "minFromVersion": "1.5.6",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.7/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "d8aefa94dacc2108bfcc6b0c32b6035a97a3dc8e6480fefcc2a6448e78f3c9b3",
-    "sizeBytes": 496454,
+    "sha256": "af499b29eddb20419c8b7563af2ab2bc1ec5f20beffb2eb1072abf580f0e8c47",
+    "sizeBytes": 497285,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "247590c70c9cd8db63f9693504d6f2494ff0b32f540bcb0b0c3abbdc11706b25",
+        "sha256": "183cd2c854c50dd203e8ff6e90caf622c7eb3f0a6b3276a7ff23f9ade3846add",
         "sizeBytes": 1274207
       },
       {
@@ -31,13 +31,13 @@
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "ac9e7fecc790b298b0ca43de53a64e066c9648b7c975a08d96deb1907561bd80",
-        "sizeBytes": 44243
+        "sha256": "63306275d2490b4eac733c47f105cbd56ed4bd40e85ac0b3fc1363b862808130",
+        "sizeBytes": 44624
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "d833bcefa41ab506ddfd5a4db580ef07ea366310564142a6e7c1a4eed13db3b1",
-        "sizeBytes": 13370
+        "sha256": "2cdfe2c2f1bd653ae07f22d496e9cf704640e516aab14956965ee6a64227274e",
+        "sizeBytes": 17489
       },
       {
         "path": "resources/renderer/fm.js",
@@ -52,28 +52,28 @@
     ]
   },
   "android": {
-    "version": "4.3",
-    "versionCode": 34,
-    "notesSi": "වීඩියෝ කොටස් තුන වෙන් වෙන්ව තෝරන්න පුළුවන්: 1. Opening slide එක (ප්‍රජා සංවර්ධන සභා මගින්…), 2. වසමේ නම + වැඩසටහන්, 3. අන්තිම progress slides 3. එකක්, දෙකක්, තුනම වුණත් tick කරන්න පුළුවන් — වසමේ වැඩසටහන් විතරක් ඕනේ නම් 2 විතරක් tick කළාම opening එකයි progress එකයි නැතුව වසමේ නම slide එකේ ඉඳන් හැදෙනවා. තේරීම මතක තියාගන්නවා. කොටසක්වත් තෝරලා නැත්නම් video එක හදන්නේ නැතුව message එකක් පෙන්වනවා.",
-    "fileName": "CDC-Video-Generator-Android-4.3.apk",
+    "version": "4.4",
+    "versionCode": 35,
+    "notesSi": "හඬේ වාක්‍ය මාරු වීම තවත් නිවැරදි කළා — එක වාක්‍යයක වැඩසටහන් දෙකක් තියෙන වෙලාවටත් හරි තැනින් මාරු වෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-4.4.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 825738
       }
     ],
-    "sha256": "9a53ac5cd662dff002893356f1da278d6e505c69480c2b8b2ea6a1a53252f6a0",
+    "sha256": "64d303a980bf9185a0bab7b3ccd55f6aedb5f4cafbb213a6ff48f7093995edbd",
     "sizeBytes": 7117194
   }
 }
