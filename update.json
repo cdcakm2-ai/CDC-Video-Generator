@@ -1,38 +1,33 @@
 {
-  "version": "1.5.8",
-  "notesSi": "හඬ වාක්‍යයෙන් වාක්‍යයට හදපු අලුත් package වල වැඩසටහන් මාරු වීම හරියටම ඒ වෙලාවටම වෙනවා — පරණ package වල කලින් විදිහටමයි.",
-  "fileName": "CDC Video Generator-Setup-1.5.8.exe",
+  "version": "1.5.9",
+  "notesSi": "Outline ඉර දිගේ යන laser shine එක තුනී කරලා රත්තරන් දිස්නයක් දැම්මා — shine එක ඉර ඇතුළේමයි, පිටට යන්නේ නැහැ.",
+  "fileName": "CDC Video Generator-Setup-1.5.9.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.8/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.9/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 569393
+      "sizeBytes": 568885
     }
   ],
-  "sha256": "7e7da4f02d93d0caeb5c60e8da5ed4e1428e10d2c51621324dd9a075e9a20a19",
-  "sizeBytes": 569393,
+  "sha256": "40be514a26502525ea185b8a362eee1de5719a75a87afe1cacb5a2c8234be731",
+  "sizeBytes": 568885,
   "patch": {
-    "fromVersion": "1.5.7",
-    "minFromVersion": "1.5.7",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.8/patch.zip.b64",
+    "fromVersion": "1.5.8",
+    "minFromVersion": "1.5.8",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.9/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "d77d328ab99bc03da3e00e54aad1db1fec6977fbeedbb4c79a4173c747a9ff13",
-    "sizeBytes": 497429,
+    "sha256": "4801a5e4a45f27d00cf49477f9bbb1cbe5ec7af386000981ac0bf9760db20055",
+    "sizeBytes": 497209,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "c26d6e10fd37eee29887cc19bc401ea5c2f7f07c2c2b785b800aa3db2437d156",
-        "sizeBytes": 1274207
+        "sha256": "1a347354dbef7996279c18f4e3f02817093fc3028cb6a70f0e0567e0caf31ee6",
+        "sizeBytes": 1277259
       },
       {
-        "path": "resources/renderer/template.html",
-        "sha256": "56a885bf38d8548a1600ca7e581fb73cc45b84916fd8bebc24d94a08b9ef9a51",
-        "sizeBytes": 138841
-      },
-      {
-        "path": "resources/renderer/render.mjs",
-        "sha256": "55b8bad53ffab8928cb36bfdcf0cce21e1606dae37596abadeecabaabb55f925",
-        "sizeBytes": 45117
+        "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
+        "sha256": "a6c1eb3e228f639a98aafd8a8e8a035582dd50ad5f8a84e9dcbc8664e7457114",
+        "sizeBytes": 62692
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -45,35 +40,40 @@
         "sizeBytes": 7415
       },
       {
-        "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
-        "sha256": "a6c1eb3e228f639a98aafd8a8e8a035582dd50ad5f8a84e9dcbc8664e7457114",
-        "sizeBytes": 62692
+        "path": "resources/renderer/render.mjs",
+        "sha256": "55b8bad53ffab8928cb36bfdcf0cce21e1606dae37596abadeecabaabb55f925",
+        "sizeBytes": 45117
+      },
+      {
+        "path": "resources/renderer/template.html",
+        "sha256": "1717bcdaf706aefd141f5fcc183d93a6749f48251cdb2607fa856a27104398ff",
+        "sizeBytes": 138724
       }
     ]
   },
   "android": {
-    "version": "4.5",
-    "versionCode": 36,
-    "notesSi": "හඬ වාක්‍යයෙන් වාක්‍යයට හදපු අලුත් package වල වැඩසටහන් මාරු වීම හරියටම ඒ වෙලාවටම වෙනවා — පරණ package වල කලින් විදිහටමයි.",
-    "fileName": "CDC-Video-Generator-Android-4.5.apk",
+    "version": "4.6",
+    "versionCode": 37,
+    "notesSi": "Outline ඉර දිගේ යන laser shine එක තුනී කරලා රත්තරන් දිස්නයක් දැම්මා — shine එක ඉර ඇතුළේමයි, පිටට යන්නේ නැහැ.",
+    "fileName": "CDC-Video-Generator-Android-4.6.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.6/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.6/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.6/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 825738
       }
     ],
-    "sha256": "6fe2dcf0d102d591e7c752467af985a75411cfe07f70163e4fa3171bf60c9d00",
+    "sha256": "6d21c82c56943e2a461181482abde6df51a3e46dfebbf5f5faa11e67edda61e3",
     "sizeBytes": 7117194
   }
 }
