@@ -524,7 +524,7 @@ let INTRO=10,PDS=[],PSTART=[],PEND=0,SLIDE=26,TOTAL=0,PINOFF=[0,0],VOICE_SEGS=nu
 // The globals above (DIV/SIDEBAR/PROGS/SECTORS/PSTART/PEND/TICK/...) always
 // point at the section currently being drawn (setActive), so the v64 scene
 // functions below are reused unchanged per section.
-const TITLE_DUR=8.3,WASAM_INTRO_DUR=4.5; // v1.4.3 opening longer: CDC rotate gets ~4.5s
+const TITLE_DUR=5.5,WASAM_INTRO_DUR=4.5;
 let SECTIONS=[],MODE='single',PROGRESS_START=0,OUTRO_TICK='',SELECTED_NAMES=[];
 const INCLUDE_PROGRESS=Q.get('progress')!=='0'&&Q.get('noProgress')!=='1';
 const INCLUDE_VOICE=Q.get('voice')!=='0'&&Q.get('noVoice')!=='1'; // voice=0: no voiceover, equal 10s/programme
@@ -957,7 +957,7 @@ function drawMap(t,alpha){
  x.restore();
 }
 function drawIntro(t,sec,isFirst){
- const mt=isFirst?(t<3.8?t:t<TITLE_DUR?3.8+(t-3.8)*(1.7/(TITLE_DUR-3.8)):5.5+(t-TITLE_DUR)):5.5+(t-sec.introStart); // v1.4.3 time-warp: title timeline stretched during CDC rotate, wasam timeline unchanged
+ const mt=isFirst?t:TITLE_DUR+(t-sec.introStart); // v64 intro timeline (title 0-5.5, wasam 5.5-10)
  const alpha=isFirst?1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))
   :eeio(seg(t,sec.introStart-.2,sec.introStart+.2))*(1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))); // v61 synced crossfade under flash
  if(alpha<=0)return;
@@ -988,9 +988,9 @@ function drawIntro(t,sec,isFirst){
   x.fillStyle=rg55;x.fillRect(120,60,1680,880);x.restore();
   // CDC at top: slowly fade in together with the title (title starts 2.2),
   // rotating in 3D throughout the fade (oscillating Y-axis, always readable)
-  const _cf=seg(mt,2.2,3.8), cdcA=a1*(_cf*_cf*(3-2*_cf)); // fade in FIRST, synced with title
+  const _cf=seg(mt,2.2,3.0), cdcA=a1*(_cf*_cf*(3-2*_cf)); // v1.4.4 fade in FIRST (quicker), synced with title
   if(cdcA>0.01){
-   const _rot=seg(t,3.8,4.4), ang=Math.sin(Math.max(0,t-3.8)*0.85)*0.92*_rot; // v1.4.3 rotate in real time over the longer opening, only AFTER fade-in
+   const _rot=seg(mt,3.0,3.5), ang=Math.sin(Math.max(0,mt-3.0)*1.55)*0.92*_rot; // v1.4.4 rotate starts earlier + faster, same opening length, only AFTER fade-in
    const sx=Math.cos(ang), dx=Math.sin(ang)*1.15;
    const bob=Math.sin(Math.max(0,mt-2.2)*1.1)*5;
    FONT_CTX='tickerEnglish';
