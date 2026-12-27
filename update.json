@@ -1,16 +1,16 @@
 {
-  "version": "1.4.1",
-  "notesSi": "Opening title slide එකේ news line එක නැහැ, වසම intro එකෙන් පටන් ගන්නවා. Opening එක ටිකක් අඩු dark, map එක පේනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.1.exe",
+  "version": "1.4.3",
+  "notesSi": "Opening එක දික් කළා — CDC අකුරු rotate වෙන්න වැඩි වෙලාවක් තියෙනවා, හිමින් සම්පූර්ණ වෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.3.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.1/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.3/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 598102
+      "sizeBytes": 626029
     }
   ],
-  "sha256": "f1b279eb8a8704e147c8ce30078a381df47f80a80711f28ad9f6da9606ca45ff",
-  "sizeBytes": 598102,
+  "sha256": "c01aa39e7e75213d5f5d52077e62940a5ae24844c420c800a8dfcfae51fb642c",
+  "sizeBytes": 626029,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -39,28 +39,25 @@
       "1.3.7",
       "1.3.8",
       "1.3.9",
-      "1.4.0"
+      "1.4.0",
+      "1.4.1",
+      "1.4.2"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.1/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.3/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 455231,
-    "sha256": "b19cfda4009a8680434a02b8df9fdc289462c16cfae83e06c1ef9e61ad83429e",
+    "sizeBytes": 483672,
+    "sha256": "eff8f0ff41b070f790121872ac493a7ab86f1c98d80b9e9a622eda9fa96bc0bf",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "25293a77ae0e42c67918cf679f63c6401338e7b94f700e3005ba4714a776b24c",
+        "sha256": "a37b43d9c4293c0c4adb116e057fb9b775059196e3906e929c43ff92bf6417f7",
         "sizeBytes": 1260029
       },
       {
-        "path": "resources/renderer/template.html",
-        "sha256": "2038987f625ca83f11aeb0578a490de30f0fb2901e329025bc96f12661c00ece",
-        "sizeBytes": 129071
-      },
-      {
-        "path": "resources/renderer/render.mjs",
-        "sha256": "cf9432ef1cb17ba75d960fe93177debbb2dced089ba1e59c67b8fbf2cfe90e0f",
-        "sizeBytes": 37206
+        "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
+        "sha256": "a6c1eb3e228f639a98aafd8a8e8a035582dd50ad5f8a84e9dcbc8664e7457114",
+        "sizeBytes": 62692
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -71,32 +68,42 @@
         "path": "resources/renderer/fm.js",
         "sha256": "1ac82c97207929021bc34bd1445ce3bce0c29abc7fbca458fa9b01fe394d1956",
         "sizeBytes": 6568
+      },
+      {
+        "path": "resources/renderer/render.mjs",
+        "sha256": "cf9432ef1cb17ba75d960fe93177debbb2dced089ba1e59c67b8fbf2cfe90e0f",
+        "sizeBytes": 37206
+      },
+      {
+        "path": "resources/renderer/template.html",
+        "sha256": "747330dfd5040657da965983efe29a8a38116dacc761fa84ec2778274cbb14dc",
+        "sizeBytes": 130732
       }
     ]
   },
   "android": {
-    "version": "2.8",
-    "versionCode": 19,
-    "notesSi": "Opening title slide එකේ news line එක නැහැ, වසම intro එකෙන් පටන් ගන්නවා. Opening එක ටිකක් අඩු dark, map එක පේනවා.",
-    "fileName": "CDC-Video-Generator-Android-2.8.apk",
+    "version": "3.0",
+    "versionCode": 21,
+    "notesSi": "Opening එක දික් කළා — CDC අකුරු rotate වෙන්න වැඩි වෙලාවක් තියෙනවා, හිමින් සම්පූර්ණ වෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.0.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.8/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.8/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v2.8/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-002.b64",
         "encoding": "base64",
-        "sizeBytes": 784688
+        "sizeBytes": 813450
       }
     ],
-    "sha256": "bbd5229b34bcb9cfd6fb6261a5b97e90fd3a6eab1784305b64cea239bca3f8ef",
-    "sizeBytes": 7076144
+    "sha256": "b09ec495a446988a823e2393dfcf51d1862c874eac3a317ab9563e5c66cc2b8b",
+    "sizeBytes": 7104906
   }
 }
