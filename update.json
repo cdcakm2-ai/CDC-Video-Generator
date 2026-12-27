@@ -1,43 +1,43 @@
 {
-  "version": "1.5.3",
-  "notesSi": "Progress bar shine එකේ සුදු ඉර අයින් කළා, bar අංකය bar එකත් එක්කම ඉවර වෙනවා. Voice එක නොකපා continuous play වෙනවා, වැඩසටහන PPT එකේ timing එකටම මාරු වෙනවා. Font: English අකුරු, හල් කිරිම, නොවැම්බර් හරි කළා.",
-  "fileName": "CDC Video Generator-Setup-1.5.3.exe",
+  "version": "1.5.4",
+  "notesSi": "Voice script එක එකට සම්බන්ධ නිසා (එදිනම වගේ වචන එක්ක) වැඩසටහන මාරු වෙන්නේ ඊළඟ වාක්‍යය පටන් ගන්නකොටමයි — කලින් වාක්‍යයේ අග කොටස ඊළඟ වැඩසටහන උඩ ඇහෙන එක හැදුවා. Audio එක තියෙන විදිහටමයි, padding/අමතර හිඩැස් නැහැ, කෙටි වාක්‍යය දික් කරන්නේත් නැහැ.",
+  "fileName": "CDC Video Generator-Setup-1.5.4.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.3/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.4/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 632533
+      "sizeBytes": 633334
     }
   ],
-  "sha256": "ed100c9f6100be606f235b1207de4ac4e4dae666a504283ee19bd638292071b5",
-  "sizeBytes": 632533,
+  "sha256": "33bc67957c13a0846ad84cd8568a0a866afc6c64e2017303e14d897c7e40219e",
+  "sizeBytes": 633334,
   "patch": {
-    "fromVersion": "1.5.2",
-    "minFromVersion": "1.5.2",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.3/patch.zip.b64",
+    "fromVersion": "1.5.3",
+    "minFromVersion": "1.5.3",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.4/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "564e7f340e169459a5511ade5a11003e3dad385773f8264576b9b5bf05686f64",
-    "sizeBytes": 488150,
+    "sha256": "d616cf70a4b7e4c0af7f1f60fbcf870cce9d1cc158fa45b66187123d5b541448",
+    "sizeBytes": 490661,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "10a1d79be06484a377c9b6388383e8a8f2d79567dd9f81e923add28396c32a39",
-        "sizeBytes": 1270987
+        "sha256": "7b591cd0837745cd1ec67bda46e1ae967092b7c1ea7e11e16893c7630e35814a",
+        "sizeBytes": 1267879
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "2f069297d544048a1eb190ad2605996033b04eeef54190a299a5d4cd2d70ee15",
-        "sizeBytes": 135649
+        "sha256": "cc4ebd87835c2d1795464d3818e680578e1a4759d44724cfb6f94ca698d06320",
+        "sizeBytes": 135453
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "f3ed05cc254d3ceb5d10f4bf5bbd8ac550503d5cf804fa0d1a03896bc3814ec1",
-        "sizeBytes": 37487
+        "sha256": "62f260d8c630830b8554003b6eb51cb26420368a706c4417e783da94a503ecc7",
+        "sizeBytes": 37365
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "b2991c7567e114ffabba99a78ae9726fbc216985bc7c8fb1f3b0a9aad135969b",
-        "sizeBytes": 7139
+        "sha256": "5dcd5359694b06bd0a23ee4923d48129a89070b6bbcdf783c35612afa92bf685",
+        "sizeBytes": 9722
       },
       {
         "path": "resources/renderer/fm.js",
@@ -52,28 +52,28 @@
     ]
   },
   "android": {
-    "version": "4.0",
-    "versionCode": 31,
-    "notesSi": "Progress bar shine එකේ සුදු ඉර අයින් කළා, bar අංකය bar එකත් එක්කම ඉවර වෙනවා. Voice එක නොකපා continuous play වෙනවා, වැඩසටහන PPT එකේ timing එකටම මාරු වෙනවා. Font: English අකුරු, හල් කිරිම, නොවැම්බර් හරි කළා.",
-    "fileName": "CDC-Video-Generator-Android-4.0.apk",
+    "version": "4.1",
+    "versionCode": 32,
+    "notesSi": "Voice script එක එකට සම්බන්ධ නිසා (එදිනම වගේ වචන එක්ක) වැඩසටහන මාරු වෙන්නේ ඊළඟ වාක්‍යය පටන් ගන්නකොටමයි — කලින් වාක්‍යයේ අග කොටස ඊළඟ වැඩසටහන උඩ ඇහෙන එක හැදුවා. Audio එක තියෙන විදිහටමයි, padding/අමතර හිඩැස් නැහැ, කෙටි වාක්‍යය දික් කරන්නේත් නැහැ.",
+    "fileName": "CDC-Video-Generator-Android-4.1.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.1/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.1/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.1/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 821642
       }
     ],
-    "sha256": "a2ed443548789a231d72dfbcea228fdac9fb60682eb5c8074a7ee5524737347a",
+    "sha256": "7be594f0d4ed47528278743ad73f6a95c285f8ffa481a0f9087b920e0d00da88",
     "sizeBytes": 7113098
   }
 }
