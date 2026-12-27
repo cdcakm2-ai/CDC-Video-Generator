@@ -1,39 +1,79 @@
 {
-  "version": "1.5.2",
-  "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා — මේ පාර installer එකෙන්ම update වෙලා, ඉවර වුණාම app එක තනියම ඇරෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.5.2.exe",
+  "version": "1.5.3",
+  "notesSi": "Progress bar shine එකේ සුදු ඉර අයින් කළා, bar අංකය bar එකත් එක්කම ඉවර වෙනවා. Voice එක නොකපා continuous play වෙනවා, වැඩසටහන PPT එකේ timing එකටම මාරු වෙනවා. Font: English අකුරු, හල් කිරිම, නොවැම්බර් හරි කළා.",
+  "fileName": "CDC Video Generator-Setup-1.5.3.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.2/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.3/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 628868
+      "sizeBytes": 632533
     }
   ],
-  "sha256": "76651fcc1c3bb9034e5b416a5a03ee8676cb6dd3aebe7c26bcc8c3097a701cfc",
-  "sizeBytes": 628868,
+  "sha256": "ed100c9f6100be606f235b1207de4ac4e4dae666a504283ee19bd638292071b5",
+  "sizeBytes": 632533,
+  "patch": {
+    "fromVersion": "1.5.2",
+    "minFromVersion": "1.5.2",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.3/patch.zip.b64",
+    "encoding": "base64",
+    "sha256": "564e7f340e169459a5511ade5a11003e3dad385773f8264576b9b5bf05686f64",
+    "sizeBytes": 488150,
+    "files": [
+      {
+        "path": "resources/app.asar",
+        "sha256": "10a1d79be06484a377c9b6388383e8a8f2d79567dd9f81e923add28396c32a39",
+        "sizeBytes": 1270987
+      },
+      {
+        "path": "resources/renderer/template.html",
+        "sha256": "2f069297d544048a1eb190ad2605996033b04eeef54190a299a5d4cd2d70ee15",
+        "sizeBytes": 135649
+      },
+      {
+        "path": "resources/renderer/render.mjs",
+        "sha256": "f3ed05cc254d3ceb5d10f4bf5bbd8ac550503d5cf804fa0d1a03896bc3814ec1",
+        "sizeBytes": 37487
+      },
+      {
+        "path": "resources/renderer/audio-timing.mjs",
+        "sha256": "b2991c7567e114ffabba99a78ae9726fbc216985bc7c8fb1f3b0a9aad135969b",
+        "sizeBytes": 7139
+      },
+      {
+        "path": "resources/renderer/fm.js",
+        "sha256": "b4328c62cfa60d9f78c735b05fede022d2063a7686a3a33d17b7bfdcaba127d8",
+        "sizeBytes": 7415
+      },
+      {
+        "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
+        "sha256": "a6c1eb3e228f639a98aafd8a8e8a035582dd50ad5f8a84e9dcbc8664e7457114",
+        "sizeBytes": 62692
+      }
+    ]
+  },
   "android": {
-    "version": "3.9",
-    "versionCode": 30,
-    "notesSi": "Update එකෙන් පස්සේ app එක ආයෙත් auto ඇරෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.9.apk",
+    "version": "4.0",
+    "versionCode": 31,
+    "notesSi": "Progress bar shine එකේ සුදු ඉර අයින් කළා, bar අංකය bar එකත් එක්කම ඉවර වෙනවා. Voice එක නොකපා continuous play වෙනවා, වැඩසටහන PPT එකේ timing එකටම මාරු වෙනවා. Font: English අකුරු, හල් කිරිම, නොවැම්බර් හරි කළා.",
+    "fileName": "CDC-Video-Generator-Android-4.0.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.9/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.0/part-002.b64",
         "encoding": "base64",
-        "sizeBytes": 817546
+        "sizeBytes": 821642
       }
     ],
-    "sha256": "2b249fde6d8e570a2e74ec42dac38c1c797c3a9a9c42738d82a6c878bf6eec69",
-    "sizeBytes": 7109002
+    "sha256": "a2ed443548789a231d72dfbcea228fdac9fb60682eb5c8074a7ee5524737347a",
+    "sizeBytes": 7113098
   }
 }
