@@ -796,6 +796,12 @@ async function alignVoiceTimings(codes){
     if(!div||!div.audio||!div.audio.file||!progs.length)continue;
     if(!('_origTimings' in div.audio))
       div.audio._origTimings=div.audio.programmeTimings||null;
+    // Sentence-exact audio: measured timings, use verbatim.
+    if(div.audio.timingsExact===true&&Array.isArray(div.audio._origTimings)&&div.audio._origTimings.length===progs.length){
+      div.audio.programmeTimings=div.audio._origTimings;
+      console.info('audio-timing',code,'exact-supplied',div.audio._origTimings.map(v=>v.startSec).join(','));
+      continue;
+    }
     // v1.5.4: supplied timings are an estimate (prior only) — always
     // align against the waveform so the switch lands on the real
     // sentence-end pause, just before the connector starts.
