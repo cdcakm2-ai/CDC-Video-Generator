@@ -1660,16 +1660,16 @@ function flashLine(cx,cy,op,colIdx=1,clipX=null){
  sheath.addColorStop(0,`rgba(${C.glow},0)`);sheath.addColorStop(.62,`rgba(${C.mid},.55)`);
  sheath.addColorStop(.88,`rgba(${C.mid},.85)`);sheath.addColorStop(.97,`rgba(${C.core},1)`);
  sheath.addColorStop(1,`rgba(${C.mid},0)`);
- x.shadowColor=`rgba(${C.glow},1)`;x.shadowBlur=13;
- x.fillStyle=sheath;x.fillRect(cx-L,cy-1.6,L+70,3.2);       // coloured laser sheath
+ x.shadowBlur=0; // no glow spread past the line
+ x.fillStyle=sheath;x.fillRect(cx-L,cy-1,L+70,2);       // gold sheath inside the line
  x.shadowBlur=0;
  const core=x.createLinearGradient(cx-L*.82,0,cx+58,0);
  core.addColorStop(0,'rgba(255,255,255,0)');core.addColorStop(.78,'rgba(255,255,255,.75)');
  core.addColorStop(.96,'rgba(255,255,255,1)');core.addColorStop(1,'rgba(255,255,255,0)');
- x.fillStyle=core;x.fillRect(cx-L*.82,cy-.65,L*.82+58,1.3); // white-hot laser core
+ x.fillStyle=core;x.fillRect(cx-L*.82,cy-.5,L*.82+58,1); // white-hot core inside the line
  // pointed laser head (sharp diamond tip, not a ball)
- x.beginPath();x.moveTo(cx+72,cy);x.lineTo(cx+34,cy-3.4);x.lineTo(cx+44,cy);x.lineTo(cx+34,cy+3.4);
- x.closePath();x.fillStyle=`rgba(${C.core},.98)`;x.shadowColor=`rgba(${C.glow},1)`;x.shadowBlur=10;x.fill();
+ x.beginPath();x.moveTo(cx+72,cy);x.lineTo(cx+34,cy-1.4);x.lineTo(cx+44,cy);x.lineTo(cx+34,cy+1.4);
+ x.closePath();x.fillStyle=`rgba(${C.core},.98)`;x.shadowBlur=0;x.fill(); // head stays within the line
  x.restore();
 }
 
@@ -1709,16 +1709,14 @@ function outlineFlash(a,b,w,h,r,t,period,off,colIdx,len=340,exclude=null){
   const d0=head-len+u*len, d1=d0+len/N+2;
   const fade=Math.pow(u,1.6)*(u>.94?(1-u)/.06:1); // laser: tapered tail, sharp bright head
   const p0=rrPoint(a,b,w,h,r,d0), p1=rrPoint(a,b,w,h,r,d1);
-  x.strokeStyle=`rgba(${C.glow},${.55*fade})`;x.lineWidth=7;x.shadowColor=`rgba(${C.glow},.9)`;x.shadowBlur=7;x.shadowBlur=0;
+  x.strokeStyle=`rgba(255,196,64,${.6*fade})`;x.lineWidth=2.0;x.shadowBlur=0; // gold glisten INSIDE the outline stroke only — never spreads past the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(${C.mid},${fade})`;x.lineWidth=3.1;x.shadowBlur=0;
+  x.strokeStyle=`rgba(255,211,77,${.95*fade})`;x.lineWidth=1.4;x.shadowBlur=0; // the line itself shines gold
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,255,255,${fade})`;x.lineWidth=1.35;
+  x.strokeStyle=`rgba(255,246,220,${fade})`;x.lineWidth=.8; // warm gold-white core, within the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
  }
- // v1.2.8 glittering shine: tiny 4-point twinkles riding the travelling glint (not dots)
- for(let gi=0;gi<7;gi++){const gu=.55+gi*.07,gp=rrPoint(a,b,w,h,r,head-len+gu*len);
-  const tw=Math.pow(Math.max(0,Math.sin(t*7+gi*2.4+off*3)),8);sparkle(gp[0],gp[1],7+5*tw,tw*.95,C.mid);}
+ // no sparkles: shine stays inside the outline line itself
  x.restore();
 }
 function paraFlash(a,b,w,h,skew,t,period,off,colIdx,len=300){
@@ -1736,14 +1734,13 @@ function polyFlash(pts,t,period,off,colIdx,len=300){
  const N=64;
  for(let i=0;i<N;i++){const u=i/(N-1),fade=Math.pow(u,1.6)*(u>.94?(1-u)/.06:1);
   const p0=at(head-len+u*len),p1=at(head-len+u*len+len/N+2);
-  x.strokeStyle=`rgba(${C.glow},${.55*fade})`;x.lineWidth=7;x.shadowColor=`rgba(${C.glow},.9)`;x.shadowBlur=7;x.shadowBlur=0;
+  x.strokeStyle=`rgba(255,196,64,${.6*fade})`;x.lineWidth=2.0;x.shadowBlur=0; // gold glisten INSIDE the outline stroke only — never spreads past the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(${C.mid},${fade})`;x.lineWidth=3.1;x.shadowBlur=0;
+  x.strokeStyle=`rgba(255,211,77,${.95*fade})`;x.lineWidth=1.4;x.shadowBlur=0; // the line itself shines gold
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,255,255,${fade})`;x.lineWidth=1.35;
+  x.strokeStyle=`rgba(255,246,220,${fade})`;x.lineWidth=.8; // warm gold-white core, within the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}
- for(let gi=0;gi<6;gi++){const gu=.6+gi*.07,gp=at(head-len+gu*len);
-  const tw=Math.pow(Math.max(0,Math.sin(t*7+gi*2.4+off*3)),8);sparkle(gp[0],gp[1],7+5*tw,tw*.95,C.mid);}
+ // no sparkles: shine stays inside the outline line itself
  x.restore();
 }
 function ticker(t,alpha=1){
