@@ -588,7 +588,9 @@ $('gen').onclick=async()=>{
     }
     const ext=blob.type.includes('webm')?'webm':'mp4';
     const m=PKG.data.month||{};
-    const name=`CDC-Video-${m.year||''}-${String(m.month||'').padStart(2,'0')}-${H}p.${ext}`;
+    const custom=(document.getElementById('customName')||{}).value||'';
+    const customBase=custom.trim().replace(/\.(mp4|webm)$/i,'').replace(/[<>:"/\\|?*\u0000-\u001F]/g,'-').replace(/\s+/g,'-');
+    const name=customBase?`${customBase}.${ext}`:`CDC-Video-${m.year||''}-${String(m.month||'').padStart(2,'0')}-${H}p.${ext}`;
     const dl=$('dl');
     dl.href=URL.createObjectURL(blob);dl.download=name;dl.style.display='block';
     dl.textContent=`⬇ ${name} download කරන්න (${(blob.size/1048576).toFixed(1)} MB)`;
