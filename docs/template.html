@@ -217,8 +217,8 @@ const eeio=k=>{k=clamp(k);return k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2}; // easy
 // smoothly from wherever it was to the exact value and STAYS exact — it
 // never resets to 1 / replays. Fields settle one by one in focus order, so
 // the final full-slide view shows every value exact.
-function animK(lt,focusAt,delay=0,dur=.95){
- const osc=t=>clamp(.63+.27*Math.sin(t*1.65+delay*11.3)+.07*Math.sin(t*3.05+delay*23.7),.28,.95);
+function animK(lt,focusAt,delay=0,dur=.45){ // v1.4.6 faster counting before settle (තුශාන්)
+ const osc=t=>clamp(.63+.27*Math.sin(t*4.4+delay*11.3)+.07*Math.sin(t*8.1+delay*23.7),.28,.95);
  if(focusAt==null)return osc(lt);
  const settleAt=focusAt+delay;
  if(lt<settleAt)return osc(lt);
@@ -1739,7 +1739,7 @@ function progKpis(t,at,cards,focusDur=7.0){
   x.save(); // v44: figures do not move before (or while) showing — values animate in place
   crystalCard(cardX,182,cardW,128,c.cols,c.edge,t,i+3);
   crystalGem(cardX+58,246,30,c.gem,t,i+3);
-  const _ck=animK(at,3.0,i*.18,1.15); // v1.3.4 oscillate until focus, then settle exact
+  const _ck=animK(at,3.0,i*.09,.55); // v1.3.4 oscillate until focus, then settle exact
   txt(c.fmt(Math.max(c.val>0?1:0,c.val*_ck)),cx+34,232,60,'bold Arial',c.vcol||'#ffffff'); // v43 no 0 before start
   txt(fm(c.label),cx+34,282,28,c.label.includes(MONTH.monthNameSi)?'Bindumathi':'Emanee','#e8efff');
   if(c.val===topVal&&c.val>0)topShine(cardX,182,cardW,128,t,foc?clamp(_ck):0); // v53 top only, never negative
@@ -1762,7 +1762,7 @@ function progPanel(t,at,a,b,w,h,title,delay=0,focusDur=6.6,laserCol=3){
 function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
  const max=Math.max(1,...rows.map(r=>r[1]));
  rows.forEach((r,i)=>{
-  const ry=b+i*rowH, k=animK(lt,focusAt,delay+i*.08);
+  const ry=b+i*rowH, k=animK(lt,focusAt,delay+i*.04);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   txt(fm(r[0]),a+labelW,ry+16,29,'Emanee','#eef4ff','right');
   const bx=a+labelW+22,bw=w-labelW-120;
@@ -1781,7 +1781,7 @@ function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
 function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1,focusAt=null){
  const max=Math.max(1,...vals),colW=w/vals.length,baseY=b+h;
  vals.forEach((n,i)=>{
-  const k=animK(lt,focusAt,delay+i*.07);
+  const k=animK(lt,focusAt,delay+i*.035);
   const bh=n>0?Math.max(6,(h-56)*n/max*Math.max(k,.04)):0;
   const cx=a+i*colW,bw2=Math.min(52,colW-18);
   const col=i===hiIdx?'#f59e0b':(labels.length===7&&i>=5?'#ea580c':'#0ea5e9');
@@ -1837,7 +1837,7 @@ function drawProgSlide3(t,lt){
  txt(fm('එකතුව'),856,282,27,'Emanee','rgba(190,215,255,.8)','right');
  const maxT=Math.max(1,...PSTATS.topCum.map(d=>d[2]));
  PSTATS.topCum.forEach((d,i)=>{
-  const at3=lt,ry=316+i*62,k=animK(at3,3.0,i*.09);
+  const at3=lt,ry=316+i*62,k=animK(at3,3.0,i*.045);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   if(i%2===0){rr(60,ry-4,840,54,12);x.fillStyle='rgba(255,255,255,.07)';x.fill();}
   const hi=SELECTED_NAMES.some(n=>n&&d[1].includes(n));
@@ -1859,7 +1859,7 @@ function drawProgSlide3(t,lt){
  txt(fm('ක්ෂේත්‍ර'),1640,680,27,'Emanee','rgba(190,215,255,.8)');
  txt(fm('වැඩසටහන්'),1840,680,27,'Emanee','rgba(190,215,255,.8)','right');
  PSTATS.diversityTop.forEach((d,i)=>{
-  const at4=lt,ry=716+i*46,k=animK(at4,16.2,i*.09);
+  const at4=lt,ry=716+i*46,k=animK(at4,16.2,i*.045);
   x.save();x.globalAlpha*=clamp(.55+k*.7);
   if(i%2===0){rr(970,ry-4,890,42,10);x.fillStyle='rgba(255,255,255,.07)';x.fill();}
   const hi=SELECTED_NAMES.some(n=>n&&d[0].includes(n));
