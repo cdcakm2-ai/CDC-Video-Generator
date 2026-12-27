@@ -1,16 +1,16 @@
 {
-  "version": "1.4.5",
-  "notesSi": "ඡායාරූප සම්පූර්ණයෙන් පෙන්වා වැදගත් තැනට focus වෙනවා. නොවැම්බර් pill, subheading, වසම් නම, ticker අකුරු පැහැදිලියි. Wasam slide blink නැහැ. CDC අකුරු ලස්සනයි. හඬ වැඩසටහන් වලට හරියට ගැලපෙනවා. Progress දත්ත, 63/63, දිනයන් හරි. අග fade එක smooth.",
-  "fileName": "CDC Video Generator-Setup-1.4.5.exe",
+  "version": "1.4.6",
+  "notesSi": "Progress slides වල ගණන් count වෙන එක වේගවත් කළා — හරි අගය පේන්න කලින් ඉක්මනින් count වෙලා settle වෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.6.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.5/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.6/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 627065
+      "sizeBytes": 627117
     }
   ],
-  "sha256": "05b6944b2957dfc5af5dfebfb06ee79d427b3bbe79fdfe5ea55532ef5b5dc82a",
-  "sizeBytes": 627065,
+  "sha256": "a53cfe0fe4f0b4baf60ade704d00c9448d662f164df2c42f1f8a407f18de257d",
+  "sizeBytes": 627117,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -43,18 +43,19 @@
       "1.4.1",
       "1.4.2",
       "1.4.3",
-      "1.4.4"
+      "1.4.4",
+      "1.4.5"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.5/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.6/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 484709,
-    "sha256": "189b573f753653b5f39242f383823b71875687c5a18272e13a8816aea0c1b13f",
+    "sizeBytes": 483235,
+    "sha256": "814526e63e6016da43505f7a9d855338f63fe5d667095a66f1d3c1fdb9a4b1c8",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "6b4c9c5afd15e89172e0b379eeb489728f60482bfd4af5cb352ff56634b71f51",
-        "sizeBytes": 1260065
+        "sha256": "126eb417ca53a942f29d384ab00662b74a0bebe265c4b1184e717af0684fb3fa",
+        "sizeBytes": 1256993
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -78,34 +79,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "a1c1cc0731ec225288944fe7a6e5249d0dc5c50c88a4de7d09b596e3feb483d0",
-        "sizeBytes": 133241
+        "sha256": "fc40abdcdbeed8f08470bdd68fdee718e9ece78cb6151363f465f2b13a15ba69",
+        "sizeBytes": 133302
       }
     ]
   },
   "android": {
-    "version": "3.2",
-    "versionCode": 23,
-    "notesSi": "ඡායාරූප සම්පූර්ණයෙන් පෙන්වා වැදගත් තැනට focus වෙනවා. නොවැම්බර් pill, subheading, වසම් නම, ticker අකුරු පැහැදිලියි. Wasam slide blink නැහැ. CDC අකුරු ලස්සනයි. හඬ වැඩසටහන් වලට හරියට ගැලපෙනවා. Progress දත්ත, 63/63, දිනයන් හරි. අග fade එක smooth.",
-    "fileName": "CDC-Video-Generator-Android-3.2.apk",
+    "version": "3.3",
+    "versionCode": 24,
+    "notesSi": "Progress slides වල ගණන් count වෙන එක වේගවත් කළා — හරි අගය පේන්න කලින් ඉක්මනින් count වෙලා settle වෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.3.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "9eef6709650ff30a4a9e75908e101aee1c36473be08b6c6d64cc4007251bb17c",
+    "sha256": "333033d9f8152f93bf20ab9b7a9abb9ef478b5c4c01fddd1dd3db9ba3958aa03",
     "sizeBytes": 7109002
   }
 }
