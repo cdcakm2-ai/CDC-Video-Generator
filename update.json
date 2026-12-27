@@ -1,16 +1,16 @@
 {
-  "version": "1.4.3",
-  "notesSi": "Opening එක දික් කළා — CDC අකුරු rotate වෙන්න වැඩි වෙලාවක් තියෙනවා, හිමින් සම්පූර්ණ වෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.3.exe",
+  "version": "1.4.4",
+  "notesSi": "Opening එකේ වෙලාව එහෙමමයි — CDC අකුරු කලින් පටන් අරන් වේගෙන් rotate වෙනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.4.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.3/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.4/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 626029
+      "sizeBytes": 625968
     }
   ],
-  "sha256": "c01aa39e7e75213d5f5d52077e62940a5ae24844c420c800a8dfcfae51fb642c",
-  "sizeBytes": 626029,
+  "sha256": "af4510278257149ecf56075db96919f0333d0f451298b619dc536b3b1141badc",
+  "sizeBytes": 625968,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -41,17 +41,18 @@
       "1.3.9",
       "1.4.0",
       "1.4.1",
-      "1.4.2"
+      "1.4.2",
+      "1.4.3"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.3/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.4/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 483672,
-    "sha256": "eff8f0ff41b070f790121872ac493a7ab86f1c98d80b9e9a622eda9fa96bc0bf",
+    "sizeBytes": 483620,
+    "sha256": "7dc0cfe22856cdfc5cff1f550f321d1836925f75984374641a9279003e1b6d48",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "a37b43d9c4293c0c4adb116e057fb9b775059196e3906e929c43ff92bf6417f7",
+        "sha256": "e1292f54f51910427e645d61e817df42fb49a7e827485c4d43a4853e8275b121",
         "sizeBytes": 1260029
       },
       {
@@ -76,34 +77,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "747330dfd5040657da965983efe29a8a38116dacc761fa84ec2778274cbb14dc",
-        "sizeBytes": 130732
+        "sha256": "2dacbf8bb3f242a4e02c1145ddbd22da7ce6a349369d9013cb4fa8b90752f21e",
+        "sizeBytes": 130605
       }
     ]
   },
   "android": {
-    "version": "3.0",
-    "versionCode": 21,
-    "notesSi": "Opening එක දික් කළා — CDC අකුරු rotate වෙන්න වැඩි වෙලාවක් තියෙනවා, හිමින් සම්පූර්ණ වෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.0.apk",
+    "version": "3.1",
+    "versionCode": 22,
+    "notesSi": "Opening එකේ වෙලාව එහෙමමයි — CDC අකුරු කලින් පටන් අරන් වේගෙන් rotate වෙනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.1.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.0/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 813450
       }
     ],
-    "sha256": "b09ec495a446988a823e2393dfcf51d1862c874eac3a317ab9563e5c66cc2b8b",
+    "sha256": "f253f2e47078cf501c1acc8ebfc4663efcb8f6f51e7522e6bb6bdf3049635eb7",
     "sizeBytes": 7104906
   }
 }
