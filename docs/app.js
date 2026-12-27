@@ -536,6 +536,12 @@ function detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts = {}) 
   const supplied = count >= 1 ? validSupplied(opts.supplied, count, dur) : null;
   if (!samples || !samples.length || count < 1)
     return {segments: supplied, source: supplied ? 'supplied' : null};
+  // One sentence carrying two programmes, with no clause split to
+  // separate them: there is no sentence-end pause to align to, so do
+  // not force a boundary inside the sentence — keep the supplied
+  // estimate and say so (source), never silently.
+  if (opts.sentenceMismatch && supplied)
+    return {segments: supplied, source: 'sentence-mismatch'};
   const span = speechSpan(samples, sampleRate);
   if (!span || span.end - span.start < 0.4)
     return {segments: supplied, source: supplied ? 'supplied' : null};
@@ -563,7 +569,7 @@ function detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts = {}) 
   const expectedAt = i => {
     if (!supplied) return byWeightAt(i);
     const sup = clamp(supplied[i].endSec, span.start, span.end);
-    return byWeightAt(i) * 0.5 + sup * 0.5;
+    return byWeightAt(i) * 0.75 + sup * 0.25;
   };
   const expectedDur = i => spanLen * weights[i] / totalW;
 
@@ -577,12 +583,26 @@ function detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts = {}) 
     .filter(p => p.mid > span.start + 0.8 && p.mid < span.end - 0.8);
   // Switch just before the next sentence (connector) starts.
   const switchAt = p => clamp(p.end - 0.06, p.start + 0.02, p.end);
+  // Speaking-rate consistency, NOT segment length: a 4-second sentence
+  // is fine when its script weight is short. What cannot happen is one
+  // segment spoken at a wildly different chars/sec rate than the whole
+  // narration (109 on තුශාන්'s PC: description-length weights + a
+  // supplied boundary at 24.1s made segment 3 run at ~31 chars/s while
+  // the narration averages ~18 — the real sentence-end pause at 28.4s
+  // was passed over for a 0.34s intra-sentence pause). Log-ratio cost
+  // against the expected duration (weight share of the whole span),
+  // capped so one bad weight cannot dominate.
   const segCost = (i, from, to) => {
     const exp = Math.max(0.8, expectedDur(i));
-    const dev = (to - from - exp) / (0.20 * exp + 0.45);
-    return 1.2 * dev * dev;
+    const dev = Math.log(Math.max(0.4, to - from) / exp);
+    return Math.min(12, 2.4 * dev * dev);
   };
-  const pauseReward = p => 7.0 * Math.min(p.end - p.start, 0.6) / 0.6;
+  // Sentence-end pauses in the real dashboard TTS run 0.60-0.68s,
+  // intra-sentence pauses 0.12-0.34s. Reward length non-linearly so a
+  // long sentence pause beats a short intra pause even when the
+  // supplied estimate and the weights both point early.
+  const pauseReward = p =>
+    13.0 * Math.pow(Math.min(p.end - p.start, 0.65) / 0.65, 1.6);
 
   // Joint DP over a candidate list with a given expectation function.
   // Returns chosen candidate objects (one per boundary) or null.
@@ -590,9 +610,9 @@ function detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts = {}) 
     const K = count - 1, INF = 1e18;
     if (list.length < K) return null;
     const priorCost = (i, mid) => {
-      const sigma = Math.max(1.3, avgSeg * 0.25);
+      const sigma = Math.max(1.6, avgSeg * 0.3);
       const d = (mid - expAt(i)) / sigma;
-      return 0.55 * d * d;
+      return 0.15 * d * d;
     };
     let dp = list.map(p => Math.abs(p.mid - expAt(0)) > win ? INF
       : segCost(0, span.start, p.mid) + priorCost(0, p.mid) - pauseReward(p));
@@ -708,6 +728,65 @@ function detectProgrammeSegments(samples, sampleRate, count, opts = {}) {
    visual programme durations and mixAudio share the same segments.
    _origTimings keeps the package's own timings: on re-generate the aligned
    segments must never be re-supplied as if they were the originals. */
+/**
+ * Relative spoken length per programme for one division.
+ * The dashboard package carries the full connected script (scriptSi)
+ * and usually each programme's sentence (voiceoverSentenceSi) — but a
+ * real package reached තුශාන්'s PC with voiceoverSentenceSi missing, so
+ * weights fell back to descriptionSi lengths (all ~150 chars, nothing
+ * like the spoken sentences) and, with a supplied boundary at 24.1s,
+ * programme 4 switched 4.9s before "එදිනම" was spoken. Prefer the
+ * script itself: split scriptSi into sentences; when the count matches
+ * the programme count those are the spoken weights (this also reflects
+ * a user-edited script, which the per-programme sentences may not).
+ * One sentence can also carry TWO programmes ("12/20 බඳුන්ගත වගා
+ * පුහුණුව සහ 12/31 දන්සලක් පැවැත්වුණා") — then split clauses on
+ * සහ/හා until the count matches. If it still does not match, report
+ * mismatch so the aligner does not force a boundary inside a sentence.
+ */
+function programmeWeightInfo(div) {
+  const progs = (div && div.programmes) || [];
+  const strip = s => String(s || '').replace(/\s+/g, '').length;
+  const script = String((div && div.scriptSi) || '').trim();
+  if (script && progs.length) {
+    let parts = script.split(/(?<=[.!?])\s+/)
+      .map(s => s.trim()).filter(s => strip(s) >= 8);
+    const sentenceCount = parts.length;
+    let clauseSplit = false;
+    while (parts.length < progs.length) {
+      let best = -1, bestAt = -1;
+      parts.forEach((part, idx) => {
+        const m = part.match(/\s+(සහ|හා)\s+/);
+        if (m && strip(part.slice(0, m.index)) >= 15 &&
+            strip(part.slice(m.index)) >= 15 &&
+            strip(part) > (best >= 0 ? strip(parts[best]) : 0)) {
+          best = idx; bestAt = m.index;
+        }
+      });
+      if (best < 0) break;
+      const part = parts[best];
+      parts.splice(best, 1, part.slice(0, bestAt).trim(),
+        part.slice(bestAt).trim());
+      clauseSplit = true;
+    }
+    if (parts.length === progs.length)
+      return {weights: parts.map(strip), sentenceCount, clauseSplit,
+        mismatch: false};
+    if (sentenceCount && sentenceCount !== progs.length)
+      return {weights: progs.map(p => strip(p.voiceoverSentenceSi ||
+        p.voiceoverSi || p.descriptionSi || p.newsLineSi ||
+        p.subheadingSi || p.titleSi || '')),
+        sentenceCount, clauseSplit, mismatch: sentenceCount < progs.length};
+  }
+  return {weights: progs.map(p => strip(p.voiceoverSentenceSi ||
+    p.voiceoverSi || p.descriptionSi || p.newsLineSi || p.subheadingSi ||
+    p.titleSi || '')), sentenceCount: 0, clauseSplit: false,
+    mismatch: false};
+}
+function programmeWeights(div) {
+  return programmeWeightInfo(div).weights;
+}
+
 async function alignVoiceTimings(codes){
   const OffAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   for(const code of codes){
@@ -734,11 +813,9 @@ async function alignVoiceTimings(codes){
       const ch=buf.numberOfChannels,mono=new Float32Array(buf.length);
       for(let c=0;c<ch;c++){const d=buf.getChannelData(c);
         for(let i=0;i<buf.length;i++)mono[i]+=d[i]/ch;}
-      const weights=progs.map(p=>String(p.voiceoverSentenceSi||p.voiceoverSi||
-        p.descriptionSi||p.newsLineSi||p.subheadingSi||p.titleSi||'')
-        .replace(/\s+/g,'').length);
+      const winfo=programmeWeightInfo(div);
       const det=detectProgrammeSegmentsDetailed(mono,buf.sampleRate,progs.length,
-        {weights,supplied:div.audio._origTimings});
+        {weights:winfo.weights,supplied:div.audio._origTimings,sentenceMismatch:winfo.mismatch});
       if(det.segments){div.audio.programmeTimings=det.segments;div.audio.durationSec=buf.duration;}
       console.info('audio-timing',code,det.source,
         (det.segments||[]).map(v=>v.startSec).join(','));
