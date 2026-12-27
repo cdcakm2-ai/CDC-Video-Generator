@@ -1,61 +1,29 @@
 {
-  "version": "1.4.6",
-  "notesSi": "Progress slides වල ගණන් count වෙන එක වේගවත් කළා — හරි අගය පේන්න කලින් ඉක්මනින් count වෙලා settle වෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.6.exe",
+  "version": "1.4.7",
+  "notesSi": "Update එකේ Invalid package දෝෂය හැදුවා. වීඩියෝ නම rename කරන්න පුළුවන් — වීඩියෝව දැනටමත් ඇත්නම් උඩින් ලියන්නේ නැතුව අලුත් ගොනුවක් (-2, -3…) සාදනවා.",
+  "fileName": "CDC Video Generator-Setup-1.4.7.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.6/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.7/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 627117
+      "sizeBytes": 628343
     }
   ],
-  "sha256": "a53cfe0fe4f0b4baf60ade704d00c9448d662f164df2c42f1f8a407f18de257d",
-  "sizeBytes": 627117,
+  "sha256": "9f3cfe7b0a60f00f850a82237e77fad8d06984286f39f26b6fafc371e146010f",
+  "sizeBytes": 628343,
   "patch": {
-    "fromVersion": "1.1.5",
-    "fromVersions": [
-      "1.1.5",
-      "1.1.6",
-      "1.1.7",
-      "1.1.8",
-      "1.1.9",
-      "1.2.0",
-      "1.2.1",
-      "1.2.2",
-      "1.2.3",
-      "1.2.4",
-      "1.2.5",
-      "1.2.6",
-      "1.2.7",
-      "1.2.8",
-      "1.2.9",
-      "1.3.0",
-      "1.3.1",
-      "1.3.2",
-      "1.3.3",
-      "1.3.4",
-      "1.3.5",
-      "1.3.6",
-      "1.3.7",
-      "1.3.8",
-      "1.3.9",
-      "1.4.0",
-      "1.4.1",
-      "1.4.2",
-      "1.4.3",
-      "1.4.4",
-      "1.4.5"
-    ],
-    "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.6/patch.zip.b64",
+    "fromVersion": "1.4.7",
+    "fromVersions": [],
+    "minFromVersion": "1.4.7",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.7/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 483235,
-    "sha256": "814526e63e6016da43505f7a9d855338f63fe5d667095a66f1d3c1fdb9a4b1c8",
+    "sizeBytes": 484762,
+    "sha256": "873710a4fc779a0c513ad991afe8783c6a40a90a17fda100a4a17d68c0624f00",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "126eb417ca53a942f29d384ab00662b74a0bebe265c4b1184e717af0684fb3fa",
-        "sizeBytes": 1256993
+        "sha256": "240ce2572ac3954524331bb95346818949c7d0b3c3d7d6cb7994a4e080e1791c",
+        "sizeBytes": 1264905
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -85,28 +53,28 @@
     ]
   },
   "android": {
-    "version": "3.3",
-    "versionCode": 24,
-    "notesSi": "Progress slides වල ගණන් count වෙන එක වේගවත් කළා — හරි අගය පේන්න කලින් ඉක්මනින් count වෙලා settle වෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.3.apk",
+    "version": "3.4",
+    "versionCode": 25,
+    "notesSi": "Update එකේ Invalid package දෝෂය හැදුවා. වීඩියෝ නම rename කරන්න පුළුවන් — වීඩියෝව දැනටමත් ඇත්නම් උඩින් ලියන්නේ නැතුව අලුත් ගොනුවක් (-2, -3…) සාදනවා.",
+    "fileName": "CDC-Video-Generator-Android-3.4.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.3/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.4/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 817546
       }
     ],
-    "sha256": "333033d9f8152f93bf20ab9b7a9abb9ef478b5c4c01fddd1dd3db9ba3958aa03",
+    "sha256": "ed2c923dcad74dd531748fe441b6ea83dbfbce84841072bf141d2af874288bf7",
     "sizeBytes": 7109002
   }
 }
