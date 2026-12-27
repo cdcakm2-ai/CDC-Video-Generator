@@ -1,27 +1,27 @@
 {
-  "version": "1.5.7",
-  "notesSi": "හඬේ වාක්‍ය මාරු වීම තවත් නිවැරදි කළා — එක වාක්‍යයක වැඩසටහන් දෙකක් තියෙන වෙලාවටත් හරි තැනින් මාරු වෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.5.7.exe",
+  "version": "1.5.8",
+  "notesSi": "හඬ වාක්‍යයෙන් වාක්‍යයට හදපු අලුත් package වල වැඩසටහන් මාරු වීම හරියටම ඒ වෙලාවටම වෙනවා — පරණ package වල කලින් විදිහටමයි.",
+  "fileName": "CDC Video Generator-Setup-1.5.8.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.7/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.8/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 569247
+      "sizeBytes": 569393
     }
   ],
-  "sha256": "b23c55e0ee7721e14316927f3918a37add1c53d5dca0fb3ac3b62fc167c4adce",
-  "sizeBytes": 569247,
+  "sha256": "7e7da4f02d93d0caeb5c60e8da5ed4e1428e10d2c51621324dd9a075e9a20a19",
+  "sizeBytes": 569393,
   "patch": {
-    "fromVersion": "1.5.6",
-    "minFromVersion": "1.5.6",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.7/patch.zip.b64",
+    "fromVersion": "1.5.7",
+    "minFromVersion": "1.5.7",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.8/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "af499b29eddb20419c8b7563af2ab2bc1ec5f20beffb2eb1072abf580f0e8c47",
-    "sizeBytes": 497285,
+    "sha256": "d77d328ab99bc03da3e00e54aad1db1fec6977fbeedbb4c79a4173c747a9ff13",
+    "sizeBytes": 497429,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "183cd2c854c50dd203e8ff6e90caf622c7eb3f0a6b3276a7ff23f9ade3846add",
+        "sha256": "c26d6e10fd37eee29887cc19bc401ea5c2f7f07c2c2b785b800aa3db2437d156",
         "sizeBytes": 1274207
       },
       {
@@ -31,8 +31,8 @@
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "63306275d2490b4eac733c47f105cbd56ed4bd40e85ac0b3fc1363b862808130",
-        "sizeBytes": 44624
+        "sha256": "55b8bad53ffab8928cb36bfdcf0cce21e1606dae37596abadeecabaabb55f925",
+        "sizeBytes": 45117
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -52,28 +52,28 @@
     ]
   },
   "android": {
-    "version": "4.4",
-    "versionCode": 35,
-    "notesSi": "හඬේ වාක්‍ය මාරු වීම තවත් නිවැරදි කළා — එක වාක්‍යයක වැඩසටහන් දෙකක් තියෙන වෙලාවටත් හරි තැනින් මාරු වෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-4.4.apk",
+    "version": "4.5",
+    "versionCode": 36,
+    "notesSi": "හඬ වාක්‍යයෙන් වාක්‍යයට හදපු අලුත් package වල වැඩසටහන් මාරු වීම හරියටම ඒ වෙලාවටම වෙනවා — පරණ package වල කලින් විදිහටමයි.",
+    "fileName": "CDC-Video-Generator-Android-4.5.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.4/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.5/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 825738
       }
     ],
-    "sha256": "64d303a980bf9185a0bab7b3ccd55f6aedb5f4cafbb213a6ff48f7093995edbd",
+    "sha256": "6fe2dcf0d102d591e7c752467af985a75411cfe07f70163e4fa3171bf60c9d00",
     "sizeBytes": 7117194
   }
 }
