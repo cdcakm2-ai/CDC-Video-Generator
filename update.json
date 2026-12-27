@@ -1,38 +1,38 @@
 {
-  "version": "1.5.5",
-  "notesSi": "වැඩසටහන මාරු වීම හඬට හරියටම ගැලපෙන විදිහ තවත් ශක්තිමත් කළා: හඬේ ඇත්ත නිහඬ හිඩැස තියෙනවා නම් ඇස්තමේන්තු timings කවදාවත් පාවිච්චි වෙන්නේ නැහැ, කලින් නතර වුණු video එකක frames අලුත් timing එකත් එක්ක mix වෙන්නේත් නැහැ, log එකේ timing source එක පේනවා. Progress bar gloss එක පේන ගාණට දුන්නා, news line අකුරු outline එක අඩු කළා, UPDATES කොටුවට shine එකක් දුන්නා, වසමේ එකතුව '- සමස්ත වැඩසටහන්' කියලා එනවා, news line එක උඩ කහ ඉර අයින් කළා (flash එක තියෙනවා).",
-  "fileName": "CDC Video Generator-Setup-1.5.5.exe",
+  "version": "1.5.6",
+  "notesSi": "වීඩියෝ කොටස් තුන වෙන් වෙන්ව තෝරන්න පුළුවන්: 1. Opening slide එක (ප්‍රජා සංවර්ධන සභා මගින්…), 2. වසමේ නම + වැඩසටහන්, 3. අන්තිම progress slides 3. එකක්, දෙකක්, තුනම වුණත් tick කරන්න පුළුවන් — වසමේ වැඩසටහන් විතරක් ඕනේ නම් 2 විතරක් tick කළාම opening එකයි progress එකයි නැතුව වසමේ නම slide එකේ ඉඳන් හැදෙනවා. තේරීම මතක තියාගන්නවා. කොටසක්වත් තෝරලා නැත්නම් video එක හදන්නේ නැතුව message එකක් පෙන්වනවා.",
+  "fileName": "CDC Video Generator-Setup-1.5.6.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.5/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.6/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 565237
+      "sizeBytes": 567818
     }
   ],
-  "sha256": "075c96a642dcdae4ad8d483abca26f2197916663488dc6f40366c8d5556b3de0",
-  "sizeBytes": 565237,
+  "sha256": "60ca87156f20eb158a78cd487108ebbc670cc453d005f9f7e9543f6e164810c5",
+  "sizeBytes": 567818,
   "patch": {
-    "fromVersion": "1.5.4",
-    "minFromVersion": "1.5.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.5/patch.zip.b64",
+    "fromVersion": "1.5.5",
+    "minFromVersion": "1.5.5",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.6/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "714ff08c88fa6172dcfa7d20eba08b8d2803d70d7a73a8af250ab6df6dfd7971",
-    "sizeBytes": 493737,
+    "sha256": "d8aefa94dacc2108bfcc6b0c32b6035a97a3dc8e6480fefcc2a6448e78f3c9b3",
+    "sizeBytes": 496454,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "43b516943fd77ef94e0c089851c4c7b9eeeebc110d074f21c642ed8395e4b5e2",
-        "sizeBytes": 1272294
+        "sha256": "247590c70c9cd8db63f9693504d6f2494ff0b32f540bcb0b0c3abbdc11706b25",
+        "sizeBytes": 1274207
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "bf06ab332505216ee098e915e9e9f1c4753050b835beae4315b0b66ef2e810ce",
-        "sizeBytes": 136806
+        "sha256": "56a885bf38d8548a1600ca7e581fb73cc45b84916fd8bebc24d94a08b9ef9a51",
+        "sizeBytes": 138841
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "eca0387f095fa99bf0d28bea3f1ae1472acce4045fc92db2120697648721bbd4",
-        "sizeBytes": 42722
+        "sha256": "ac9e7fecc790b298b0ca43de53a64e066c9648b7c975a08d96deb1907561bd80",
+        "sizeBytes": 44243
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
@@ -52,28 +52,28 @@
     ]
   },
   "android": {
-    "version": "4.2",
-    "versionCode": 33,
-    "notesSi": "වැඩසටහන මාරු වීම හඬට හරියටම ගැලපෙන විදිහ තවත් ශක්තිමත් කළා: හඬේ ඇත්ත නිහඬ හිඩැස තියෙනවා නම් ඇස්තමේන්තු timings කවදාවත් පාවිච්චි වෙන්නේ නැහැ, කලින් නතර වුණු video එකක frames අලුත් timing එකත් එක්ක mix වෙන්නේත් නැහැ, log එකේ timing source එක පේනවා. Progress bar gloss එක පේන ගාණට දුන්නා, news line අකුරු outline එක අඩු කළා, UPDATES කොටුවට shine එකක් දුන්නා, වසමේ එකතුව '- සමස්ත වැඩසටහන්' කියලා එනවා, news line එක උඩ කහ ඉර අයින් කළා (flash එක තියෙනවා).",
-    "fileName": "CDC-Video-Generator-Android-4.2.apk",
+    "version": "4.3",
+    "versionCode": 34,
+    "notesSi": "වීඩියෝ කොටස් තුන වෙන් වෙන්ව තෝරන්න පුළුවන්: 1. Opening slide එක (ප්‍රජා සංවර්ධන සභා මගින්…), 2. වසමේ නම + වැඩසටහන්, 3. අන්තිම progress slides 3. එකක්, දෙකක්, තුනම වුණත් tick කරන්න පුළුවන් — වසමේ වැඩසටහන් විතරක් ඕනේ නම් 2 විතරක් tick කළාම opening එකයි progress එකයි නැතුව වසමේ නම slide එකේ ඉඳන් හැදෙනවා. තේරීම මතක තියාගන්නවා. කොටසක්වත් තෝරලා නැත්නම් video එක හදන්නේ නැතුව message එකක් පෙන්වනවා.",
+    "fileName": "CDC-Video-Generator-Android-4.3.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.2/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.2/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.2/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.3/part-002.b64",
         "encoding": "base64",
-        "sizeBytes": 821642
+        "sizeBytes": 825738
       }
     ],
-    "sha256": "885c05ff4939778c3b13cc5731dea8719a7fac2f44f39f7a4510e084880dc811",
-    "sizeBytes": 7113098
+    "sha256": "9a53ac5cd662dff002893356f1da278d6e505c69480c2b8b2ea6a1a53252f6a0",
+    "sizeBytes": 7117194
   }
 }
