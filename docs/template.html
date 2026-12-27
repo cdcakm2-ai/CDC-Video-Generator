@@ -217,30 +217,12 @@ const eeio=k=>{k=clamp(k);return k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2}; // easy
 // smoothly from wherever it was to the exact value and STAYS exact — it
 // never resets to 1 / replays. Fields settle one by one in focus order, so
 // the final full-slide view shows every value exact.
-function animK(lt,focusAt,delay=0,dur=.45){ // v1.4.6 faster counting before settle (තුශාන්)
- const osc=t=>clamp(.63+.27*Math.sin(t*4.4+delay*11.3)+.07*Math.sin(t*8.1+delay*23.7),.28,.95);
- if(focusAt==null)return osc(lt);
- const settleAt=focusAt+delay;
- if(lt<settleAt)return osc(lt);
- return lerp(osc(settleAt),1,eeio(seg(lt,settleAt,settleAt+dur)));
-}
-// v1.4.9 progress BARS (තුශාන්): bars never oscillate up/down. On the full
-// slide every bar shows its CORRECT length (labels/numbers correct too).
-// Just before camera focus reaches a field, during the camera glide into
-// it, the bar is reduced to a low start — the reduction happens inside the
-// glide/whip motion, never as a shown decrease on a held field, and the
-// low start is never held on screen. The moment focus lands the bar
-// animates smoothly UP from that start to its correct length and stays
-// there, so the final full slide is correct again.
-function barK(lt,focusAt,delay=0){
- const low=.12;
- if(focusAt==null)return 1;
- const start=focusAt+delay;
- if(lt<focusAt-.65)return 1; // full slide: correct
- if(lt<focusAt-.30)return lerp(1,low,eeio(seg(lt,focusAt-.65,focusAt-.30))); // reset inside glide
- if(lt<start)return low; // brief landing moment only, start not held/shown
- return lerp(low,1,eeio(seg(lt,start,start+1.15))); // smooth rise at focus
-}
+// v1.5.0 progress (තුශාන්): slide opens -> numbers count FAST to exact,
+// bars animate SLOWLY up to correct, then everything STAYS exact through
+// the whole focus tour (no oscillate, no reset at focus).
+function numK(lt,delay=0){return eeio(seg(lt,delay,delay+.9))}
+function animK(lt,focusAt,delay=0){return numK(lt,delay)} // compat: focus no longer restarts
+function barK(lt,focusAt,delay=0){return eeio(seg(lt,delay,delay+2.4))}
 const back=k=>{k=clamp(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}; // overshoot settle
 const antic=k=>{k=clamp(k);return k<.18? -0.035*Math.sin(k/.18*Math.PI) : ee((k-.18)/.82)}; // anticipation dip
 const fadeIO=(t,a,b,c,d)=>ee(seg(t,a,b))*(t>c?1-eeio(seg(t,c,d)):1);
@@ -1683,15 +1665,15 @@ function ticker(t,alpha=1){
  FONT_CTX='tickerEnglish';txt('UPDATE',196,1048,36,'bold Arial','#c40f22');FONT_CTX='ticker';
  x.restore();
  x.save();x.beginPath();x.rect(348,1014,1242,66);x.clip();
- const tw=mixedWidth(TICK,42,'Rajantha');
+ const tw=mixedWidth(TICK,38,'Bindumathi');
  let off=-((t*85)%tw);
  x.textBaseline='middle';x.textAlign='left';
  for(let px=348+off;px<1600;px+=tw){
   x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=2;x.shadowOffsetY=2;
   x.strokeStyle='rgba(40,0,8,.9)';x.lineWidth=3;x.lineJoin='round';
-  drawMixed(TICK,px,1049,42,'Rajantha','left',(t,qx,qy)=>x.strokeText(t,qx,qy));
+  drawMixed(TICK,px,1049,38,'Bindumathi','left',(t,qx,qy)=>x.strokeText(t,qx,qy));
   x.shadowBlur=0;x.shadowOffsetY=0;x.fillStyle='#ffffff';
-  drawMixed(TICK,px,1049,42,'Rajantha','left',(t,qx,qy)=>x.fillText(t,qx,qy));}
+  drawMixed(TICK,px,1049,38,'Bindumathi','left',(t,qx,qy)=>x.fillText(t,qx,qy));}
  x.restore();
  para(1596,1014,324,66,-36);x.fillStyle='rgba(10,4,18,.55)';x.fill();
  FONT_CTX='tickerEnglish';txt('CDC',1668,1049,36,'bold Arial','#f5b921');
@@ -1760,12 +1742,12 @@ function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
   const bx=a+labelW+22,bw=w-labelW-120;
   rr(bx,ry,bw,32,16);x.fillStyle='rgba(255,255,255,.13)';x.fill();
   x.strokeStyle='rgba(200,230,255,.35)';x.lineWidth=1.2;x.stroke();
-  const fw=k<=0?0:Math.max(10,bw*r[1]/max*k);
+  const fw=k<=0?0:Math.max(2,bw*r[1]/max*k);
   shadow(14,r[2],0);rr(bx,ry,fw,32,Math.min(16,fw/2)); // v1.4.9 low bar keeps clean rounded shape
   x.fillStyle=grad(bx,ry,fw,32,[[0,r[2]],[1,r[2]]],false);x.fill();noshadow();
   rr(bx+3,ry+3,Math.max(4,fw-6),10,5);x.fillStyle='rgba(255,255,255,.10)';x.fill();
   barShine(bx,ry,fw,32,t,i+1);
-  txt(String(r[1]),bx+bw+44,ry+17,34,'Ananda','#ffffff'); // v1.4.9 correct number shown even before focus
+  txt(String(Math.round(r[1]*numK(lt,delay+i*.04))),bx+bw+44,ry+17,34,'Ananda','#ffffff'); // v1.5.0 numbers count fast at open
   if(r[1]===max&&r[1]>0)topShine(bx,ry,bw,32,t,clamp(k)); // v53 shine over highest bar
   x.restore();
  });
@@ -1782,7 +1764,7 @@ function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1,focusAt=
    x.fillStyle=grad(cx,baseY-bh,bw2,bh,[[0,col],[1,col]]);x.fill();noshadow();
    rr(cx+(colW-bw2)/2+3,baseY-bh+3,bw2-6,Math.min(20,bh*.3),7);x.fillStyle='rgba(255,255,255,.09)';x.fill();
    barShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,i+3);}
-  txt(String(n),cx+colW/2,baseY-(n>0?Math.max(6,(h-56)*n/max):0)-24,30,'Ananda',n?'#ffffff':'rgba(190,215,255,.6)'); // v1.4.9 correct number shown even before focus
+  txt(String(Math.round(n*numK(lt,delay+i*.035))),cx+colW/2,baseY-(n>0?Math.max(6,(h-56)*n/max):0)-24,30,'Ananda',n?'#ffffff':'rgba(190,215,255,.6)'); // v1.5.0 fast count
   if(n===max&&n>0&&bh>0)topShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,clamp(k)); // v53 shine over highest column
   txt(fm(labels[i]),cx+colW/2,baseY+26,25,'Emanee',i===hiIdx?'#ffd98a':TH.progSubText);
   if(subLabels)txt("'"+subLabels[i],cx+colW/2,baseY+56,22,'Emanee','rgba(190,215,255,.75)');
@@ -1839,7 +1821,7 @@ function drawProgSlide3(t,lt){
   txt(fm(d[1]),160,ry+16,30,'Emanee',hi?TH.headerMonthText:'#eef4ff','left');
   rr(160,ry+36,560,7,4);x.fillStyle='rgba(255,255,255,.14)';x.fill();
   rr(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,4);x.fillStyle=grad(160,ry,560,7,[[0,'#0284c7'],[1,'#38bdf8']],false);x.fill();barShine(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,t,i+5);
-  txt(String(d[2]),856,ry+22,38,'Ananda','#ffffff','right'); // v1.4.9 correct number shown even before focus
+  txt(String(Math.round(d[2]*numK(lt,i*.045))),856,ry+22,38,'Ananda','#ffffff','right'); // v1.5.0 fast count
   if(d[2]===maxT&&d[2]>0)topShine(60,ry-4,840,54,t,clamp(k)); // v53 shine over top rows
   x.restore();
  });
