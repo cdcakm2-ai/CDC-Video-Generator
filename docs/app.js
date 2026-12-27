@@ -212,9 +212,9 @@ async function mixAudio(timing,totalSec){
   const dragon=await decode(b64ToBuf(A['audio/dramatic-intro.mp3']));
   const piano=await decode(b64ToBuf(A['audio/piano-hit.mp3']));
   timing.sections.forEach(sec=>{addBuf(dragon,sec.introStart+1.1,.35);fxIv.push([sec.introStart+1.1,sec.introStart+1.1+dragon.duration]);});
-  timing.sections.slice(1).forEach(sec=>{addBuf(piano,sec.introStart-.45,.35);fxIv.push([sec.introStart-.45,sec.introStart-.45+piano.duration]);});
+  timing.sections.slice(1).forEach(sec=>{addBuf(piano,sec.introStart-.25,.35);fxIv.push([sec.introStart-.25,sec.introStart-.25+piano.duration]);});
   timing.sections.forEach(sec=>sec.programmeStarts.slice(1).forEach(st=>{
-    addBuf(piano,st-.45,.35);fxIv.push([st-.45,st-.45+piano.duration]);}));
+    addBuf(piano,st-.25,.35);fxIv.push([st-.25,st-.25+piano.duration]);}));
   if(timing.includeProgress){
     const boom=await decode(b64ToBuf(A['audio/transition-explosion.mp3']));
     const ps=timing.progress.start,SL=timing.SLIDE;
@@ -410,126 +410,274 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
   return new Blob(chunks,{type:mime.split(';')[0]});
 }
 
-/* ---------------- voice timing (v1.5.4) ----------------
+/* ---------------- voice timing (v1.5.4, hardened v1.5.5) ----------------
    Copied from renderer/audio-timing.mjs, exports dropped. The script is
    one connected narration (එදිනම connectors); dashboard programmeTimings
    are a character-weight estimate snapped to a pause valley, NOT exact,
    so they are only a prior. Boundaries align to the real sentence-end
    pause in the waveform; switch just before the connector starts.
-   Any failure keeps package timings. */
+   v1.5.5: a real waveform pause always beats the supplied estimate;
+   the source is reported, never silent. */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r3=v=>Math.round(v*1000)/1000;
-function energyProfile(samples,sampleRate){
-  const win=Math.max(1,Math.round(sampleRate*0.02));
-  const n=Math.floor(samples.length/win);
-  const rms=new Float64Array(n);
-  for(let i=0;i<n;i++){
-    let s=0;
-    for(let k=0;k<win;k++){const v=samples[i*win+k];s+=v*v;}
-    rms[i]=Math.sqrt(s/win);
+/** RMS energy per 20ms window + an adaptive speech/silence threshold. */
+function energyProfile(samples, sampleRate) {
+  const win = Math.max(1, Math.round(sampleRate * 0.02));
+  const n = Math.floor(samples.length / win);
+  const rms = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let k = 0; k < win; k++) { const v = samples[i * win + k]; s += v * v; }
+    rms[i] = Math.sqrt(s / win);
   }
-  const sorted=[...rms].sort((a,b)=>a-b);
-  const pct=p=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))]:0;
-  const noise=pct(0.2),speech=pct(0.9);
-  const threshold=Math.min(noise+(speech-noise)*0.18,speech*0.12+1e-6);
-  return {rms,winSec:win/sampleRate,threshold,speech};
+  const sorted = [...rms].sort((a, b) => a - b);
+  const pct = p => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] : 0;
+  const noise = pct(0.2), speech = pct(0.9);
+  // Between the noise floor and speech level; never above 12% of speech.
+  const threshold = Math.min(noise + (speech - noise) * 0.18, speech * 0.12 + 1e-6);
+  return {rms, winSec: win / sampleRate, threshold, speech};
 }
-function findPauses(samples,sampleRate,minSec=0.18){
-  const {rms,winSec,threshold}=energyProfile(samples,sampleRate);
-  const pauses=[];let start=-1;
-  for(let i=0;i<=rms.length;i++){
-    const silent=i<rms.length&&rms[i]<=threshold;
-    if(silent&&start<0)start=i;
-    if(!silent&&start>=0){
-      const a=start*winSec,b=i*winSec;
-      if(b-a>=minSec)pauses.push({start:a,end:b,mid:(a+b)/2});
-      start=-1;
+
+/** Silent runs (pauses) of at least minSec, as {start,end,mid} seconds. */
+function findPauses(samples, sampleRate, minSec = 0.18) {
+  const {rms, winSec, threshold} = energyProfile(samples, sampleRate);
+  const pauses = [];
+  let start = -1;
+  for (let i = 0; i <= rms.length; i++) {
+    const silent = i < rms.length && rms[i] <= threshold;
+    if (silent && start < 0) start = i;
+    if (!silent && start >= 0) {
+      const a = start * winSec, b = i * winSec;
+      if (b - a >= minSec) pauses.push({start: a, end: b, mid: (a + b) / 2});
+      start = -1;
     }
   }
   return pauses;
 }
-function speechSpan(samples,sampleRate){
-  const {rms,winSec,threshold}=energyProfile(samples,sampleRate);
-  let first=-1,last=-1;
-  for(let i=0;i<rms.length;i++)
-    if(rms[i]>threshold){if(first<0)first=i;last=i;}
-  if(first<0)return null;
-  return {start:first*winSec,end:(last+1)*winSec};
+
+/** First/last speech instant (leading/trailing silence trimmed). */
+function speechSpan(samples, sampleRate) {
+  const {rms, winSec, threshold} = energyProfile(samples, sampleRate);
+  let first = -1, last = -1;
+  for (let i = 0; i < rms.length; i++)
+    if (rms[i] > threshold) { if (first < 0) first = i; last = i; }
+  if (first < 0) return null;
+  return {start: first * winSec, end: (last + 1) * winSec};
 }
-function validSupplied(supplied,count,durationSec){
-  if(!Array.isArray(supplied)||supplied.length!==count||count<1)return null;
-  const out=[];let prevEnd=0;
-  for(const v of supplied){const a=+v?.startSec,b=+v?.endSec;
-    if(!Number.isFinite(a)||!Number.isFinite(b))return null;
-    if(a<0||b<=a||a<prevEnd-0.001)return null;
-    if(durationSec>0&&b>durationSec+0.75)return null;
-    out.push({startSec:r3(a),endSec:r3(b)});prevEnd=b;}
+
+/**
+ * Programme voice segments aligned to real sentence-end pauses.
+ * samples: mono Float32Array. count: programme count.
+ * opts.weights: relative spoken length per programme (FULL voiceover
+ *   sentence lengths, connectors included).
+ * opts.supplied: dashboard programmeTimings [{startSec,endSec}] if present —
+ *   an estimate, used as a prior only (see header). Returned verbatim only
+ *   when no usable waveform is available.
+ * Returns [{startSec,endSec}] contiguous, or null when there is no speech.
+ */
+/** Valid supplied timings: 1:1 with programmes, finite, ordered,
+ * non-overlapping, inside the audio (0.75s container-padding tolerance). */
+function validSupplied(supplied, count, durationSec) {
+  if (!Array.isArray(supplied) || supplied.length !== count || count < 1) return null;
+  const out = [];
+  let prevEnd = 0;
+  for (const v of supplied) {
+    const a = +v?.startSec, b = +v?.endSec;
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    if (a < 0 || b <= a || a < prevEnd - 0.001) return null;
+    if (durationSec > 0 && b > durationSec + 0.75) return null;
+    out.push({startSec: r3(a), endSec: r3(b)});
+    prevEnd = b;
+  }
   return out;
 }
-function detectProgrammeSegments(samples,sampleRate,count,opts={}){
-  const dur=samples&&sampleRate?samples.length/sampleRate:(+opts.durationSec||0);
-  const supplied=count>=1?validSupplied(opts.supplied,count,dur):null;
-  if(!samples||!samples.length||count<1)return supplied;
-  const span=speechSpan(samples,sampleRate);
-  if(!span||span.end-span.start<0.4)return supplied;
-  const duration=samples.length/sampleRate,spanLen=span.end-span.start;
-  if(count===1)return [{startSec:r3(span.start),endSec:r3(Math.min(duration,span.end))}];
-  const weights=(opts.weights&&opts.weights.length===count)
-    ?opts.weights.map(w=>Math.max(1,+w||1)):Array(count).fill(1);
-  const totalW=weights.reduce((a,b)=>a+b,0);
-  const expectedAt=i=>{let cw=0;for(let j=0;j<=i;j++)cw+=weights[j];
-    const byWeight=span.start+spanLen*(cw/totalW);
-    if(!supplied)return byWeight;
-    return byWeight*0.5+clamp(supplied[i].endSec,span.start,span.end)*0.5;};
-  const expectedDur=i=>spanLen*weights[i]/totalW;
-  const avgSeg=spanLen/count,win=Math.max(3.0,avgSeg*0.55);
-  const cands=findPauses(samples,sampleRate,0.10)
-    .filter(p=>p.mid>span.start+0.8&&p.mid<span.end-0.8);
-  const switchAt=p=>clamp(p.end-0.06,p.start+0.02,p.end);
-  const segCost=(i,from,to)=>{const exp=Math.max(0.8,expectedDur(i));
-    const dev=(to-from-exp)/(0.20*exp+0.45);return 1.2*dev*dev;};
-  const pauseReward=p=>7.0*Math.min(p.end-p.start,0.6)/0.6;
-  const priorCost=(i,mid)=>{const sigma=Math.max(1.3,avgSeg*0.25);
-    const d=(mid-expectedAt(i))/sigma;return 0.55*d*d;};
-  let boundaries=null;
-  if(cands.length>=count-1){
-    const K=count-1,INF=1e18;
-    let dp=cands.map(p=>Math.abs(p.mid-expectedAt(0))>win?INF
-      :segCost(0,span.start,p.mid)+priorCost(0,p.mid)-pauseReward(p));
-    const back=[];
-    for(let i=1;i<K;i++){
-      const ndp=Array(cands.length).fill(INF),nb=Array(cands.length).fill(-1);
-      for(let j=0;j<cands.length;j++){
-        if(Math.abs(cands[j].mid-expectedAt(i))>win)continue;
-        for(let q=0;q<j;q++){
-          if(dp[q]>=INF||cands[j].mid-cands[q].mid<1.2)continue;
-          const c=dp[q]+segCost(i,switchAt(cands[q]),cands[j].mid)
-            +priorCost(i,cands[j].mid)-pauseReward(cands[j]);
-          if(c<ndp[j]){ndp[j]=c;nb[j]=q;}}}
-      dp=ndp;back.push(nb);}
-    let best=-1,bv=INF;
-    for(let j=0;j<cands.length;j++){if(dp[j]>=INF)continue;
-      const c=dp[j]+segCost(K,switchAt(cands[j]),span.end);
-      if(c<bv){bv=c;best=j;}}
-    if(best>=0&&bv<INF){const idx=[best];
-      for(let i=K-2;i>=0;i--){best=back[i][best];idx.unshift(best);}
-      if(idx.every(j=>j>=0)){
-        let confident=true;
-        idx.forEach((j,i)=>{const p=cands[j];
-          if(p.end-p.start<0.18&&Math.abs(p.mid-expectedAt(i))>1.5)confident=false;});
-        const pts=[span.start,...idx.map(j=>cands[j].mid),span.end];
-        for(let i=0;i<count;i++){const exp=Math.max(0.8,expectedDur(i));
-          if(Math.abs(pts[i+1]-pts[i]-exp)>0.55*exp+1.2)confident=false;}
-        if(confident)boundaries=idx.map(j=>switchAt(cands[j]));}}}
-  if(!boundaries){
-    if(supplied)return supplied;
-    boundaries=[];let prev=span.start;
-    for(let i=0;i<count-1;i++){const bb=clamp(expectedAt(i),prev+1.2,span.end-0.8);
-      boundaries.push(bb);prev=bb;}}
-  const points=[span.start,...boundaries,Math.min(duration,span.end)];
-  return points.slice(0,-1).map((a,i)=>({
-    startSec:r3(a),endSec:r3(Math.max(a+0.2,points[i+1]))}));
+
+// v1.5.5 (තුශාන්, 109 again on his PC): the supplied estimate must never
+// silently win over a real waveform pause. In v1.5.4 three quiet paths
+// returned the supplied timings verbatim — decode failure (handled in
+// render.mjs), the confidence gate, and a DP window too narrow when the
+// estimate/weights were both off — and every one of them switches the
+// programme BEFORE the connector (එදිනම) is spoken, exactly the reported
+// fault. Now: if sentence-like pauses exist in the waveform, a boundary
+// is placed on one of them (full DP, strong-pause DP, weights-only DP,
+// partial-confidence DP, then nearest-pause snap, in that order). The
+// supplied estimate is returned only when the waveform has no usable
+// pause near the expected boundaries at all, and the caller is told via
+// `source` so it can log which path was taken — never silent.
+function detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts = {}) {
+  const dur = samples && sampleRate ? samples.length / sampleRate
+    : (+opts.durationSec || 0);
+  const supplied = count >= 1 ? validSupplied(opts.supplied, count, dur) : null;
+  if (!samples || !samples.length || count < 1)
+    return {segments: supplied, source: supplied ? 'supplied' : null};
+  const span = speechSpan(samples, sampleRate);
+  if (!span || span.end - span.start < 0.4)
+    return {segments: supplied, source: supplied ? 'supplied' : null};
+  const duration = samples.length / sampleRate;
+  const spanLen = span.end - span.start;
+  if (count === 1) return {source: 'single', segments: [{startSec: r3(span.start),
+    endSec: r3(Math.min(duration, span.end))}]};
+
+  // Weights: full-sentence lengths. A missing sentence falls back to a
+  // short title/description in the caller, which would drag its expected
+  // boundary far too early — clamp every weight to a sane band around
+  // the median so one bad field cannot poison the alignment.
+  let weights = (opts.weights && opts.weights.length === count)
+    ? opts.weights.map(w => Math.max(1, +w || 1)) : Array(count).fill(1);
+  const med = [...weights].sort((a, b) => a - b)[Math.floor(count / 2)] || 1;
+  if (med > 1) weights = weights.map(w =>
+    (w < med * 0.38 || w > med * 3.5) ? med : clamp(w, med * 0.45, med * 2.6));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const byWeightAt = i => {
+    let cw = 0; for (let j = 0; j <= i; j++) cw += weights[j];
+    return span.start + spanLen * (cw / totalW);
+  };
+  // Expected boundary i: full-sentence weight share blended with the
+  // supplied estimate. Neither dominates — the waveform pause decides.
+  const expectedAt = i => {
+    if (!supplied) return byWeightAt(i);
+    const sup = clamp(supplied[i].endSec, span.start, span.end);
+    return byWeightAt(i) * 0.5 + sup * 0.5;
+  };
+  const expectedDur = i => spanLen * weights[i] / totalW;
+
+  // Candidate sentence-end pauses. TTS sentence pauses run ~0.45-0.55s,
+  // intra-sentence (comma) pauses ~0.12-0.16s in the real dashboard audio,
+  // so keep short ones as candidates but reward length in the cost —
+  // a hard >=0.32s filter can exclude the true boundary and force spill.
+  const avgSeg = spanLen / count;
+  const win = Math.max(3.5, avgSeg * 0.7);
+  const cands = findPauses(samples, sampleRate, 0.10)
+    .filter(p => p.mid > span.start + 0.8 && p.mid < span.end - 0.8);
+  // Switch just before the next sentence (connector) starts.
+  const switchAt = p => clamp(p.end - 0.06, p.start + 0.02, p.end);
+  const segCost = (i, from, to) => {
+    const exp = Math.max(0.8, expectedDur(i));
+    const dev = (to - from - exp) / (0.20 * exp + 0.45);
+    return 1.2 * dev * dev;
+  };
+  const pauseReward = p => 7.0 * Math.min(p.end - p.start, 0.6) / 0.6;
+
+  // Joint DP over a candidate list with a given expectation function.
+  // Returns chosen candidate objects (one per boundary) or null.
+  const runDP = (list, expAt) => {
+    const K = count - 1, INF = 1e18;
+    if (list.length < K) return null;
+    const priorCost = (i, mid) => {
+      const sigma = Math.max(1.3, avgSeg * 0.25);
+      const d = (mid - expAt(i)) / sigma;
+      return 0.55 * d * d;
+    };
+    let dp = list.map(p => Math.abs(p.mid - expAt(0)) > win ? INF
+      : segCost(0, span.start, p.mid) + priorCost(0, p.mid) - pauseReward(p));
+    const back = [];
+    for (let i = 1; i < K; i++) {
+      const ndp = Array(list.length).fill(INF), nb = Array(list.length).fill(-1);
+      for (let j = 0; j < list.length; j++) {
+        if (Math.abs(list[j].mid - expAt(i)) > win) continue;
+        for (let q = 0; q < j; q++) {
+          if (dp[q] >= INF) continue;
+          if (list[j].mid - list[q].mid < 1.2) continue;
+          const c = dp[q] + segCost(i, switchAt(list[q]), list[j].mid)
+            + priorCost(i, list[j].mid) - pauseReward(list[j]);
+          if (c < ndp[j]) { ndp[j] = c; nb[j] = q; }
+        }
+      }
+      dp = ndp; back.push(nb);
+    }
+    let best = -1, bv = INF;
+    for (let j = 0; j < list.length; j++) {
+      if (dp[j] >= INF) continue;
+      const c = dp[j] + segCost(K, switchAt(list[j]), span.end);
+      if (c < bv) { bv = c; best = j; }
+    }
+    if (best < 0 || bv >= INF) return null;
+    const idx = [best];
+    for (let i = K - 2; i >= 0; i--) { best = back[i][best]; idx.unshift(best); }
+    if (!idx.every(j => j >= 0)) return null;
+    return idx.map(j => list[j]);
+  };
+  const confident = chosen => {
+    let ok = true;
+    chosen.forEach((p, i) => {
+      if (p.end - p.start < 0.18 && Math.abs(p.mid - expectedAt(i)) > 2.0)
+        ok = false;
+    });
+    const pts = [span.start, ...chosen.map(p => p.mid), span.end];
+    for (let i = 0; i < count; i++) {
+      const exp = Math.max(0.8, expectedDur(i));
+      if (Math.abs(pts[i + 1] - pts[i] - exp) > 0.65 * exp + 1.5) ok = false;
+    }
+    return ok;
+  };
+  const toSegments = boundaries => {
+    const points = [span.start, ...boundaries, Math.min(duration, span.end)];
+    return points.slice(0, -1).map((a, i) => ({
+      startSec: r3(a), endSec: r3(Math.max(a + 0.2, points[i + 1])),
+    }));
+  };
+  const fromChosen = (chosen, source) =>
+    ({segments: toSegments(chosen.map(switchAt)), source});
+
+  // 1) Full DP, blended expectation — the normal path.
+  const full = runDP(cands, expectedAt);
+  if (full && confident(full)) return fromChosen(full, 'pause-aligned');
+  // 2) Strong sentence pauses only (>=0.25s): if a complete set exists,
+  //    it beats the estimate even when script weights look implausible
+  //    (missing/short sentence fields) — the old confidence gate threw
+  //    exactly these away and fell back to the early supplied switch.
+  const strong = runDP(cands.filter(p => p.end - p.start >= 0.25), expectedAt);
+  if (strong) return fromChosen(strong, 'pause-aligned');
+  // 3) Weights-only expectation (supplied estimate ignored): rescues a
+  //    badly-off estimate dragging the window away from the real pause.
+  const byW = runDP(cands, byWeightAt);
+  if (byW && byW.every(p => p.end - p.start >= 0.18))
+    return fromChosen(byW, 'pause-aligned');
+  // 4) Partial confidence: most boundaries on real pauses — still far
+  //    better than switching on the estimate mid-sentence.
+  if (full && full.filter(p => p.end - p.start >= 0.25).length >=
+        Math.ceil((count - 1) / 2) &&
+      full.every(p => p.end - p.start >= 0.12))
+    return fromChosen(full, 'pause-aligned');
+  // 5) Snap each expected boundary to the nearest real pause; unsnapped
+  //    boundaries keep the blended expectation. Only when at least half
+  //    the boundaries snap — otherwise the waveform is not telling us
+  //    where sentences end and the estimate is the honest fallback.
+  {
+    const snapWin = Math.max(2.5, avgSeg * 0.5);
+    const usable = cands.filter(p => p.end - p.start >= 0.18);
+    const boundaries = []; let prev = span.start, snapped = 0;
+    for (let i = 0; i < count - 1; i++) {
+      const exp = expectedAt(i);
+      let bestP = null, bestD = Infinity;
+      for (const p of usable) {
+        const d = Math.abs(p.mid - exp);
+        if (d < bestD && p.mid > prev + 1.2) { bestD = d; bestP = p; }
+      }
+      if (bestP && bestD <= snapWin) {
+        boundaries.push(switchAt(bestP)); snapped++;
+      } else {
+        boundaries.push(clamp(exp, prev + 1.2, span.end - 0.8));
+      }
+      prev = boundaries[boundaries.length - 1];
+    }
+    if (snapped >= Math.ceil((count - 1) / 2))
+      return {segments: toSegments(boundaries), source: 'pause-snapped'};
+  }
+  // 6) No usable pause: supplied estimate, or weight split without one.
+  if (supplied) return {segments: supplied, source: 'supplied'};
+  const boundaries = []; let prev = span.start;
+  for (let i = 0; i < count - 1; i++) {
+    const b = clamp(expectedAt(i), prev + 1.2, span.end - 0.8);
+    boundaries.push(b); prev = b;
+  }
+  return {segments: toSegments(boundaries), source: 'weight-split'};
 }
+
+function detectProgrammeSegments(samples, sampleRate, count, opts = {}) {
+  return detectProgrammeSegmentsDetailed(samples, sampleRate, count, opts).segments;
+}
+
 /* Align selected divisions in PKG.data before the template loads, so the
    visual programme durations and mixAudio share the same segments.
    _origTimings keeps the package's own timings: on re-generate the aligned
@@ -563,10 +711,16 @@ async function alignVoiceTimings(codes){
       const weights=progs.map(p=>String(p.voiceoverSentenceSi||p.voiceoverSi||
         p.descriptionSi||p.newsLineSi||p.subheadingSi||p.titleSi||'')
         .replace(/\s+/g,'').length);
-      const segs=detectProgrammeSegments(mono,buf.sampleRate,progs.length,
+      const det=detectProgrammeSegmentsDetailed(mono,buf.sampleRate,progs.length,
         {weights,supplied:div.audio._origTimings});
-      if(segs){div.audio.programmeTimings=segs;div.audio.durationSec=buf.duration;}
-    }catch(e){if(cancelRequested)throw e;/* decode fail: keep package timings */}
+      if(det.segments){div.audio.programmeTimings=det.segments;div.audio.durationSec=buf.duration;}
+      console.info('audio-timing',code,det.source,
+        (det.segments||[]).map(v=>v.startSec).join(','));
+      if(det.source==='supplied')
+        setStatus('⚠ '+code+': හඬේ වාක්‍ය අතර නිහඬ හිඩැස් හමු නොවුණු නිසා ඇස්තමේන්තු timings පාවිච්චි කරනවා — මාරු වීම හඬට හරියටම නොගැලපෙන්න පුළුවන්.');
+    }catch(e){if(cancelRequested)throw e;
+      // v1.5.5: never silent — supplied estimate would switch early.
+      setStatus('⚠ '+code+': හඬ ගොනුව කියවන්න බැරි වුණා — ඇස්තමේන්තු timings පාවිච්චි කරනවා, මාරු වීම හඬට නොගැලපෙන්න පුළුවන්.');}
   }
 }
 

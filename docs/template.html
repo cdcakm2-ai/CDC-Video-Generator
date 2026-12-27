@@ -860,8 +860,14 @@ function deriveData(){
  const covered=subsetDenominator?figures.cumDivisions+'/'+(figures.cumDivisionsTotal||63):String(figures.cumDivisions);
  SECTIONS.forEach(sec=>{
   const sb=sec.sidebar;
-  const tickSi=(!combined&&tk.textSi)?tk.textSi:
-   `${MONTH.monthNameSi} වැඩසටහන් ${figures.monthTotal}   ◆   ${sec.nameSi} ${MONTH.monthNameSi} ${pad2(sb.monthCount||0)}   ◆   සමස්ත වැඩසටහන් ${figures.total}   ◆   ආවරණය වූ වසම් ${covered}   ◆   ${sec.nameSi} වසරේ වැඩසටහන් ${sb.totalCount??''}   ◆   විවිධත්වය ${sb.diversity??''}/${sb.diversityTotal??10}   ◆   `;
+  // v1.5.5 තුශාන්: wasam total reads "<වසම> - සමස්ත වැඩසටහන් N", never
+  // "<වසම> වසරේ N" (wrong meaning). Applied to package ticker text too,
+  // for every wasam, present and future packages alike.
+  const fixTickWording=v=>String(v)
+   .replace(/වසරේ\s+වැඩසටහන්/g,'- සමස්ත වැඩසටහන්')
+   .replace(/වසරේ\s+(?=\d)/g,'- සමස්ත වැඩසටහන් ');
+  const tickSi=fixTickWording((!combined&&tk.textSi)?tk.textSi:
+   `${MONTH.monthNameSi} වැඩසටහන් ${figures.monthTotal}   ◆   ${sec.nameSi} ${MONTH.monthNameSi} ${pad2(sb.monthCount||0)}   ◆   සමස්ත වැඩසටහන් ${figures.total}   ◆   ආවරණය වූ වසම් ${covered}   ◆   ${sec.nameSi} - සමස්ත වැඩසටහන් ${sb.totalCount??''}   ◆   විවිධත්වය ${sb.diversity??''}/${sb.diversityTotal??10}   ◆   `);
   sec.tickSi=tickSi;sec.tick=fm(tickSi);
  });
  // Outro ticker: subset/package totals only, no single wasam (combined), so it
@@ -1164,25 +1170,25 @@ function topShine(a,b,w,h,t,alpha=1){
  x.globalCompositeOperation='lighter';
  const bx=a+(0.5+0.5*Math.sin(t*.55+w*.001))*(w+300)-150; // v54 continuous
  const sg=x.createLinearGradient(bx-240,0,bx+240,0);
- sg.addColorStop(0,'rgba(255,240,200,0)');sg.addColorStop(.5,'rgba(255,248,220,.08)') // v1.5.3 softer (no white band);sg.addColorStop(1,'rgba(255,240,200,0)');
+ sg.addColorStop(0,'rgba(255,240,200,0)');sg.addColorStop(.5,'rgba(255,248,220,.15)') // v1.5.5 just-visible gloss (no white band);sg.addColorStop(1,'rgba(255,240,200,0)');
  x.save();x.translate(bx,b+h/2);x.rotate(-.28);x.translate(-bx,-(b+h/2));
  x.fillStyle=sg;x.fillRect(bx-260,b-h,520,h*3);x.restore();
  x.restore();
 }
-function barShine(a,b,w,h,t,seed=0){ // v1.5.3 soft wide gloss only — තුශාන්: the old shine travelled as an ugly white line
+function barShine(a,b,w,h,t,seed=0){ // v1.5.3 soft wide gloss only; v1.5.5 තුශාන්: shine was invisible — a little stronger, still no white line
  if(w<14||h<4)return;
  x.save();rr(a,b,w,h,Math.min(16,h/2));x.clip();
  // gentle vertical gloss over the whole bar (no travelling band, no line)
  const vg=x.createLinearGradient(0,b,0,b+h);
- vg.addColorStop(0,'rgba(255,255,255,.14)');vg.addColorStop(.45,'rgba(255,255,255,.03)');
- vg.addColorStop(1,'rgba(0,0,0,.10)');
+ vg.addColorStop(0,'rgba(255,255,255,.30)');vg.addColorStop(.38,'rgba(255,255,255,.10)');
+ vg.addColorStop(.72,'rgba(255,255,255,.02)');vg.addColorStop(1,'rgba(0,0,0,.12)');
  x.fillStyle=vg;x.fillRect(a,b,w,h);
- // very soft, wide, slow sheen drift — dissolved edges, low alpha, upright
- const span=w+520, bx=a-260+(((t*.07+seed*.137)%1)*span);
- const sg=x.createLinearGradient(bx-260,0,bx+260,0);
- sg.addColorStop(0,'rgba(255,248,225,0)');sg.addColorStop(.5,'rgba(255,248,225,.07)');
+ // soft, wide, slow sheen drift — dissolved edges, upright, just visible
+ const span=w+560, bx=a-280+(((t*.07+seed*.137)%1)*span);
+ const sg=x.createLinearGradient(bx-280,0,bx+280,0);
+ sg.addColorStop(0,'rgba(255,248,225,0)');sg.addColorStop(.5,'rgba(255,248,225,.17)');
  sg.addColorStop(1,'rgba(255,248,225,0)');
- x.fillStyle=sg;x.fillRect(bx-260,b,520,h);
+ x.fillStyle=sg;x.fillRect(bx-280,b,560,h);
  x.restore();
 }
 function crystalFacets(a,b,w,h,t,seed=0,sheenAlpha=null,sparkleScale=1){
@@ -1720,7 +1726,7 @@ function ticker(t,alpha=1){
  x.save();x.globalAlpha=alpha;
  // v1.2.5: bottom news line shape RED (deep red gradient, gold top edge)
  x.fillStyle=grad(0,1014,W,66,[[0,'#a30d20'],[.5,'#7d0815'],[1,'#4a0414']]);x.fillRect(0,1014,W,66);
- x.fillStyle=grad(0,1014,W,3,[[0,'#ffd34d'],[.5,'#ff8a3c'],[1,'#ffd34d']],false);x.fillRect(0,1014,W,3);
+ // v1.5.5 තුශාන්: no static gold line above the ticker — only the travelling flash along that edge (below)
  // UPDATE shape at start: WHITE 3D shape with shadow, red dot + red word
  x.save();
  shadow(18,'rgba(0,0,0,.65)',7);
@@ -1729,15 +1735,23 @@ function ticker(t,alpha=1){
  para(20,1025,306,20,22);x.fillStyle='rgba(255,255,255,.85)';x.fill(); // 3D top gloss
  para(20,1052,306,17,22);x.fillStyle='rgba(120,20,30,.16)';x.fill(); // 3D bottom shade
  x.beginPath();x.arc(66,1047,10,0,7);x.fillStyle='#e8162c';shadow(8,'rgba(232,22,44,.8)',0);x.fill();noshadow();
- FONT_CTX='tickerEnglish';txt('UPDATE',196,1048,36,'bold Arial','#c40f22');FONT_CTX='ticker';
+ FONT_CTX='tickerEnglish';txt('UPDATES',200,1048,32,'bold Arial','#c40f22') // v1.5.5 තුශාන්: UPDATES in the same-size box, letters fitted;FONT_CTX='ticker';
+ // v1.5.5 තුශාන්: soft shine sweep over the UPDATES box (same size)
+ x.save();para(14,1022,318,50,26);x.clip();x.globalCompositeOperation='lighter';
+ const _ubx=14-140+(((t*.16)%1)*600);
+ const _usg=x.createLinearGradient(_ubx-140,0,_ubx+140,0);
+ _usg.addColorStop(0,'rgba(255,230,170,0)');_usg.addColorStop(.5,'rgba(255,230,170,.38)');
+ _usg.addColorStop(1,'rgba(255,230,170,0)');
+ x.translate(_ubx,1047);x.rotate(-.35);x.translate(-_ubx,-1047);
+ x.fillStyle=_usg;x.fillRect(_ubx-150,1000,300,100);x.restore();
  x.restore();
  x.save();x.beginPath();x.rect(348,1014,1242,66);x.clip();
  const tw=mixedWidth(TICK,38,'Bindumathi');
  let off=-((t*85)%tw);
  x.textBaseline='middle';x.textAlign='left';
  for(let px=348+off;px<1600;px+=tw){
-  x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=2;x.shadowOffsetY=2;
-  x.strokeStyle='rgba(40,0,8,.9)';x.lineWidth=3;x.lineJoin='round';
+  x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=2;x.shadowOffsetY=1.5;
+  x.strokeStyle='rgba(40,0,8,.38)';x.lineWidth=1.4;x.lineJoin='round'; // v1.5.5 තුශාන්: black outline too heavy — slight lift only
   drawMixed(TICK,px,1049,38,'Bindumathi','left',(t,qx,qy)=>x.strokeText(t,qx,qy));
   x.shadowBlur=0;x.shadowOffsetY=0;x.fillStyle='#ffffff';
   drawMixed(TICK,px,1049,38,'Bindumathi','left',(t,qx,qy)=>x.fillText(t,qx,qy));}
@@ -1979,8 +1993,8 @@ function transFlash(t){
  const bounds=[...introStarts,...progStarts,...(INCLUDE_PROGRESS?[PROGRESS_START+.2,PROGRESS_START+SLIDE,PROGRESS_START+2*SLIDE]:[])];
  for(const bb of bounds){
   const isProgStart=progStarts.includes(bb)||introStarts.includes(bb);
-  const dur=isProgStart?.85:.34;            // v61: flash covers programme assemble
-  const u=(t-(bb-(isProgStart?.29:.17)))/dur; // v61 flash peak exactly at boundary
+  const dur=isProgStart?.68:.34;            // v1.5.5 shorter lead (was .85/.29): flash must not start over the previous sentence's last words
+  const u=(t-(bb-(isProgStart?.23:.17)))/dur; // flash peak (.34 of dur) still lands on the boundary
   if(u<=0||u>=1)continue;
   const peak=isProgStart?.88:.55;          // v43: colour less strong than v42, still clearly a flash
   // sharp attack, fast decay, with a varied double-pulse so it never sits steady
