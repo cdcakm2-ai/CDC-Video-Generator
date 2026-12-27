@@ -4,6 +4,7 @@
 @font-face{font-family:Gemunu;src:url(assets/fonts/Gemunu.ttf)}
 @font-face{font-family:Emanee;src:url(assets/fonts/Emanee.ttf)}
 @font-face{font-family:Bindumathi;src:url(assets/fonts/Bindumathi.ttf)}
+@font-face{font-family:CDCDisplay;src:url(assets/fonts/CDC-Display.ttf)}
 html,body{margin:0;background:#071a4d;overflow:hidden}canvas{display:block}
 </style></head><body>
 <script src="fm.js"></script>
@@ -188,18 +189,19 @@ function hasCustomFont(font){
 function convText(str,font){return hasCustomFont(font)?String(str).replace(/([A-Za-z][A-Za-z0-9'&.+\/-]*)/g,'\uE000$1\uE001'):fmMixed(String(str))}
 function mixedSegs(str,font){return convText(str,font).split(/(\uE000[^\uE001]*\uE001)/g).filter(v=>v!=='')
  .map(v=>v.startsWith('\uE000')?{latin:true,text:v.slice(1,-1)}:{latin:false,text:v})}
+function latinFont(font){return String(font).replace(/^bold /,'')==='CDCDisplay'?'CDCDisplay':resolveFont('Arial')}
 function mixedWidth(str,size,font){
  let w=0;for(const seg of mixedSegs(str,font)){
-  x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+  x.font=size+'px '+(seg.latin?latinFont(font):resolveFont(font));
   w+=x.measureText(seg.text).width;}return w}
 function drawMixed(str,cx,cy,size,font,align,drawOne){
  const segs=mixedSegs(str,font);
- const widths=segs.map(seg=>{x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+ const widths=segs.map(seg=>{x.font=size+'px '+(seg.latin?latinFont(font):resolveFont(font));
   return x.measureText(seg.text).width});
  const total=widths.reduce((a,b)=>a+b,0);
  let px=align==='left'?cx:align==='right'?cx-total:cx-total/2;
  x.textAlign='left';
- segs.forEach((seg,i)=>{x.font=size+'px '+(seg.latin?resolveFont('Arial'):resolveFont(font));
+ segs.forEach((seg,i)=>{x.font=size+'px '+(seg.latin?latinFont(font):resolveFont(font));
   drawOne(seg.text,px,cy);px+=widths[i]});
 }
 function fitSize(str,font,size,maxW){const w=mixedWidth(str,size,font);return w>maxW?Math.max(12,Math.floor(size*maxW/w)):size}
@@ -240,7 +242,7 @@ const MAP_META=[{"z":2,"fx":0.7229472133333333,"fy":0.7331084994381776},{"z":4,"
 let ready=false;
 (async()=>{
  try{
- await Promise.all(['Ananda','Emanee','Rajantha','Gemunu','Bindumathi'].map(f=>document.fonts.load('60px '+f)));
+ await Promise.all(['Ananda','Emanee','Rajantha','Gemunu','Bindumathi','CDCDisplay'].map(f=>document.fonts.load('60px '+f)));
  for (const [param,fam,url] of [['fontTitle','CustomTitle','/font-title'],['fontBody','CustomBody','/font-body'],
    ['fontHeading','FontHeading','/font-heading'],['fontWasam','FontWasam','/font-wasam'],
    ['fontDescription','FontDescription','/font-description'],['fontSidebar','FontSidebar','/font-sidebar'],
@@ -357,11 +359,11 @@ function goldTxt(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1){
  x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=3;x.shadowOffsetY=2;x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));x.shadowBlur=0;x.shadowOffsetY=0;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));
  noshadow();x.strokeStyle=TH.goldStroke;x.lineWidth=Math.max(1.2,size*.028);drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.strokeText(t,px,py));x.fillStyle=g;drawMixed(str,cx,cy,size,font,align,(t,px,py)=>x.fillText(t,px,py));x.restore();
 }
-function goldTxt3D(str,cx,cy,size,font='Ananda',align='center',alpha=1){
+function goldTxt3D(str,cx,cy,size,font='Ananda',align='center',alpha=1,scaleX=1,depthX=.5,depthLayers=22){
  // true extruded 3D: stacked depth layers + bevel highlight + gold face
- x.save();x.globalAlpha*=alpha; x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
+ x.save();x.globalAlpha*=alpha; x.translate(cx,cy);x.scale(scaleX,1);x.translate(-cx,-cy); x.font=size+'px '+resolveFont(font);x.textAlign=align;x.textBaseline='middle';
  // v1.3.0 deeper extrusion + metallic face + bevel highlight (reference 3D look)
- for(let d=22;d>=1;d--){x.fillStyle=d>15?TH.extrude1:(d>8?TH.extrude2:TH.extrude3);drawMixed(str,cx+d*.5,cy+d*.85,size,font,align,(t,px,py)=>x.fillText(t,px,py))}
+ for(let d=depthLayers;d>=1;d--){x.fillStyle=d>depthLayers*.68?TH.extrude1:(d>depthLayers*.36?TH.extrude2:TH.extrude3);drawMixed(str,cx+d*depthX,cy+d*.85,size,font,align,(t,px,py)=>x.fillText(t,px,py))}
  const g=x.createLinearGradient(0,cy-size*.62,0,cy+size*.62);
  g.addColorStop(0,'#ffffff');g.addColorStop(.18,'#fff3c4');g.addColorStop(.38,TH.gold1);
  g.addColorStop(.52,'#fff8dc');g.addColorStop(.66,TH.gold2);g.addColorStop(.85,TH.gold3b);g.addColorStop(1,TH.gold4);
@@ -522,7 +524,7 @@ let INTRO=10,PDS=[],PSTART=[],PEND=0,SLIDE=26,TOTAL=0,PINOFF=[0,0],VOICE_SEGS=nu
 // The globals above (DIV/SIDEBAR/PROGS/SECTORS/PSTART/PEND/TICK/...) always
 // point at the section currently being drawn (setActive), so the v64 scene
 // functions below are reused unchanged per section.
-const TITLE_DUR=5.5,WASAM_INTRO_DUR=4.5;
+const TITLE_DUR=8.3,WASAM_INTRO_DUR=4.5; // v1.4.3 opening longer: CDC rotate gets ~4.5s
 let SECTIONS=[],MODE='single',PROGRESS_START=0,OUTRO_TICK='',SELECTED_NAMES=[];
 const INCLUDE_PROGRESS=Q.get('progress')!=='0'&&Q.get('noProgress')!=='1';
 const INCLUDE_VOICE=Q.get('voice')!=='0'&&Q.get('noVoice')!=='1'; // voice=0: no voiceover, equal 10s/programme
@@ -955,7 +957,7 @@ function drawMap(t,alpha){
  x.restore();
 }
 function drawIntro(t,sec,isFirst){
- const mt=isFirst?t:TITLE_DUR+(t-sec.introStart); // v64 intro timeline (title 0-5.5, wasam 5.5-10)
+ const mt=isFirst?(t<3.8?t:t<TITLE_DUR?3.8+(t-3.8)*(1.7/(TITLE_DUR-3.8)):5.5+(t-TITLE_DUR)):5.5+(t-sec.introStart); // v1.4.3 time-warp: title timeline stretched during CDC rotate, wasam timeline unchanged
  const alpha=isFirst?1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))
   :eeio(seg(t,sec.introStart-.2,sec.introStart+.2))*(1-eeio(seg(t,sec.programmeStart-.2,sec.programmeStart+.2))); // v61 synced crossfade under flash
  if(alpha<=0)return;
@@ -976,14 +978,33 @@ function drawIntro(t,sec,isFirst){
   x.save();x.globalCompositeOperation='lighter';
   const beamA=a1*ee(seg(mt,1.9,2.9)); // v57: v55 opening restored
   [[120,1080,-.52],[1800,1080,.52],[960,1120,0]].forEach((B,bi)=>{
-   const ang=B[2]+Math.sin(mt*.55+bi*2.1)*.16;
+   const ang=B[2]+Math.sin(mt*.45+bi*2.1)*.34; // Fox-style sweeping searchlights
    x.save();x.translate(B[0],B[1]);x.rotate(ang);
    const bg=x.createLinearGradient(0,0,0,-980);
-   bg.addColorStop(0,`rgba(${TH.beamRgb},${.10*beamA})`);bg.addColorStop(.55,`rgba(${TH.beamRgb2},${.045*beamA})`);bg.addColorStop(1,`rgba(${TH.beamEndRgb},0)`);
+   bg.addColorStop(0,`rgba(${TH.beamRgb},${.24*beamA})`);bg.addColorStop(.55,`rgba(${TH.beamRgb2},${.10*beamA})`);bg.addColorStop(1,`rgba(${TH.beamEndRgb},0)`);
    x.fillStyle=bg;x.beginPath();x.moveTo(-16,0);x.lineTo(16,0);x.lineTo(190,-980);x.lineTo(-190,-980);x.closePath();x.fill();x.restore();});
   const rg55=x.createRadialGradient(960,470,60,960,470,760);
   rg55.addColorStop(0,`rgba(${TH.beamGlowRgb},${.09*beamA})`);rg55.addColorStop(1,`rgba(${TH.beamEndRgb},0)`);
   x.fillStyle=rg55;x.fillRect(120,60,1680,880);x.restore();
+  // CDC at top: slowly fade in together with the title (title starts 2.2),
+  // rotating in 3D throughout the fade (oscillating Y-axis, always readable)
+  const _cf=seg(mt,2.2,3.8), cdcA=a1*(_cf*_cf*(3-2*_cf)); // fade in FIRST, synced with title
+  if(cdcA>0.01){
+   const _rot=seg(t,3.8,4.4), ang=Math.sin(Math.max(0,t-3.8)*0.85)*0.92*_rot; // v1.4.3 rotate in real time over the longer opening, only AFTER fade-in
+   const sx=Math.cos(ang), dx=Math.sin(ang)*1.15;
+   const bob=Math.sin(Math.max(0,mt-2.2)*1.1)*5;
+   FONT_CTX='tickerEnglish';
+   // Fox-style monument: bold condensed serif on stepped plinth
+   x.save();x.globalAlpha=cdcA;
+   [[560,292,800,16],[610,308,700,14],[665,322,590,12]].forEach((b,i)=>{
+     const pg=x.createLinearGradient(0,b[1],0,b[1]+b[3]);
+     pg.addColorStop(0,'#ffe9a8');pg.addColorStop(.45,'#b8860b');pg.addColorStop(1,'#5c3d00');
+     x.fillStyle=pg;x.fillRect(b[0],b[1]+bob,b[2],b[3]);
+     x.fillStyle='rgba(0,0,0,.55)';x.fillRect(b[0],b[1]+b[3]+bob,b[2],3);});
+   x.restore();
+   goldTxt3D('CDC',960,205+bob,190,'CDCDisplay','center',cdcA,sx*0.74,dx,46); // condensed monument letters
+   FONT_CTX='heading';
+  }
   // opening restored to approved v64 design (no plate)
   const _sk=seg(mt,2.2,4.6), settle=_sk*_sk*_sk*(_sk*(_sk*6-15)+10); // v64 slow smooth arrival, no stuck/skew
   const _fk=seg(mt,2.2,3.9), headA=a1*(_fk*_fk*(3-2*_fk)); // v64 gentle fade-in
