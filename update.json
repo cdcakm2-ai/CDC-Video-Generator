@@ -1,16 +1,16 @@
 {
-  "version": "1.4.4",
-  "notesSi": "Opening එකේ වෙලාව එහෙමමයි — CDC අකුරු කලින් පටන් අරන් වේගෙන් rotate වෙනවා.",
-  "fileName": "CDC Video Generator-Setup-1.4.4.exe",
+  "version": "1.4.5",
+  "notesSi": "ඡායාරූප සම්පූර්ණයෙන් පෙන්වා වැදගත් තැනට focus වෙනවා. නොවැම්බර් pill, subheading, වසම් නම, ticker අකුරු පැහැදිලියි. Wasam slide blink නැහැ. CDC අකුරු ලස්සනයි. හඬ වැඩසටහන් වලට හරියට ගැලපෙනවා. Progress දත්ත, 63/63, දිනයන් හරි. අග fade එක smooth.",
+  "fileName": "CDC Video Generator-Setup-1.4.5.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.4/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.4.5/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 625968
+      "sizeBytes": 626734
     }
   ],
-  "sha256": "af4510278257149ecf56075db96919f0333d0f451298b619dc536b3b1141badc",
-  "sizeBytes": 625968,
+  "sha256": "778842581eb78b32c2a42a5b105800e5d7d98260b92ab221c74e580db99a7d34",
+  "sizeBytes": 626734,
   "patch": {
     "fromVersion": "1.1.5",
     "fromVersions": [
@@ -42,18 +42,19 @@
       "1.4.0",
       "1.4.1",
       "1.4.2",
-      "1.4.3"
+      "1.4.3",
+      "1.4.4"
     ],
     "minFromVersion": "1.1.4",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.4/patch.zip.b64",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.4.5/patch.zip.b64",
     "encoding": "base64",
-    "sizeBytes": 483620,
-    "sha256": "7dc0cfe22856cdfc5cff1f550f321d1836925f75984374641a9279003e1b6d48",
+    "sizeBytes": 484383,
+    "sha256": "f2b8cddd3fc2797235ba465eec083f665185ded93c5424a3b5c6025498fe3b95",
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "e1292f54f51910427e645d61e817df42fb49a7e827485c4d43a4853e8275b121",
-        "sizeBytes": 1260029
+        "sha256": "6b4c9c5afd15e89172e0b379eeb489728f60482bfd4af5cb352ff56634b71f51",
+        "sizeBytes": 1260065
       },
       {
         "path": "resources/renderer/assets/fonts/CDC-Display.ttf",
@@ -62,49 +63,49 @@
       },
       {
         "path": "resources/renderer/audio-timing.mjs",
-        "sha256": "ed6ef978a8bb74fbbf4b0c96193df813e05e66fcc62f5a21a72c3d6234c2d18a",
-        "sizeBytes": 5053
+        "sha256": "85f9242d67f5ff5483ca09f139b0c4c5adba940d1aef2c02290da80b40559f25",
+        "sizeBytes": 5245
       },
       {
         "path": "resources/renderer/fm.js",
-        "sha256": "1ac82c97207929021bc34bd1445ce3bce0c29abc7fbca458fa9b01fe394d1956",
-        "sizeBytes": 6568
+        "sha256": "e262227e47421c00023f347e3b945bbf64784fcf1b32b95190d3cbc3e32a4655",
+        "sizeBytes": 6617
       },
       {
         "path": "resources/renderer/render.mjs",
-        "sha256": "cf9432ef1cb17ba75d960fe93177debbb2dced089ba1e59c67b8fbf2cfe90e0f",
-        "sizeBytes": 37206
+        "sha256": "885f5b3582becbcdcb20b0e340181952cec958bd32133f24fa04f052bc983bc9",
+        "sizeBytes": 37254
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "2dacbf8bb3f242a4e02c1145ddbd22da7ce6a349369d9013cb4fa8b90752f21e",
-        "sizeBytes": 130605
+        "sha256": "c1872d3ea0ea0d947ba01b353b0c87b1de12839466a67ec2aca5cad1c176ce91",
+        "sizeBytes": 132194
       }
     ]
   },
   "android": {
-    "version": "3.1",
-    "versionCode": 22,
-    "notesSi": "Opening එකේ වෙලාව එහෙමමයි — CDC අකුරු කලින් පටන් අරන් වේගෙන් rotate වෙනවා.",
-    "fileName": "CDC-Video-Generator-Android-3.1.apk",
+    "version": "3.2",
+    "versionCode": 23,
+    "notesSi": "ඡායාරූප සම්පූර්ණයෙන් පෙන්වා වැදගත් තැනට focus වෙනවා. නොවැම්බර් pill, subheading, වසම් නම, ticker අකුරු පැහැදිලියි. Wasam slide blink නැහැ. CDC අකුරු ලස්සනයි. හඬ වැඩසටහන් වලට හරියට ගැලපෙනවා. Progress දත්ත, 63/63, දිනයන් හරි. අග fade එක smooth.",
+    "fileName": "CDC-Video-Generator-Android-3.2.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.1/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v3.2/part-002.b64",
         "encoding": "base64",
-        "sizeBytes": 813450
+        "sizeBytes": 817546
       }
     ],
-    "sha256": "f253f2e47078cf501c1acc8ebfc4663efcb8f6f51e7522e6bb6bdf3049635eb7",
-    "sizeBytes": 7104906
+    "sha256": "873a8e7429028aef07438ae1983433a5605a53407d6fa6f55454c65d3d844a4d",
+    "sizeBytes": 7109002
   }
 }
