@@ -199,10 +199,14 @@ async function mixAudio(timing,totalSec){
       voiceCache.set(div.audio.file,bytes?await decode(bytes.buffer):null);
     }
     const buf=voiceCache.get(div.audio.file);if(!buf)continue;
-    sec.voiceSegs.forEach((sg,i)=>{
-      const at=sec.voiceOffsets[i],dur=sg.endSec-sg.startSec;
-      addBuf(buf,at,1.0,sg.startSec,dur);voiceIv.push([at,at+dur]);
-    });
+    // v1.5.3: ONE continuous voice per wasam, never cut per programme.
+    const vc=sec.voiceContinuous||(sec.voiceSegs.length?{
+      startSec:sec.voiceSegs[0].startSec,
+      endSec:sec.voiceSegs[sec.voiceSegs.length-1].endSec,
+      offsetSec:sec.voiceOffsets[0]}:null);
+    if(vc){const dur=vc.endSec-vc.startSec;
+      addBuf(buf,vc.offsetSec,1.0,vc.startSec,dur);
+      voiceIv.push([vc.offsetSec,vc.offsetSec+dur]);}
   }
   const A=window.__ASSETS__;
   const dragon=await decode(b64ToBuf(A['audio/dramatic-intro.mp3']));
@@ -406,13 +410,12 @@ async function encodeMediaRecorder(canvas,renderFrame,totalSec,fps,audioBuf,onPr
   return new Blob(chunks,{type:mime.split(';')[0]});
 }
 
-/* ---------------- voice timing alignment (pause detection) ----------------
-   Copied from renderer/audio-timing.mjs (Windows, fixed 2026-12-27), exports
-   dropped. Dashboard programmeTimings come from PPTX slide durations and
-   replaced/imported audio has none; both can cut narration mid-sentence.
-   Boundaries are placed in real pauses: supplied timings snap to the nearest
-   pause within ±1.6s, otherwise a pause-aware split weighted by script
-   length. Any failure keeps the package timings unchanged. */
+/* ---------------- voice timing (v1.5.3) ----------------
+   Copied from renderer/audio-timing.mjs, exports dropped. Dashboard
+   programmeTimings ARE the exact PPTX slideDurations: valid supplied
+   timings are used verbatim, never re-estimated (that caused narration
+   spill into the next programme). Only replaced/imported audio with no
+   supplied timings is pause-detected. Any failure keeps package timings. */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r3=v=>Math.round(v*1000)/1000;
 function energyProfile(samples,sampleRate){
@@ -452,7 +455,20 @@ function speechSpan(samples,sampleRate){
   if(first<0)return null;
   return {start:first*winSec,end:(last+1)*winSec};
 }
+function validSupplied(supplied,count,durationSec){
+  if(!Array.isArray(supplied)||supplied.length!==count||count<1)return null;
+  const out=[];let prevEnd=0;
+  for(const v of supplied){const a=+v?.startSec,b=+v?.endSec;
+    if(!Number.isFinite(a)||!Number.isFinite(b))return null;
+    if(a<0||b<=a||a<prevEnd-0.001)return null;
+    if(durationSec>0&&b>durationSec+0.75)return null;
+    out.push({startSec:r3(a),endSec:r3(b)});prevEnd=b;}
+  return out;
+}
 function detectProgrammeSegments(samples,sampleRate,count,opts={}){
+  if(count>=1){const dur=samples&&sampleRate?samples.length/sampleRate:(+opts.durationSec||0);
+    const exact=validSupplied(opts.supplied,count,dur);
+    if(exact)return exact;}
   if(!samples||!samples.length||count<1)return null;
   const span=speechSpan(samples,sampleRate);
   if(!span||span.end-span.start<0.4)return null;
@@ -463,10 +479,8 @@ function detectProgrammeSegments(samples,sampleRate,count,opts={}){
   const weights=(opts.weights&&opts.weights.length===count)
     ?opts.weights.map(w=>Math.max(1,+w||1)):Array(count).fill(1);
   const totalW=weights.reduce((a,b)=>a+b,0);
-  const supplied=(opts.supplied&&opts.supplied.length===count)?opts.supplied:null;
   const expectedAt=i=>{let cw=0;for(let j=0;j<=i;j++)cw+=weights[j];
-    const byW=span.start+(span.end-span.start)*(cw/totalW);
-    return supplied?byW*.62+clamp(+supplied[i].endSec||byW,span.start,span.end)*.38:byW;};
+    return span.start+(span.end-span.start)*(cw/totalW);};
   let cands=pauses.filter(p=>p.mid>span.start+1&&p.mid<span.end-1);
   const longCands=cands.filter(p=>p.end-p.start>=0.32);
   if(longCands.length>=count-1)cands=longCands;
@@ -501,6 +515,9 @@ async function alignVoiceTimings(codes){
     if(!div||!div.audio||!div.audio.file||!progs.length)continue;
     if(!('_origTimings' in div.audio))
       div.audio._origTimings=div.audio.programmeTimings||null;
+    const exact=validSupplied(div.audio._origTimings,progs.length,
+      +div.audio.durationSec||0);
+    if(exact){div.audio.programmeTimings=exact;continue;} // PPTX sync verbatim
     try{
       const bytes=await PKG.zip.entryBytes(PKG.prefix+div.audio.file);
       if(!bytes)continue;

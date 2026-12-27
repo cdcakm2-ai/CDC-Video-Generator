@@ -175,21 +175,32 @@ function resolveFont(font){
 
 /* v1.3.6 mixed Sinhala+English: fm() wraps Latin runs in \uE000..\uE001;
    draw those in Arial (or tickerEnglish custom), rest in legacy font. */
-function hasCustomFont(font){
+function customFam(font){
  const f=String(font).replace(/^bold /,'');
  const fam=FONT_SLOT_FAM[FONT_CTX];
- if(fam&&window['__'+fam])return true;
- if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return true;
- if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return true;
- return false;
+ if(fam&&window['__'+fam])return fam;
+ if(window.__CustomTitle&&['Ananda','Gemunu'].includes(f)&&(FONT_CTX==='heading'||FONT_CTX==='wasam'))return 'CustomTitle';
+ if(window.__CustomBody&&['Emanee','Bindumathi','Rajantha'].includes(f))return 'CustomBody';
+ return null;
 }
-/* Uploaded fonts are Unicode: when a custom font is selected for this
-   place, draw the original Unicode directly (no FM conversion, English
-   included). Default legacy fonts get fmMixed conversion + Arial Latin. */
+/* v1.5.3 font errors (English letter / hal kirima / නොවැම්බර්): an uploaded
+   LEGACY FM/4u font was treated as Unicode, so Sinhala fell back to a
+   system font and digits/English garbled in the legacy glyphs. Uploaded
+   fonts are now cmap-checked at load (window.__<Fam>Unicode): Unicode
+   Sinhala font -> draw Unicode directly; legacy font -> FM conversion
+   exactly like the built-ins, English letters in Arial. */
+function hasCustomFont(font){const fam=customFam(font);
+ return !!fam&&window['__'+fam+'Unicode']!==false}
 function convText(str,font){return hasCustomFont(font)?String(str).replace(/([A-Za-z][A-Za-z0-9'&.+\/-]*)/g,'\uE000$1\uE001'):fmMixed(String(str))}
 function mixedSegs(str,font){return convText(str,font).split(/(\uE000[^\uE001]*\uE001)/g).filter(v=>v!=='')
  .map(v=>v.startsWith('\uE000')?{latin:true,text:v.slice(1,-1)}:{latin:false,text:v})}
-function latinFont(font){return String(font).replace(/^bold /,'')==='CDCDisplay'?'CDCDisplay':resolveFont('Arial')}
+function latinFont(font){
+ if(String(font).replace(/^bold /,'')==='CDCDisplay')return 'CDCDisplay';
+ // English letters never draw in a legacy font (its Latin code points are
+ // Sinhala glyphs): legacy tickerEnglish upload -> Arial for UPDATE/CDC.
+ if(FONT_CTX==='tickerEnglish'&&window.__FontTickerEnglish&&
+    window.__FontTickerEnglishUnicode===false)return 'Arial';
+ return resolveFont('Arial')}
 function mixedWidth(str,size,font){
  let w=0;for(const seg of mixedSegs(str,font)){
   x.font=size+'px '+(seg.latin?latinFont(font):resolveFont(font));
@@ -220,9 +231,14 @@ const eeio=k=>{k=clamp(k);return k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2}; // easy
 // v1.5.0 progress (තුශාන්): slide opens -> numbers count FAST to exact,
 // bars animate SLOWLY up to correct, then everything STAYS exact through
 // the whole focus tour (no oscillate, no reset at focus).
+// v1.5.3 (තුශාන්): a bar's corner number must finish WITH its bar — it
+// was done long before the bar built. Bar numbers now use the bar's own
+// fraction (barNum), reaching the exact value only when the bar completes.
 function numK(lt,delay=0){return eeio(seg(lt,delay,delay+.9))}
 function animK(lt,focusAt,delay=0){return numK(lt,delay)} // compat: focus no longer restarts
 function barK(lt,focusAt,delay=0){return eeio(seg(lt,delay,delay+2.4))}
+function barNum(val,k){val=+val||0;if(val<=0)return 0;if(k>=1)return val;
+ return Math.min(val-1,Math.floor(val*k))}
 const back=k=>{k=clamp(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}; // overshoot settle
 const antic=k=>{k=clamp(k);return k<.18? -0.035*Math.sin(k/.18*Math.PI) : ee((k-.18)/.82)}; // anticipation dip
 const fadeIO=(t,a,b,c,d)=>ee(seg(t,a,b))*(t>c?1-eeio(seg(t,c,d)):1);
@@ -239,6 +255,41 @@ function load(key,src){return new Promise(res=>{const im=new Image();im.onload=(
 const MAPZ=[2,4,6,8,10,12,13,14,15];
 const MAP_META=[{"z":2,"fx":0.7229472133333333,"fy":0.7331084994381776},{"z":4,"fx":0.5945259022222222,"fy":0.6216226651684735},{"z":6,"fx":0.5447702755555556,"fy":0.6531573273405608},{"z":8,"fx":0.5124144355555558,"fy":0.6126293093622431},{"z":10,"fx":0.5496577422222231,"fy":0.6171839041156394},{"z":12,"fx":0.5319643022222257,"fy":0.6354022831292241},{"z":13,"fx":0.5639286044444513,"fy":0.6041378995917815},{"z":14,"fx":0.6278572088889026,"fy":0.5416091325168964},{"z":15,"fx":0.5890477511111385,"fy":0.5832182650337927}];
 let ready=false;
+// True when the font file's cmap covers Sinhala (Unicode font); false for
+// legacy FM/4u fonts (Latin code points only); null when unparseable
+// (woff2 etc.) — null keeps the previous Unicode assumption.
+async function fontHasSinhala(url){
+ try{
+  const buf=await (await fetch(url)).arrayBuffer();
+  const dv=new DataView(buf),u16=o=>dv.getUint16(o),u32=o=>dv.getUint32(o);
+  let off=0;
+  if(u32(0)===0x74746366)off=u32(12); // ttcf: first font
+  const n=u16(off+4);let cmap=-1;
+  for(let i=0;i<n;i++){const rec=off+12+i*16;
+   if(dv.getUint32(rec)===0x636d6170)cmap=u32(rec+8);} // 'cmap'
+  if(cmap<0)return null;
+  const subs=u16(cmap+2);let best=-1,bestScore=-1;
+  for(let i=0;i<subs;i++){const rec=cmap+4+i*8,plat=u16(rec),enc=u16(rec+2);
+   const score=plat===3&&enc===10?4:plat===0?3:plat===3&&enc===1?2:1;
+   if(score>bestScore){bestScore=score;best=cmap+u32(rec+4)}}
+  if(best<0)return null;
+  const fmt=u16(best),CP=0x0D85; // අ
+  if(fmt===12){const groups=u32(best+12);
+   for(let i=0;i<groups;i++){const g=best+16+i*12;
+    if(CP>=u32(g)&&CP<=u32(g+4))return u32(g+8)+(CP-u32(g))>0}
+   return false}
+  if(fmt===4){const segX2=u16(best+6),segs=segX2/2;
+   const endOff=best+14,startOff=endOff+segX2+2,deltaOff=startOff+segX2,rangeOff=deltaOff+segX2;
+   for(let i=0;i<segs;i++){const end=u16(endOff+i*2),start=u16(startOff+i*2);
+    if(CP<start||CP>end)continue;
+    const ro=u16(rangeOff+i*2);
+    if(!ro)return ((CP+dv.getInt16(deltaOff+i*2))&0xFFFF)>0;
+    const gi=rangeOff+i*2+ro+(CP-start)*2;
+    return u16(gi)>0}
+   return false}
+  return null;
+ }catch(e){return null}
+}
 (async()=>{
  try{
  // Web app shim: parent page hands the (audio-aligned) package + assets
@@ -253,7 +304,8 @@ let ready=false;
    ['fontDescription','FontDescription','/font-description'],['fontSidebar','FontSidebar','/font-sidebar'],
    ['fontTicker','FontTicker','/font-ticker'],['fontTickerEnglish','FontTickerEnglish','/font-tickerEnglish'],['fontProgress','FontProgress','/font-progress']]) {
    if (Q.get(param)) { try { const face=new FontFace(fam,`url(${url})`);
-     await face.load(); document.fonts.add(face); window['__'+fam]=true; } catch(e){} }
+     await face.load(); document.fonts.add(face); window['__'+fam]=true;
+     window['__'+fam+'Unicode']=await fontHasSinhala(url); } catch(e){} }
  }
  const dataUrl=Q.get('data')||'../sample-package/data.json';
  const pkgBase=dataUrl.slice(0,dataUrl.lastIndexOf('/')+1);
@@ -495,11 +547,12 @@ function finish(t){
 }
 
 // ---------- data (package data.json, schema v1) ----------
-// Timing rules: INTRO 10s; programme i voice segment starts 1.2s into the
-// programme; programme length covers the whole spoken segment + 0.8s tail
-// (min 8s, NO upper clamp — a long narration extends its programme instead
-// of spilling into the next one, v1.1.8). render.mjs aligns segment
-// boundaries to real pauses in the voice waveform before serving data.json.
+// Timing rules (v1.5.3, තුශාන්): the voice plays CONTINUOUSLY, never cut
+// into per-programme pieces, and each programme switches exactly when the
+// narration reaches it — like the PPTX, whose slideDurations are the exact
+// sync (dashboard programmeTimings are used verbatim, never re-estimated).
+// First programme: 1.2s lead-in before the voice starts; programme i>0
+// starts at its narration boundary; last programme keeps a 0.8s tail.
 // No audio -> 10s per programme. Progress slides 26s each.
 let DATA=null,DIV=null,MONTH=null,SIDEBAR=null,PROGS=[],SECTORS=[],TICK='';
 let DIV_CODE_SI='',DIV_NAME_SI='',SIDEBAR_SECTORS=[]; // normalized display identity (canonical + sample schemas)
@@ -614,7 +667,16 @@ function buildSection(div,si,combined){
   voiceSegs=au.programmeTimings.map(v=>({startSec:+v.startSec,endSec:+v.endSec}));
  else if(au.durationSec>0){const d=au.durationSec/n;
   voiceSegs=progs.map((_,i)=>({startSec:i*d,endSec:(i+1)*d}));}
- const pds=progs.map((_,i)=>voiceSegs?Math.max(8,Math.ceil((1.2+(voiceSegs[i].endSec-voiceSegs[i].startSec)+0.8)*10)/10):10);
+ // v1.5.3: programme durations follow the continuous voice exactly.
+ // Switch i happens at narration time voiceSegs[i].startSec, so duration
+ // i = next start - this start; first adds the 1.2s lead-in, last the
+ // 0.8s tail. No 8s minimum: padding a short programme would push every
+ // later switch behind its narration (the spill තුශාන් reported).
+ const pds=progs.map((_,i)=>{
+  if(!voiceSegs)return 10;
+  const a=voiceSegs[i].startSec;
+  const b=i+1<voiceSegs.length?voiceSegs[i+1].startSec:voiceSegs[i].endSec;
+  return Math.max(.5,(b-a)+(i===0?1.2:0)+(i===voiceSegs.length-1?.8:0));});
  return {div,code:div.code,codeSi:id.code,nameSi:id.name,sidebar,sidebarSectors,
   progs,sectors,pinoff:pinOffset(div),voiceSegs,pds,tick:''};
 }
@@ -819,7 +881,11 @@ function deriveData(){
    programmeStart:r3(sec.programmeStart),programmeStarts:sec.progStarts.map(r3),
    programmeEnds:sec.progStarts.map((v,i)=>r3(v+sec.pds[i])),
    programmeDurations:sec.pds.map(r3),
-   voiceOffsets:sec.voiceSegs?sec.progStarts.map(v=>r3(v+1.2)):[],
+   voiceOffsets:sec.voiceSegs?sec.progStarts.map((v,i)=>r3(v+(i===0?1.2:0))):[],
+   voiceContinuous:sec.voiceSegs&&sec.voiceSegs.length?{
+    startSec:r3(sec.voiceSegs[0].startSec),
+    endSec:r3(sec.voiceSegs[sec.voiceSegs.length-1].endSec),
+    offsetSec:r3(sec.progStarts[0]+1.2)}:null,
    voiceSegs:sec.voiceSegs,end:r3(sec.end)})),
   includeProgress:INCLUDE_PROGRESS,
   progress:{enabled:INCLUDE_PROGRESS,start:r3(PROGRESS_START),slideDur:INCLUDE_PROGRESS?SLIDE:0,
@@ -828,7 +894,7 @@ function deriveData(){
   INTRO:SECTIONS[0].programmeStart,PDS:SECTIONS.flatMap(sec=>sec.pds),
   PSTART:SECTIONS.flatMap(sec=>sec.progStarts),PEND:PROGRESS_START,SLIDE,TOTAL,
   voiceSegs:combined?SECTIONS.flatMap(sec=>(sec.voiceSegs||[]).map((v,i)=>
-    ({code:sec.code,startSec:v.startSec,endSec:v.endSec,offsetSec:r3(sec.progStarts[i]+1.2)})))
+    ({code:sec.code,startSec:v.startSec,endSec:v.endSec,offsetSec:r3(sec.progStarts[i]+(i===0?1.2:0))})))
    :SECTIONS[0].voiceSegs,
   division:selected[0].code,programmes:SECTIONS.reduce((a,sec)=>a+sec.progs.length,0),
   normalized:{codeSi:SECTIONS[0].codeSi,nameSi:SECTIONS[0].nameSi,
@@ -1099,23 +1165,25 @@ function topShine(a,b,w,h,t,alpha=1){
  x.globalCompositeOperation='lighter';
  const bx=a+(0.5+0.5*Math.sin(t*.55+w*.001))*(w+300)-150; // v54 continuous
  const sg=x.createLinearGradient(bx-240,0,bx+240,0);
- sg.addColorStop(0,'rgba(255,240,200,0)');sg.addColorStop(.5,'rgba(255,248,220,.20)');sg.addColorStop(1,'rgba(255,240,200,0)');
+ sg.addColorStop(0,'rgba(255,240,200,0)');sg.addColorStop(.5,'rgba(255,248,220,.08)') // v1.5.3 softer (no white band);sg.addColorStop(1,'rgba(255,240,200,0)');
  x.save();x.translate(bx,b+h/2);x.rotate(-.28);x.translate(-bx,-(b+h/2));
  x.fillStyle=sg;x.fillRect(bx-260,b-h,520,h*3);x.restore();
  x.restore();
 }
-function barShine(a,b,w,h,t,seed=0){ // v1.3.3 travelling shine along every chart bar (not white patches)
+function barShine(a,b,w,h,t,seed=0){ // v1.5.3 soft wide gloss only — තුශාන්: the old shine travelled as an ugly white line
  if(w<14||h<4)return;
- x.save();rr(a,b,w,h,Math.min(16,h/2));x.clip();x.globalCompositeOperation='lighter';
- const span=w+180, bx=a-90+(((t*.16+seed*.137)%1)*span);
- const sg=x.createLinearGradient(bx-90,0,bx+90,0);
- sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.42,'rgba(255,246,210,.18)');
- sg.addColorStop(.5,'rgba(255,255,255,.72)');sg.addColorStop(.58,'rgba(255,246,210,.18)');
- sg.addColorStop(1,'rgba(255,255,255,0)');
- x.save();x.translate(bx,b+h/2);x.rotate(-.22);x.translate(-bx,-(b+h/2));
- x.fillStyle=sg;x.fillRect(bx-100,b-h,200,h*3);x.restore();
- // bright leading edge
- x.fillStyle='rgba(255,255,255,.55)';x.fillRect(bx-1,b,2,h);
+ x.save();rr(a,b,w,h,Math.min(16,h/2));x.clip();
+ // gentle vertical gloss over the whole bar (no travelling band, no line)
+ const vg=x.createLinearGradient(0,b,0,b+h);
+ vg.addColorStop(0,'rgba(255,255,255,.14)');vg.addColorStop(.45,'rgba(255,255,255,.03)');
+ vg.addColorStop(1,'rgba(0,0,0,.10)');
+ x.fillStyle=vg;x.fillRect(a,b,w,h);
+ // very soft, wide, slow sheen drift — dissolved edges, low alpha, upright
+ const span=w+520, bx=a-260+(((t*.07+seed*.137)%1)*span);
+ const sg=x.createLinearGradient(bx-260,0,bx+260,0);
+ sg.addColorStop(0,'rgba(255,248,225,0)');sg.addColorStop(.5,'rgba(255,248,225,.07)');
+ sg.addColorStop(1,'rgba(255,248,225,0)');
+ x.fillStyle=sg;x.fillRect(bx-260,b,520,h);
  x.restore();
 }
 function crystalFacets(a,b,w,h,t,seed=0,sheenAlpha=null,sparkleScale=1){
@@ -1747,7 +1815,7 @@ function hBars(t,lt,a,b,w,rows,delay=0,rowH=62,labelW=380,focusAt=null){
   x.fillStyle=grad(bx,ry,fw,32,[[0,r[2]],[1,r[2]]],false);x.fill();noshadow();
   rr(bx+3,ry+3,Math.max(4,fw-6),10,5);x.fillStyle='rgba(255,255,255,.10)';x.fill();
   barShine(bx,ry,fw,32,t,i+1);
-  txt(String(Math.round(r[1]*numK(lt,delay+i*.04))),bx+bw+44,ry+17,34,'Ananda','#ffffff'); // v1.5.0 numbers count fast at open
+  txt(String(barNum(r[1],k)),bx+bw+44,ry+17,34,'Ananda','#ffffff'); // v1.5.3 number finishes with its bar
   if(r[1]===max&&r[1]>0)topShine(bx,ry,bw,32,t,clamp(k)); // v53 shine over highest bar
   x.restore();
  });
@@ -1764,7 +1832,7 @@ function vBars(t,lt,a,b,w,h,vals,labels,delay=0,subLabels=null,hiIdx=-1,focusAt=
    x.fillStyle=grad(cx,baseY-bh,bw2,bh,[[0,col],[1,col]]);x.fill();noshadow();
    rr(cx+(colW-bw2)/2+3,baseY-bh+3,bw2-6,Math.min(20,bh*.3),7);x.fillStyle='rgba(255,255,255,.09)';x.fill();
    barShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,i+3);}
-  txt(String(Math.round(n*numK(lt,delay+i*.035))),cx+colW/2,baseY-(n>0?Math.max(6,(h-56)*n/max):0)-24,30,'Ananda',n?'#ffffff':'rgba(190,215,255,.6)'); // v1.5.0 fast count
+  txt(String(barNum(n,k)),cx+colW/2,baseY-(n>0?Math.max(6,(h-56)*n/max):0)-24,30,'Ananda',n?'#ffffff':'rgba(190,215,255,.6)'); // v1.5.0 fast count
   if(n===max&&n>0&&bh>0)topShine(cx+(colW-bw2)/2,baseY-bh,bw2,bh,t,clamp(k)); // v53 shine over highest column
   txt(fm(labels[i]),cx+colW/2,baseY+26,25,'Emanee',i===hiIdx?'#ffd98a':TH.progSubText);
   if(subLabels)txt("'"+subLabels[i],cx+colW/2,baseY+56,22,'Emanee','rgba(190,215,255,.75)');
@@ -1821,7 +1889,7 @@ function drawProgSlide3(t,lt){
   txt(fm(d[1]),160,ry+16,30,'Emanee',hi?TH.headerMonthText:'#eef4ff','left');
   rr(160,ry+36,560,7,4);x.fillStyle='rgba(255,255,255,.14)';x.fill();
   rr(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,4);x.fillStyle=grad(160,ry,560,7,[[0,'#0284c7'],[1,'#38bdf8']],false);x.fill();barShine(160,ry+36,Math.max(8,560*d[2]/maxT*k),7,t,i+5);
-  txt(String(Math.round(d[2]*numK(lt,i*.045))),856,ry+22,38,'Ananda','#ffffff','right'); // v1.5.0 fast count
+  txt(String(barNum(d[2],k)),856,ry+22,38,'Ananda','#ffffff','right'); // v1.5.3 number finishes with its bar
   if(d[2]===maxT&&d[2]>0)topShine(60,ry-4,840,54,t,clamp(k)); // v53 shine over top rows
   x.restore();
  });

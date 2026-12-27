@@ -56,8 +56,18 @@ function fmRaw(t){
           if(c==='ය'){lastSegStart=core.length;lastSegHal=0;lastMerged=false;core+='H';continue}
           if(c==='ර'){lastSegStart=core.length;lastSegHal=0;lastMerged=false;core+='%';continue}
           if(c==='ෂ'&&cluster[k-1]==='ක'){core=core.slice(0,-1)+'laI';lastSegStart=core.length-1;lastSegHal=0;lastMerged=false;continue}
-          lastSegStart=core.length;lastSegHal=1;lastMerged=false;
-          core+='a';
+          // v1.5.3 hal ligature: ම්බ is ïn, not uan — the bare 'a' hal
+          // sign sat detached/mismatched (නොවැම්බර් hal error). Use the
+          // consonant+hal ligature glyph when the font has one.
+          const halLig=FM_LIG[cluster[k-1]+'්'],prevGlyph=FM_CONS[cluster[k-1]];
+          if(halLig!==undefined&&core.endsWith(prevGlyph)){
+            core=core.slice(0,core.length-prevGlyph.length)+halLig;
+            lastSegStart=core.length;lastSegHal=0;
+          }else{
+            lastSegStart=core.length;lastSegHal=1;
+            core+='a';
+          }
+          lastMerged=false;
         }
         if(c==='ර'&&k<cluster.length-1){/* repaya handled below */}
         core+=FM_CONS[c];
@@ -66,7 +76,12 @@ function fmRaw(t){
       // Our cluster builder put 'ra' for ර්+cons; fix: 'ra' sequence at cluster start/middle
       const repaya=/ra(?=.)/.test(core);
       core=core.replace(/ra(?=.)/g,'¾');
-      if(finalHal)core+='a';
+      if(finalHal){
+        const lastC2=cluster[cluster.length-1],halLig2=FM_LIG[lastC2+'්'];
+        if(cluster.length>1&&halLig2!==undefined&&core.endsWith(FM_CONS[lastC2]))
+          core=core.slice(0,core.length-FM_CONS[lastC2].length)+halLig2;
+        else core+='a';
+      }
       if(isKombu){
         i++;
         const pre=(sign==='ෛ')?'ff':'f';
