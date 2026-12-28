@@ -1,27 +1,27 @@
 {
-  "version": "1.5.10",
-  "notesSi": "Outline ඉර දිගේ යන laser shine එක තද රත්තරන් පාටින් දිස්නේ ගහන විදිහට හැදුවා — shine එක ඉර ඇතුළේමයි, පිටට යන්නේ නැහැ.",
-  "fileName": "CDC Video Generator-Setup-1.5.10.exe",
+  "version": "1.5.11",
+  "notesSi": "Outline ඉර ඇතුළේ තුනී රත්තරන් shine එකක් ඉර දිගේ move වෙනවා, තැන් කීපයක ලාවට තරු දිස්නයකුත් එනවා.",
+  "fileName": "CDC Video Generator-Setup-1.5.11.exe",
   "parts": [
     {
-      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.10/part-000.b64",
+      "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/parts/v1.5.11/part-000.b64",
       "encoding": "base64",
-      "sizeBytes": 640652
+      "sizeBytes": 640850
     }
   ],
-  "sha256": "761a4746036cc2e00cb35ce273c70d8941243e83785a54d2d5046361a138cc12",
-  "sizeBytes": 640652,
+  "sha256": "1316984ab013f0dd73395da030cd223afb96f57f27b23fd854bf4f2e74b95b13",
+  "sizeBytes": 640850,
   "patch": {
-    "fromVersion": "1.5.9",
-    "minFromVersion": "1.5.9",
-    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.10/patch.zip.b64",
+    "fromVersion": "1.5.10",
+    "minFromVersion": "1.5.10",
+    "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/patches/v1.5.11/patch.zip.b64",
     "encoding": "base64",
-    "sha256": "23823403d8acd7f011ee828d11e608ea4de5b90e1bb417995d864a9874794e41",
-    "sizeBytes": 498203,
+    "sha256": "68a8a28c120603a7e7bb223d4d900623353b9d49663c6f873631f460ee647830",
+    "sizeBytes": 498402,
     "files": [
       {
         "path": "resources/app.asar",
-        "sha256": "fe6fba6930fcf9546cb6d717c4fe0dab1328020f0dfca7b7daff356bdaa9ef90",
+        "sha256": "9b2fd0a8372e8ee2d9453e14656830e77d5f4d5391f582e30cf050a605ae7596",
         "sizeBytes": 1277260
       },
       {
@@ -46,34 +46,34 @@
       },
       {
         "path": "resources/renderer/template.html",
-        "sha256": "894c018fb760419270464a3ca6f3c5c581f32ce970e0d653f7baa8f71bd31f94",
-        "sizeBytes": 139110
+        "sha256": "133c3669459f283d1de8f53e811567506c1bb10ad606e8f4cf0601da3705cbd3",
+        "sizeBytes": 138740
       }
     ]
   },
   "android": {
-    "version": "4.7",
-    "versionCode": 38,
-    "notesSi": "Outline ඉර දිගේ යන laser shine එක තද රත්තරන් පාටින් දිස්නේ ගහන විදිහට හැදුවා — shine එක ඉර ඇතුළේමයි, පිටට යන්නේ නැහැ.",
-    "fileName": "CDC-Video-Generator-Android-4.7.apk",
+    "version": "4.8",
+    "versionCode": 39,
+    "notesSi": "Outline ඉර ඇතුළේ තුනී රත්තරන් shine එකක් ඉර දිගේ move වෙනවා, තැන් කීපයක ලාවට තරු දිස්නයකුත් එනවා.",
+    "fileName": "CDC-Video-Generator-Android-4.8.apk",
     "parts": [
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.7/part-000.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.8/part-000.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.7/part-001.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.8/part-001.b64",
         "encoding": "base64",
         "sizeBytes": 3145728
       },
       {
-        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.7/part-002.b64",
+        "url": "https://raw.githubusercontent.com/cdcakm2-ai/CDC-Video-Generator/main/android/v4.8/part-002.b64",
         "encoding": "base64",
         "sizeBytes": 825738
       }
     ],
-    "sha256": "f898ba47db314951d470f2ca734539907b0e789a975cfa798eb3170ab6ddb225",
+    "sha256": "af9b3b573a2f310148dec0d63bf4309a23f5c19ffaf22ad4f74839cfa608bdd7",
     "sizeBytes": 7117194
   }
 }
