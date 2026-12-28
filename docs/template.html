@@ -1696,7 +1696,7 @@ function outlineFlash(a,b,w,h,r,t,period,off,colIdx,len=340,exclude=null){
  const k=((t+off)%period)/period;
  const head=k*(per+len)-len/2; // glint enters, travels whole outline slowly, leaves
  const C=typeof colIdx==='string'?{core:'255,255,255',mid:colIdx,glow:colIdx}:FLASH_COLS[((colIdx%5)+5)%5];
- x.save();x.globalCompositeOperation='lighter';x.lineCap='round';
+ x.save();x.lineCap='round'; // source-over: saturated gold paints over the bright line (additive washed out, v1.5.9)
  // Strictly clip the travelling shine to the frame outline's bounds.
  // (The main frame shine is drawn before the wasam banner in drawProg, so
  // the banner shape covers the segment passing the wasam name.)
@@ -1707,13 +1707,13 @@ function outlineFlash(a,b,w,h,r,t,period,off,colIdx,len=340,exclude=null){
  for(let i=0;i<N;i++){
   const u=i/(N-1);                 // 0 tail -> 1 head
   const d0=head-len+u*len, d1=d0+len/N+2;
-  const fade=Math.pow(u,1.6)*(u>.94?(1-u)/.06:1); // laser: tapered tail, sharp bright head
+  const fade=Math.min(1,Math.pow(u,.55)*1.12)*(u>.94?(1-u)/.06:1); // laser: tapered tail, sharp bright head
   const p0=rrPoint(a,b,w,h,r,d0), p1=rrPoint(a,b,w,h,r,d1);
-  x.strokeStyle=`rgba(255,196,64,${.6*fade})`;x.lineWidth=2.0;x.shadowBlur=0; // gold glisten INSIDE the outline stroke only — never spreads past the line
+  x.strokeStyle=`rgba(255,${Math.round(146+94*u)},${Math.round(118*Math.pow(u,3))},${fade})`;x.lineWidth=2.2;x.shadowBlur=0; // metallic gold gradient tail->head, painted on the line itself, never wider than the outline stroke
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,211,77,${.95*fade})`;x.lineWidth=1.4;x.shadowBlur=0; // the line itself shines gold
+  x.strokeStyle=`rgba(255,${Math.round(198+42*u)},${Math.round(46+104*Math.pow(u,2))},${fade})`;x.lineWidth=1.5;x.shadowBlur=0; // bright yellow-gold body of the shine
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,246,220,${fade})`;x.lineWidth=.8; // warm gold-white core, within the line
+  x.strokeStyle=`rgba(255,252,238,${fade})`;x.lineWidth=.85; // white-gold core, within the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
  }
  // no sparkles: shine stays inside the outline line itself
@@ -1730,15 +1730,15 @@ function polyFlash(pts,t,period,off,colIdx,len=300){
  const k=((t+off)%period)/period, head=k*(per+len)-len/2;
  const C=typeof colIdx==='string'?{core:'255,255,255',mid:colIdx,glow:colIdx}:FLASH_COLS[((colIdx%5)+5)%5];
  const at=d=>{d=((d%per)+per)%per;for(let i=0;i<pts.length;i++){if(d<=lens[i]){const p=pts[i],q=pts[(i+1)%pts.length],u=lens[i]?d/lens[i]:0;return[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}d-=lens[i]}return pts[0]};
- x.save();x.globalCompositeOperation='lighter';x.lineCap='round';
+ x.save();x.lineCap='round'; // source-over: saturated gold paints over the bright line (additive washed out, v1.5.9)
  const N=64;
- for(let i=0;i<N;i++){const u=i/(N-1),fade=Math.pow(u,1.6)*(u>.94?(1-u)/.06:1);
+ for(let i=0;i<N;i++){const u=i/(N-1),fade=Math.min(1,Math.pow(u,.55)*1.12)*(u>.94?(1-u)/.06:1);
   const p0=at(head-len+u*len),p1=at(head-len+u*len+len/N+2);
-  x.strokeStyle=`rgba(255,196,64,${.6*fade})`;x.lineWidth=2.0;x.shadowBlur=0; // gold glisten INSIDE the outline stroke only — never spreads past the line
+  x.strokeStyle=`rgba(255,${Math.round(146+94*u)},${Math.round(118*Math.pow(u,3))},${fade})`;x.lineWidth=2.2;x.shadowBlur=0; // metallic gold gradient tail->head, painted on the line itself, never wider than the outline stroke
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,211,77,${.95*fade})`;x.lineWidth=1.4;x.shadowBlur=0; // the line itself shines gold
+  x.strokeStyle=`rgba(255,${Math.round(198+42*u)},${Math.round(46+104*Math.pow(u,2))},${fade})`;x.lineWidth=1.5;x.shadowBlur=0; // bright yellow-gold body of the shine
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,246,220,${fade})`;x.lineWidth=.8; // warm gold-white core, within the line
+  x.strokeStyle=`rgba(255,252,238,${fade})`;x.lineWidth=.85; // white-gold core, within the line
   x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}
  // no sparkles: shine stays inside the outline line itself
  x.restore();
