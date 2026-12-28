@@ -1691,56 +1691,75 @@ function rrPoint(a,b,w,h,r,d){
  }
  return [a+r,b];
 }
+function starGlint(cx,cy,size,alpha){
+ // තුශාන් 2026-12-28: a tiny star glint, barely visible, at a few
+ // places on the line — like a star twinkling. Small tapered rays,
+ // gold-white, never big and never spreading far past the line.
+ if(alpha<=.01)return;
+ x.save();x.globalAlpha*=alpha;x.translate(cx,cy);
+ const ray=(len,wid,rot,col)=>{x.save();x.rotate(rot);x.beginPath();
+  x.moveTo(-len,0);x.quadraticCurveTo(0,-wid,len,0);
+  x.quadraticCurveTo(0,wid,-len,0);x.closePath();x.fillStyle=col;x.fill();x.restore();};
+ ray(size,size*.16,0,'rgba(255,232,140,.85)');
+ ray(size*.72,size*.13,Math.PI/2,'rgba(255,232,140,.7)');
+ ray(size*.45,size*.1,Math.PI/4,'rgba(255,244,200,.5)');
+ ray(size*.45,size*.1,-Math.PI/4,'rgba(255,244,200,.5)');
+ x.beginPath();x.arc(0,0,Math.max(1,size*.14),0,7);
+ x.fillStyle='rgba(255,252,238,.95)';x.fill();
+ x.restore();
+}
+function thinGoldShine(pathFn,perim,t,period,off,len,pointAt=null){
+ // තුශාන් 2026-12-28: the shine must be THIN and it must MOVE — a thin
+ // gold gleam travelling slowly along inside the outline line itself,
+ // so the line shines like gold. No thick laser piece, no glow outside
+ // the line: every layer is thinner than the outline stroke (2.2-3).
+ const k=(((t+off)%period)+period)%period/period;
+ const head=k*perim;
+ // the whole line carries a faint thin gold tint, so the line itself shines
+ pathFn();x.setLineDash([]);x.strokeStyle='rgba(255,190,40,.40)';x.lineWidth=1.1;x.stroke();
+ // moving gleam: long soft tail fading into a bright thin head
+ const tail=Math.min(len,perim*.45);
+ const layers=[[1.9,1,'rgba(255,150,0,.38)'],[1.45,.62,'rgba(255,196,32,.72)'],
+  [1,.34,'rgba(255,232,110,.96)'],[.65,.16,'rgba(255,252,238,1)']];
+ for(const [lw,frac,st] of layers){
+  const seg=Math.max(6,tail*frac);
+  pathFn();x.setLineDash([seg,Math.max(1,perim-seg)]);x.lineDashOffset=seg-head;
+  x.strokeStyle=st;x.lineWidth=lw;x.stroke();}
+ x.setLineDash([]);
+ // faint star glints twinkling at a few places on the line
+ if(pointAt){
+  const spots=[.07,.29,.53,.78];
+  spots.forEach((f,i)=>{
+   const ph=(t*.55+off*.37+i*.29)%1;
+   const tw=Math.pow(Math.max(0,Math.sin(ph*Math.PI*2)),3);
+   if(tw<.04)return;
+   const p=pointAt(perim*((f+off*.013)%1));
+   starGlint(p[0],p[1],7+6*tw,.62*tw);
+  });
+ }
+}
 function outlineFlash(a,b,w,h,r,t,period,off,colIdx,len=340,exclude=null){
- const per=2*(w+h)-8*r+2*Math.PI*r;
- const k=((t+off)%period)/period;
- const head=k*(per+len)-len/2; // glint enters, travels whole outline slowly, leaves
- const C=typeof colIdx==='string'?{core:'255,255,255',mid:colIdx,glow:colIdx}:FLASH_COLS[((colIdx%5)+5)%5];
- x.save();x.lineCap='round'; // source-over: saturated gold paints over the bright line (additive washed out, v1.5.9)
- // Strictly clip the travelling shine to the frame outline's bounds.
- // (The main frame shine is drawn before the wasam banner in drawProg, so
- // the banner shape covers the segment passing the wasam name.)
+ x.save();x.lineCap='round';x.shadowBlur=0;
  {const clip=new Path2D();clip.rect(a-14,b-14,w+28,h+28);
   if(exclude)clip.rect(exclude[0],exclude[1],exclude[2],exclude[3]);
   x.clip(clip,'evenodd');}
- const N=72;
- for(let i=0;i<N;i++){
-  const u=i/(N-1);                 // 0 tail -> 1 head
-  const d0=head-len+u*len, d1=d0+len/N+2;
-  const fade=Math.min(1,Math.pow(u,.55)*1.12)*(u>.94?(1-u)/.06:1); // laser: tapered tail, sharp bright head
-  const p0=rrPoint(a,b,w,h,r,d0), p1=rrPoint(a,b,w,h,r,d1);
-  x.strokeStyle=`rgba(255,${Math.round(146+94*u)},${Math.round(118*Math.pow(u,3))},${fade})`;x.lineWidth=2.2;x.shadowBlur=0; // metallic gold gradient tail->head, painted on the line itself, never wider than the outline stroke
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,${Math.round(198+42*u)},${Math.round(46+104*Math.pow(u,2))},${fade})`;x.lineWidth=1.5;x.shadowBlur=0; // bright yellow-gold body of the shine
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,252,238,${fade})`;x.lineWidth=.85; // white-gold core, within the line
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
- }
- // no sparkles: shine stays inside the outline line itself
+ const perim=2*(w+h)-8*r+2*Math.PI*r;
+ thinGoldShine(()=>rr(a,b,w,h,r),perim,t,period,off,len,d=>rrPoint(a,b,w,h,r,d));
  x.restore();
 }
 function paraFlash(a,b,w,h,skew,t,period,off,colIdx,len=300){
  return polyFlash([[a+skew,b],[a+w,b],[a+w-skew,b+h],[a,b+h]],t,period,off,colIdx,len);
 }
 function polyFlash(pts,t,period,off,colIdx,len=300){
- // glint along an exact polygon outline (banner parallelogram, chamfered
- // square-corner KPI cards — flash follows the shape, never a rounded path)
- const lens=pts.map((p,i)=>{const q=pts[(i+1)%pts.length];return Math.hypot(q[0]-p[0],q[1]-p[1])});
- const per=lens.reduce((v,z)=>v+z,0);
- const k=((t+off)%period)/period, head=k*(per+len)-len/2;
- const C=typeof colIdx==='string'?{core:'255,255,255',mid:colIdx,glow:colIdx}:FLASH_COLS[((colIdx%5)+5)%5];
- const at=d=>{d=((d%per)+per)%per;for(let i=0;i<pts.length;i++){if(d<=lens[i]){const p=pts[i],q=pts[(i+1)%pts.length],u=lens[i]?d/lens[i]:0;return[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}d-=lens[i]}return pts[0]};
- x.save();x.lineCap='round'; // source-over: saturated gold paints over the bright line (additive washed out, v1.5.9)
- const N=64;
- for(let i=0;i<N;i++){const u=i/(N-1),fade=Math.min(1,Math.pow(u,.55)*1.12)*(u>.94?(1-u)/.06:1);
-  const p0=at(head-len+u*len),p1=at(head-len+u*len+len/N+2);
-  x.strokeStyle=`rgba(255,${Math.round(146+94*u)},${Math.round(118*Math.pow(u,3))},${fade})`;x.lineWidth=2.2;x.shadowBlur=0; // metallic gold gradient tail->head, painted on the line itself, never wider than the outline stroke
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,${Math.round(198+42*u)},${Math.round(46+104*Math.pow(u,2))},${fade})`;x.lineWidth=1.5;x.shadowBlur=0; // bright yellow-gold body of the shine
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();
-  x.strokeStyle=`rgba(255,252,238,${fade})`;x.lineWidth=.85; // white-gold core, within the line
-  x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}
- // no sparkles: shine stays inside the outline line itself
+ let perim=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];perim+=Math.hypot(q[0]-p[0],q[1]-p[1])});
+ x.save();x.lineCap='round';x.shadowBlur=0;
+ thinGoldShine(()=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()},
+  perim,t,period,off,len,d=>{let dd=((d%perim)+perim)%perim;
+   for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
+    const seg=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    if(dd<=seg)return [p[0]+(q[0]-p[0])*(seg?dd/seg:0),p[1]+(q[1]-p[1])*(seg?dd/seg:0)];
+    dd-=seg;}
+   return pts[0];});
  x.restore();
 }
 function ticker(t,alpha=1){
